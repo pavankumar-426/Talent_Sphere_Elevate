@@ -1,0 +1,737 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Online Examination | Talent Sphere Elevate</title>
+
+
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='style.css') }}">
+    <style>
+        .exam-navbar {
+            position: sticky;
+            top: 0;
+            z-index: 40;
+            background: rgba(255, 255, 255, 0.92);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid #e2e8f0;
+            padding: 14px 5%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .exam-brand {
+            font-weight: 800;
+            font-size: 18px;
+            color: #1e3a8a;
+        }
+        #setupSection p,
+        #resultSection p,
+        #examSection p {
+            font-size: 15px;
+            font-weight: 500;
+        }
+        #message {
+            margin-top: 14px;
+            color: #2563eb;
+            font-weight: 600;
+        }
+    </style>
+</head>
+
+<body>
+
+<nav class="exam-navbar">
+    <div class="exam-brand">Talent Sphere Elevate • AI Practice Exam</div>
+    <button class="start-exam-btn" style="padding:9px 16px;font-size:13px;" onclick="window.location.href='/student-dashboard-page'">
+        ← Back to Dashboard
+    </button>
+</nav>
+
+<div class="dashboard-container">
+
+    <!-- HEADER -->
+    <div class="dashboard-header">
+        <div>
+            <h1>Online Examination</h1>
+            <p>Test your knowledge with AI-generated questions</p>
+        </div>
+
+        <button onclick="window.location.href='/student-dashboard-page'">
+            Back to Dashboard
+        </button>
+    </div>
+
+    <!-- EXAM SETUP -->
+    <div class="dashboard-card" id="setupSection">
+
+        <h2>Start Your Exam</h2>
+
+        <form id="examForm">
+
+            <label>Exam Topic</label>
+
+            <input type="text"
+                   id="topic"
+                   placeholder="Example: Python, DBMS, Electronics"
+                   required>
+
+            <label>Difficulty Level</label>
+
+            <select id="difficulty" required>
+                <option value="Easy">Easy</option>
+                <option value="Medium">Medium</option>
+                <option value="Hard">Hard</option>
+            </select>
+
+            <label>Number of Questions</label>
+
+            <select id="questionCount">
+                <option value="5">5 Questions</option>
+                <option value="10">10 Questions</option>
+                <option value="15">15 Questions</option>
+            </select>
+
+            <button type="submit" id="generateButton">
+                Generate Exam
+            </button>
+
+        </form>
+
+        <p id="message"></p>
+
+    </div>
+
+    <!-- EXAM QUESTIONS -->
+    <div id="examSection"
+         class="dashboard-card"
+         style="display:none;">
+
+        <h2 id="examTitle">Your Questions</h2>
+
+        <p id="questionProgress"></p>
+
+        <form id="answersForm">
+
+            <div id="questionsContainer"></div>
+
+            <button type="submit" id="submitButton">
+                Submit Examination
+            </button>
+
+        </form>
+
+    </div>
+
+    <!-- EXAM RESULT -->
+    <div id="resultSection"
+         class="dashboard-card"
+         style="display:none;">
+
+        <h2>Examination Result</h2>
+
+        <div id="resultDetails"></div>
+
+        <button onclick="window.location.href='/student-dashboard-page'">
+            Back to Dashboard
+        </button>
+
+    </div>
+
+</div>
+
+
+<script>
+
+let currentExamId = null;
+let currentQuestions = [];
+
+
+// ======================================
+// GENERATE EXAM
+// ======================================
+
+document.getElementById("examForm").addEventListener(
+    "submit",
+    async function(event) {
+
+        event.preventDefault();
+
+        const message = document.getElementById("message");
+
+        const generateButton =
+            document.getElementById("generateButton");
+
+        const topic = document.getElementById("topic").value.trim();
+
+        const difficulty =
+            document.getElementById("difficulty").value;
+
+        const numberOfQuestions =
+            Number(document.getElementById("questionCount").value);
+
+        if (!topic) {
+            message.textContent = "Please enter an exam topic.";
+            return;
+        }
+
+        generateButton.disabled = true;
+        generateButton.textContent = "Generating...";
+
+        message.textContent =
+            "Generating your questions. Please wait...";
+
+        try {
+
+            const response = await fetch("/exam/start", {
+
+                method: "POST",
+
+                headers: {
+                    "Content-Type": "application/json"
+                },
+
+                body: JSON.stringify({
+
+                    topic: topic,
+                    difficulty: difficulty,
+                    number_of_questions: numberOfQuestions
+
+                })
+
+            });
+
+            const data = await response.json();
+
+            if (!response.ok) {
+
+                message.textContent =
+                    data.message || "Unable to start exam.";
+
+                return;
+            }
+
+            currentExamId = data.exam_id;
+
+            currentQuestions = data.questions || [];
+
+            console.log("Complete API Response:", data);
+            console.log("First Question:", currentQuestions[0]);
+            console.log("Question Options:", currentQuestions[0]?.options);
+
+            if (currentQuestions.length === 0) {
+
+                message.textContent =
+                    "No questions were generated.";
+
+                return;
+            }
+
+            if (currentQuestions.length > 20) {
+
+                message.textContent =
+                    "Maximum 20 questions are supported.";
+
+                return;
+            }
+
+            document.getElementById("setupSection").style.display =
+                "none";
+
+            document.getElementById("examSection").style.display =
+                "block";
+
+            document.getElementById("examTitle").textContent =
+                topic + " Examination";
+
+            displayQuestions();
+
+        }
+
+        catch (error) {
+
+            console.error(error);
+
+            message.textContent =
+                "Something went wrong. Please try again.";
+
+        }
+
+        finally {
+
+            generateButton.disabled = false;
+
+            generateButton.textContent = "Generate Exam";
+
+        }
+
+    }
+);
+
+
+// ======================================
+// DISPLAY QUESTIONS
+// ======================================
+
+function displayQuestions() {
+
+    const container =
+        document.getElementById("questionsContainer");
+
+    container.innerHTML = "";
+
+    console.log("All Questions:", currentQuestions);
+
+    currentQuestions.forEach((question, index) => {
+
+        const questionNumber = index + 1;
+
+        const questionBox = document.createElement("div");
+
+        questionBox.className = "exam-item";
+
+        // Display question
+        const title = document.createElement("h3");
+
+        title.textContent =
+            questionNumber + ". " +
+            (question.question || question.text || "Question");
+
+        questionBox.appendChild(title);
+
+        // Read options in different formats
+        let options = question.options || [];
+
+        if (!Array.isArray(options) && typeof options === "object") {
+
+            options = Object.entries(options).map(([key, value]) => ({
+                key: key,
+                text: value
+            }));
+
+        }
+
+        if (!Array.isArray(options)) {
+            options = [];
+        }
+
+        console.log("Question:", questionNumber);
+        console.log("Options:", options);
+
+        // Display each option
+        options.forEach((option, optionIndex) => {
+
+            let optionLabel;
+            let optionText;
+
+            if (typeof option === "object" && option !== null) {
+
+                optionLabel =
+                    option.key ||
+                    option.label ||
+                    String.fromCharCode(65 + optionIndex);
+
+                optionText =
+                    option.text ??
+                    option.option ??
+                    option.value ??
+                    option.content ??
+                    "";
+
+            } else {
+
+                optionLabel =
+                    String.fromCharCode(65 + optionIndex);
+
+                optionText = option;
+
+            }
+
+            const label = document.createElement("label");
+
+            label.style.display = "block";
+            label.style.margin = "12px 0";
+
+            const radio = document.createElement("input");
+
+            radio.type = "radio";
+            radio.name = "question_" + questionNumber;
+
+            // Backend expects A, B, C, D
+            radio.value = optionLabel;
+
+            radio.required = true;
+            radio.addEventListener("change", () => {
+                const answered = document.querySelectorAll('#questionsContainer input[type="radio"]:checked').length;
+                document.getElementById("questionProgress").textContent =
+                    "Answered: " + answered + " / " + currentQuestions.length + " Questions";
+            });
+
+            label.appendChild(radio);
+
+            label.appendChild(
+                document.createTextNode(
+                    " " + optionLabel + ". " + optionText
+                )
+            );
+
+            questionBox.appendChild(label);
+
+        });
+
+        container.appendChild(questionBox);
+
+    });
+
+    document.getElementById("questionProgress").textContent =
+        "Total Questions: " + currentQuestions.length;
+
+}
+
+
+// ======================================
+// SUBMIT EXAMINATION
+// ======================================
+
+document.getElementById("answersForm").addEventListener(
+    "submit",
+    async function(event) {
+
+        event.preventDefault();
+
+        const submitButton =
+            document.getElementById("submitButton");
+
+        if (!currentExamId) {
+
+            alert("Please generate an examination first.");
+
+            return;
+
+        }
+
+        const answers = {};
+
+        // Backend expects keys "1", "2", "3"...
+        // Values must be "A", "B", "C", or "D".
+
+        for (
+            let index = 0;
+            index < currentQuestions.length;
+            index++
+        ) {
+
+            const questionNumber = String(index + 1);
+
+            const selected = document.querySelector(
+                'input[name="question_' +
+                questionNumber +
+                '"]:checked'
+            );
+
+            if (!selected) {
+
+                alert(
+                    "Please answer Question " +
+                    questionNumber +
+                    " before submitting."
+                );
+
+                return;
+
+            }
+
+            answers[questionNumber] = selected.value;
+
+        }
+
+        // Validate answers before sending
+
+        for (const [number, answer] of Object.entries(answers)) {
+
+            if (
+                !/^(?:[1-9]|1\d|20)$/.test(number) ||
+                !["A", "B", "C", "D"].includes(answer)
+            ) {
+
+                alert("Invalid answer format.");
+
+                return;
+
+            }
+
+        }
+
+        submitButton.disabled = true;
+
+        submitButton.textContent = "Submitting...";
+
+        try {
+
+            const response = await fetch(
+                "/exam/" + currentExamId + "/submit",
+                {
+
+                    method: "POST",
+
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+
+                    body: JSON.stringify({
+
+                        answers: answers
+
+                    })
+
+                }
+            );
+
+            const data = await response.json();
+
+            if (!response.ok) {
+
+                alert(
+                    data.message ||
+                    "Unable to submit examination."
+                );
+
+                return;
+
+            }
+
+            // Hide examination section
+
+            document.getElementById("examSection").style.display =
+                "none";
+
+            // Show result section
+
+            document.getElementById("resultSection").style.display =
+                "block";
+
+            // Display result
+            // Declare resultDetails only once
+
+            const resultDetails =
+                document.getElementById("resultDetails");
+
+            resultDetails.innerHTML = "";
+
+            // Display topic and difficulty
+
+            const heading = document.createElement("h3");
+
+            heading.textContent =
+                data.message || "Exam submitted successfully!";
+
+            resultDetails.appendChild(heading);
+
+            const topic = document.createElement("p");
+
+            topic.textContent = "Topic: " + (data.topic || "");
+
+            resultDetails.appendChild(topic);
+
+            const difficulty = document.createElement("p");
+
+            difficulty.textContent =
+                "Difficulty: " + (data.difficulty || "");
+
+            resultDetails.appendChild(difficulty);
+
+
+            // ======================================
+            // RESULT SUMMARY
+            // ======================================
+
+            const examResult = data.result;
+
+            if (!examResult) {
+
+                throw new Error("Exam result is missing from API response.");
+
+            }
+
+            // Result summary card
+
+            const summary = document.createElement("div");
+
+            summary.className = "result-summary";
+
+            const score = document.createElement("h2");
+
+            score.textContent =
+                examResult.score + "/" + examResult.total_questions;
+
+            const percentage = document.createElement("div");
+
+            percentage.className = "result-percentage";
+
+            percentage.textContent =
+                examResult.percentage + "%";
+
+            const status = document.createElement("span");
+
+            status.className = "result-status " +
+                (examResult.status === "Pass"
+                    ? "result-pass"
+                    : "result-fail");
+
+            status.textContent = examResult.status;
+
+            summary.appendChild(score);
+
+            summary.appendChild(percentage);
+
+            summary.appendChild(status);
+
+            resultDetails.appendChild(summary);
+
+
+            // ======================================
+            // RESULT STATISTICS
+            // ======================================
+
+            const stats = document.createElement("div");
+
+            stats.className = "result-stats";
+
+            const statistics = [
+
+                {
+                    title: examResult.total_questions,
+                    label: "Total Questions"
+                },
+
+                {
+                    title: examResult.correct_answers,
+                    label: "Correct Answers"
+                },
+
+                {
+                    title: examResult.wrong_answers,
+                    label: "Wrong Answers"
+                },
+
+                {
+                    title: examResult.percentage + "%",
+                    label: "Percentage"
+                }
+
+            ];
+
+            statistics.forEach(item => {
+
+                const card = document.createElement("div");
+
+                card.className = "result-stat";
+
+                const heading = document.createElement("h3");
+
+                heading.textContent = item.title;
+
+                const paragraph = document.createElement("p");
+
+                paragraph.textContent = item.label;
+
+                card.appendChild(heading);
+
+                card.appendChild(paragraph);
+
+                stats.appendChild(card);
+
+            });
+
+            resultDetails.appendChild(stats);
+
+
+            // ======================================
+            // QUESTION-WISE ANSWER REVIEW
+            // ======================================
+
+            const reviewTitle = document.createElement("h3");
+
+            reviewTitle.className = "result-review-title";
+
+            reviewTitle.textContent = "Question-wise Answer Review";
+
+            resultDetails.appendChild(reviewTitle);
+
+
+            (examResult.results || []).forEach(item => {
+
+                const box = document.createElement("div");
+
+                box.className = "result-answer " +
+                    (item.is_correct ? "correct" : "incorrect");
+
+                const heading = document.createElement("h4");
+
+                heading.textContent =
+                    "Question " + item.question_number +
+                    (item.is_correct ? " ✓" : " ✗");
+
+                const selected = document.createElement("p");
+
+                selected.textContent =
+                    "Your Answer: " + item.user_answer;
+
+                const correct = document.createElement("p");
+
+                correct.textContent =
+                    "Correct Answer: " + item.correct_answer;
+
+                const answerStatus = document.createElement("p");
+
+                answerStatus.className = "answer-status";
+
+                answerStatus.textContent =
+                    item.is_correct
+                        ? "Correct Answer"
+                        : "Incorrect Answer";
+
+                box.appendChild(heading);
+
+                box.appendChild(selected);
+
+                box.appendChild(correct);
+
+                box.appendChild(answerStatus);
+
+                resultDetails.appendChild(box);
+
+            });
+
+        }
+
+        catch (error) {
+
+            console.error(error);
+
+            alert(
+                "Something went wrong while submitting the exam: " +
+                error.message
+            );
+
+        }
+
+        finally {
+
+            submitButton.disabled = false;
+
+            submitButton.textContent = "Submit Examination";
+
+        }
+
+    }
+);
+
+</script>
+
+</body>
+</html>

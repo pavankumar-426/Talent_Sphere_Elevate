@@ -1,0 +1,712 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Dashboard | Talent Sphere Elevate</title>
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <style>
+        .student-topbar {
+            position: sticky;
+            top: 0;
+            z-index: 40;
+            background: rgba(255, 255, 255, 0.92);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid #e2e8f0;
+            padding: 14px 5%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 16px;
+            flex-wrap: wrap;
+        }
+
+        .brand-title {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-weight: 800;
+            font-size: 18px;
+            color: #1e3a8a;
+        }
+
+        .brand-dot {
+            width: 30px;
+            height: 30px;
+            border-radius: 9px;
+            background: linear-gradient(135deg, #2563eb, #4f46e5);
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 14px;
+            font-weight: 800;
+        }
+
+        .top-links {
+            display: flex;
+            align-items: center;
+            gap: 18px;
+            flex-wrap: wrap;
+        }
+
+        .top-links a {
+            text-decoration: none;
+            color: #475569;
+            font-weight: 600;
+            font-size: 14px;
+            transition: color 0.2s ease;
+        }
+
+        .top-links a:hover {
+            color: #2563eb;
+        }
+
+        .logout-pill {
+            background: #fee2e2;
+            color: #b91c1c;
+            border: none;
+            padding: 9px 16px;
+            border-radius: 9px;
+            font-size: 13px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: background 0.2s ease;
+        }
+
+        .logout-pill:hover {
+            background: #fecaca;
+        }
+
+        .filter-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin: 26px 0 16px;
+        }
+
+        .filter-pills {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+
+        .level-pill {
+            border: 1px solid #cbd5e1;
+            background: #ffffff;
+            color: #475569;
+            padding: 7px 14px;
+            border-radius: 999px;
+            font-size: 12px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .level-pill.active,
+        .level-pill:hover {
+            background: #2563eb;
+            color: #ffffff;
+            border-color: #2563eb;
+        }
+
+        .scheduled-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 18px;
+        }
+
+        .scheduled-card {
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            border-radius: 16px;
+            padding: 22px;
+            box-shadow: 0 6px 20px rgba(15, 23, 42, 0.04);
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            gap: 14px;
+            transition: transform 0.22s ease, box-shadow 0.22s ease, border-color 0.22s ease;
+        }
+
+        .scheduled-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 16px 32px rgba(37, 99, 235, 0.1);
+            border-color: #93c5fd;
+        }
+
+        .scheduled-card h3 {
+            color: #0f172a;
+            font-size: 18px;
+            margin-bottom: 6px;
+        }
+
+        .scheduled-card .exam-desc {
+            font-size: 14px;
+            font-weight: 400;
+            color: #475569;
+            margin-bottom: 10px;
+            line-height: 1.55;
+        }
+
+        .scheduled-meta {
+            font-size: 13px;
+            color: #334155;
+            line-height: 1.75;
+            background: #f8fafc;
+            border-radius: 10px;
+            padding: 10px 12px;
+            border: 1px solid #e2e8f0;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 4px 11px;
+            border-radius: 999px;
+            font-size: 11px;
+            font-weight: 700;
+            margin-bottom: 10px;
+        }
+
+        .badge-active { background: #dcfce7; color: #166534; }
+        .badge-upcoming { background: #dbeafe; color: #1e40af; }
+        .badge-ended { background: #f1f5f9; color: #475569; }
+
+        .scheduled-btn {
+            border: none;
+            padding: 11px 16px;
+            border-radius: 10px;
+            font-size: 14px;
+            font-weight: 700;
+            cursor: pointer;
+            background: linear-gradient(135deg, #2563eb, #4f46e5);
+            color: #ffffff;
+            width: 100%;
+            transition: transform 0.2s ease, opacity 0.2s ease;
+        }
+
+        .scheduled-btn:hover {
+            transform: translateY(-1px);
+            opacity: 0.95;
+        }
+
+        .scheduled-btn.secondary {
+            background: #e2e8f0;
+            color: #1e293b;
+        }
+
+        .scheduled-btn.success {
+            background: linear-gradient(135deg, #059669, #10b981);
+            color: #ffffff;
+        }
+
+        .search-input {
+            padding: 10px 14px;
+            border: 1.5px solid #cbd5e1;
+            border-radius: 10px;
+            min-width: 240px;
+            font-size: 14px;
+            outline: none;
+            background: #ffffff;
+        }
+
+        .search-input:focus {
+            border-color: #2563eb;
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.14);
+        }
+    </style>
+</head>
+<body>
+
+    <nav class="student-topbar">
+        <div class="brand-title">
+            <span class="brand-dot">T</span>
+            <span>Talent Sphere Elevate</span>
+        </div>
+
+        <div class="top-links">
+            <a href="#coursesSection">Courses</a>
+            <a href="#scheduledExamsSection">Examinations</a>
+            <a href="#historySection">Results</a>
+            <a href="/exam-page">AI Practice</a>
+            <button class="logout-pill" onclick="logout()">Logout</button>
+        </div>
+    </nav>
+
+    <div class="dashboard-container">
+
+        <header class="dashboard-header">
+            <div>
+                <h1>Student Learning Portal</h1>
+                <p id="welcomeMessage">Welcome!</p>
+            </div>
+
+            <button class="start-exam-btn" style="background:#ffffff;color:#1e3a8a;box-shadow:none;" onclick="window.location.href='/exam-page'">
+                ⚡ Start AI Practice Exam
+            </button>
+        </header>
+
+        <div class="dashboard-cards">
+            <div class="dashboard-card">
+                <h3>Available Courses</h3>
+                <p id="availableCoursesCount">0</p>
+            </div>
+
+            <div class="dashboard-card">
+                <h3>Scheduled Exams</h3>
+                <p id="scheduledExamsCount">0</p>
+            </div>
+
+            <div class="dashboard-card">
+                <h3>AI Practice Exams</h3>
+                <p id="totalExams">0</p>
+            </div>
+
+            <div class="dashboard-card">
+                <h3>Average AI Quiz Score</h3>
+                <p id="averageScore">0%</p>
+            </div>
+        </div>
+
+        <!-- COURSES SECTION -->
+        <section id="coursesSection">
+            <div class="filter-row">
+                <h2 style="margin:0;">Available Courses</h2>
+
+                <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;">
+                    <div class="filter-pills" id="levelFilterPills">
+                        <button type="button" class="level-pill active" onclick="setCourseLevelFilter('All', this)">All</button>
+                        <button type="button" class="level-pill" onclick="setCourseLevelFilter('Beginner', this)">Beginner</button>
+                        <button type="button" class="level-pill" onclick="setCourseLevelFilter('Intermediate', this)">Intermediate</button>
+                        <button type="button" class="level-pill" onclick="setCourseLevelFilter('Advanced', this)">Advanced</button>
+                    </div>
+
+                    <input
+                        type="text"
+                        id="courseSearchInput"
+                        class="search-input"
+                        placeholder="Search courses or categories..."
+                        oninput="filterCourses()"
+                    >
+                </div>
+            </div>
+
+            <div id="coursesList" class="scheduled-grid">
+                <div class="dashboard-card">
+                    <p style="font-size:15px;font-weight:400;color:#64748b;">
+                        Loading courses...
+                    </p>
+                </div>
+            </div>
+        </section>
+
+        <!-- SCHEDULED EXAMINATIONS SECTION -->
+        <section id="scheduledExamsSection">
+            <h2>Scheduled Online Examinations</h2>
+
+            <div id="scheduledExamsList" class="scheduled-grid">
+                <div class="dashboard-card">
+                    <p style="font-size:15px;font-weight:400;color:#64748b;">
+                        Loading scheduled examinations...
+                    </p>
+                </div>
+            </div>
+        </section>
+
+        <!-- SCHEDULED EXAM HISTORY -->
+        <section id="historySection">
+            <h2>Scheduled Examination History &amp; Results</h2>
+
+            <div class="dashboard-card">
+                <div id="scheduledExamHistory">
+                    Loading scheduled exam history...
+                </div>
+            </div>
+
+            <h2>Recent AI Practice Quiz Activity</h2>
+
+            <div class="dashboard-card">
+                <div id="examHistory">
+                    Loading exam history...
+                </div>
+            </div>
+        </section>
+
+    </div>
+
+    <script>
+        let allCourses = [];
+        let activeLevelFilter = "All";
+
+        function formatSchedule(isoStr) {
+            if (!isoStr) return "N/A";
+            const dt = new Date(isoStr);
+            if (Number.isNaN(dt.getTime())) return isoStr;
+            return dt.toLocaleString();
+        }
+
+        async function loadDashboard() {
+            try {
+                const response = await fetch("/student/dashboard");
+
+                if (!response.ok) {
+                    window.location.href = "/login-page";
+                    return;
+                }
+
+                const data = await response.json();
+
+                document.getElementById("welcomeMessage").textContent =
+                    "Welcome back, " + (data.name || data.student?.name || "Student") + "! Ready to learn today?";
+
+                const stats = data.statistics || data.stats || {};
+
+                document.getElementById("totalExams").textContent =
+                    stats.total_exams ?? 0;
+
+                document.getElementById("averageScore").textContent =
+                    (stats.average_percentage ?? 0) + "%";
+
+                const exams = data.recent_exams || data.recent_exam_activity || [];
+
+                const history = document.getElementById("examHistory");
+
+                if (exams.length === 0) {
+                    history.textContent = "No AI practice exams attempted yet.";
+                } else {
+                    history.innerHTML = "";
+
+                    exams.forEach(exam => {
+                        const item = document.createElement("div");
+                        item.className = "exam-item";
+
+                        const topic = document.createElement("h3");
+                        topic.textContent = exam.topic || "Exam";
+
+                        const score = document.createElement("p");
+                        score.textContent =
+                            "Score: " + (exam.percentage ?? 0) + "%";
+
+                        item.appendChild(topic);
+                        item.appendChild(score);
+                        history.appendChild(item);
+                    });
+                }
+
+                await Promise.all([
+                    loadCourses(),
+                    loadScheduledExams(),
+                    loadScheduledHistory()
+                ]);
+
+            } catch (error) {
+                document.getElementById("examHistory").textContent =
+                    "Unable to load dashboard. Please try again.";
+            }
+        }
+
+        async function loadCourses() {
+            const container = document.getElementById("coursesList");
+            try {
+                const response = await fetch("/student/courses");
+                if (!response.ok) {
+                    container.textContent = "Unable to load courses.";
+                    return;
+                }
+                const data = await response.json();
+                allCourses = data.courses || [];
+                document.getElementById("availableCoursesCount").textContent = allCourses.length;
+                filterCourses();
+            } catch (error) {
+                container.textContent = "Unable to load courses.";
+            }
+        }
+
+        function setCourseLevelFilter(level, btnEl) {
+            activeLevelFilter = level;
+            document.querySelectorAll("#levelFilterPills .level-pill").forEach(pill => {
+                pill.classList.remove("active");
+            });
+            if (btnEl) btnEl.classList.add("active");
+            filterCourses();
+        }
+
+        function filterCourses() {
+            const q = (document.getElementById("courseSearchInput")?.value || "").trim().toLowerCase();
+            const filtered = allCourses.filter(c => {
+                const matchesLevel = activeLevelFilter === "All" || c.level === activeLevelFilter;
+                const matchesQuery = !q || (
+                    String(c.title || "").toLowerCase().includes(q) ||
+                    String(c.category || "").toLowerCase().includes(q) ||
+                    String(c.instructor || "").toLowerCase().includes(q)
+                );
+                return matchesLevel && matchesQuery;
+            });
+            renderCourses(filtered);
+        }
+
+        function renderCourses(courses) {
+            const container = document.getElementById("coursesList");
+            if (!courses || courses.length === 0) {
+                container.innerHTML = `
+                    <div class="dashboard-card">
+                        <p style="font-size:15px;font-weight:400;color:#64748b;">
+                            No matching courses available right now.
+                        </p>
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = "";
+            courses.forEach(course => {
+                const card = document.createElement("div");
+                card.className = "scheduled-card";
+
+                const top = document.createElement("div");
+
+                const badge = document.createElement("span");
+                const levelClass =
+                    course.level === "Beginner"
+                        ? "badge-active"
+                        : course.level === "Intermediate"
+                        ? "badge-upcoming"
+                        : "badge-ended";
+                badge.className = `badge ${levelClass}`;
+                badge.textContent = `${course.category} • ${course.level}`;
+
+                const title = document.createElement("h3");
+                title.textContent = course.title;
+
+                const desc = document.createElement("p");
+                desc.className = "exam-desc";
+                desc.textContent = course.description || "Structured learning resource.";
+
+                const meta = document.createElement("div");
+                meta.className = "scheduled-meta";
+                const info1 = document.createElement("div");
+                info1.textContent = `Instructor: ${course.instructor || "Talent Sphere Faculty"}`;
+                const info2 = document.createElement("div");
+                info2.textContent = `Duration: ${course.duration || "Self-paced"}`;
+                meta.appendChild(info1);
+                meta.appendChild(info2);
+
+                top.appendChild(badge);
+                top.appendChild(title);
+                top.appendChild(desc);
+                top.appendChild(meta);
+
+                const actions = document.createElement("div");
+                actions.style.display = "flex";
+                actions.style.gap = "8px";
+                actions.style.flexWrap = "wrap";
+
+                if (course.material_filename) {
+                    const dlBtn = document.createElement("button");
+                    dlBtn.className = "scheduled-btn";
+                    dlBtn.style.flex = "1";
+                    dlBtn.textContent = "Download Material";
+                    dlBtn.onclick = () => {
+                        window.location.href = `/courses/${course.id}/download`;
+                    };
+                    actions.appendChild(dlBtn);
+                }
+
+                if (course.resource_url) {
+                    const linkBtn = document.createElement("button");
+                    linkBtn.className = "scheduled-btn success";
+                    linkBtn.style.flex = "1";
+                    linkBtn.textContent = "Open Course Link";
+                    linkBtn.onclick = () => {
+                        window.open(course.resource_url, "_blank", "noopener,noreferrer");
+                    };
+                    actions.appendChild(linkBtn);
+                }
+
+                if (!course.material_filename && !course.resource_url) {
+                    const infoBtn = document.createElement("button");
+                    infoBtn.className = "scheduled-btn secondary";
+                    infoBtn.disabled = true;
+                    infoBtn.textContent = "Course Overview Only";
+                    actions.appendChild(infoBtn);
+                }
+
+                card.appendChild(top);
+                card.appendChild(actions);
+                container.appendChild(card);
+            });
+        }
+
+        async function loadScheduledExams() {
+            const container = document.getElementById("scheduledExamsList");
+            try {
+                const response = await fetch("/student/exams");
+                if (!response.ok) {
+                    container.textContent = "Unable to load scheduled examinations.";
+                    return;
+                }
+
+                const data = await response.json();
+                const exams = data.exams || [];
+                document.getElementById("scheduledExamsCount").textContent = exams.length;
+
+                if (exams.length === 0) {
+                    container.innerHTML = `
+                        <div class="dashboard-card">
+                            <p style="font-size:15px;font-weight:400;color:#64748b;">
+                                No scheduled examinations available right now.
+                            </p>
+                        </div>
+                    `;
+                    return;
+                }
+
+                container.innerHTML = "";
+
+                exams.forEach(exam => {
+                    const card = document.createElement("div");
+                    card.className = "scheduled-card";
+
+                    const top = document.createElement("div");
+
+                    const badge = document.createElement("span");
+                    const badgeClass =
+                        exam.availability === "Active"
+                            ? "badge-active"
+                            : exam.availability === "Upcoming"
+                            ? "badge-upcoming"
+                            : "badge-ended";
+                    badge.className = `badge ${badgeClass}`;
+                    badge.textContent = exam.availability;
+
+                    const title = document.createElement("h3");
+                    title.textContent = exam.exam_title;
+
+                    const desc = document.createElement("p");
+                    desc.className = "exam-desc";
+                    desc.textContent = exam.description || `${exam.subject} (${exam.difficulty})`;
+
+                    const meta = document.createElement("div");
+                    meta.className = "scheduled-meta";
+                    [
+                        `Subject: ${exam.subject} • Difficulty: ${exam.difficulty}`,
+                        `Duration: ${exam.duration_minutes} mins • Questions: ${exam.total_questions} • Total Marks: ${exam.total_marks}`,
+                        `Starts: ${formatSchedule(exam.start_time)}`,
+                        `Ends: ${formatSchedule(exam.end_time)}`
+                    ].forEach(line => {
+                        const div = document.createElement("div");
+                        div.textContent = line;
+                        meta.appendChild(div);
+                    });
+
+                    top.appendChild(badge);
+                    top.appendChild(title);
+                    top.appendChild(desc);
+                    top.appendChild(meta);
+
+                    const actionBtn = document.createElement("button");
+                    const attempt = exam.attempt;
+
+                    if (attempt && attempt.status === "in_progress") {
+                        actionBtn.className = "scheduled-btn";
+                        actionBtn.textContent = "Resume Examination";
+                        actionBtn.onclick = () => {
+                            window.location.href = `/scheduled-exam-page/${exam.id}`;
+                        };
+                    } else if (attempt && attempt.status !== "in_progress") {
+                        actionBtn.className = exam.results_published
+                            ? "scheduled-btn success"
+                            : "scheduled-btn secondary";
+                        actionBtn.textContent = exam.results_published
+                            ? `View Result (${attempt.percentage}%)`
+                            : "Submitted • Results Pending";
+                        actionBtn.onclick = () => {
+                            window.location.href = `/scheduled-exam-page/${exam.id}?view=result`;
+                        };
+                    } else if (exam.availability === "Active" && exam.total_questions > 0) {
+                        actionBtn.className = "scheduled-btn";
+                        actionBtn.textContent = "Attend Examination";
+                        actionBtn.onclick = () => {
+                            window.location.href = `/scheduled-exam-page/${exam.id}`;
+                        };
+                    } else {
+                        actionBtn.className = "scheduled-btn secondary";
+                        actionBtn.textContent = "View Exam Details";
+                        actionBtn.onclick = () => {
+                            window.location.href = `/scheduled-exam-page/${exam.id}`;
+                        };
+                    }
+
+                    card.appendChild(top);
+                    card.appendChild(actionBtn);
+                    container.appendChild(card);
+                });
+            } catch (error) {
+                container.textContent = "Unable to load scheduled examinations.";
+            }
+        }
+
+        async function loadScheduledHistory() {
+            const host = document.getElementById("scheduledExamHistory");
+            try {
+                const response = await fetch("/student/scheduled-exam-history");
+                if (!response.ok) {
+                    host.textContent = "Unable to load scheduled exam history.";
+                    return;
+                }
+
+                const data = await response.json();
+                const items = data.history || [];
+
+                if (items.length === 0) {
+                    host.textContent = "You have not completed any scheduled examinations yet.";
+                    return;
+                }
+
+                host.innerHTML = "";
+                items.forEach(item => {
+                    const row = document.createElement("div");
+                    row.className = "exam-item";
+
+                    const heading = document.createElement("h3");
+                    heading.textContent = `${item.exam_title} (${item.subject})`;
+
+                    const summary = document.createElement("p");
+                    summary.textContent = item.results_published
+                        ? `Marks: ${item.obtained_marks}/${item.total_marks} (${item.percentage}%) • Result: ${item.result_status} • Submitted: ${formatSchedule(item.submitted_at)}`
+                        : `Submitted: ${formatSchedule(item.submitted_at)} • Results Pending Publication`;
+
+                    const btn = document.createElement("button");
+                    btn.className = "start-exam-btn";
+                    btn.style.padding = "8px 14px";
+                    btn.style.fontSize = "13px";
+                    btn.style.marginTop = "8px";
+                    btn.textContent = item.results_published ? "View Detailed Result" : "Check Result Status";
+                    btn.onclick = () => {
+                        window.location.href = `/scheduled-exam-page/${item.exam_id}?view=result`;
+                    };
+
+                    row.appendChild(heading);
+                    row.appendChild(summary);
+                    row.appendChild(btn);
+                    host.appendChild(row);
+                });
+            } catch (error) {
+                host.textContent = "Unable to load scheduled exam history.";
+            }
+        }
+
+        async function logout() {
+            await fetch("/logout", { method: "POST" });
+            window.location.href = "/login-page";
+        }
+
+        loadDashboard();
+    </script>
+
+</body>
+</html>

@@ -1,0 +1,935 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Scheduled Examination | Talent Sphere Elevate</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <style>
+        .exam-topbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 16px;
+            background: linear-gradient(135deg, #1e3a8a 0%, #3730a3 60%, #4338ca 100%);
+            color: white;
+            padding: 24px 28px;
+            border-radius: 18px;
+            margin-bottom: 24px;
+            box-shadow: 0 16px 38px rgba(30, 58, 138, 0.22);
+        }
+
+        .dashboard-card p {
+            font-size: 15px;
+            font-weight: 500;
+            color: #475569;
+        }
+
+        #overviewTitle,
+        #resultSection h2 {
+            margin-top: 0;
+            color: #0f172a;
+        }
+
+        .exam-topbar h1 {
+            font-size: 24px;
+            margin-bottom: 6px;
+        }
+
+        .exam-topbar p {
+            color: #dbeafe;
+            font-size: 14px;
+        }
+
+        .timer-pill {
+            background: rgba(255, 255, 255, 0.14);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            padding: 12px 20px;
+            border-radius: 10px;
+            text-align: center;
+            min-width: 150px;
+        }
+
+        .timer-pill span {
+            display: block;
+            font-size: 11px;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            color: #dbeafe;
+        }
+
+        .timer-pill strong {
+            font-size: 24px;
+            font-family: monospace;
+            color: #ffffff;
+        }
+
+        .timer-pill.warning {
+            background: #dc2626;
+            border-color: #fecaca;
+        }
+
+        .meta-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 14px;
+            margin: 20px 0;
+        }
+
+        .meta-box {
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 10px;
+            padding: 14px;
+        }
+
+        .meta-box small {
+            display: block;
+            color: #64748b;
+            font-size: 12px;
+            margin-bottom: 5px;
+        }
+
+        .meta-box strong {
+            color: #1e293b;
+            font-size: 15px;
+        }
+
+        .question-nav {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-bottom: 20px;
+        }
+
+        .q-pill {
+            width: 38px;
+            height: 38px;
+            border-radius: 8px;
+            border: 1px solid #cbd5e1;
+            background: #ffffff;
+            color: #334155;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .q-pill.answered {
+            background: #dbeafe;
+            border-color: #3b82f6;
+            color: #1d4ed8;
+        }
+
+        .q-pill.active {
+            background: #2563eb;
+            border-color: #1d4ed8;
+            color: #ffffff;
+        }
+
+        .single-question-card {
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            border-left: 5px solid #4f46e5;
+            border-radius: 14px;
+            padding: 24px;
+        }
+
+        .question-header-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 14px;
+            color: #4f46e5;
+            font-weight: 600;
+            font-size: 14px;
+        }
+
+        .single-question-card h3 {
+            color: #0f172a;
+            font-size: 19px;
+            line-height: 1.5;
+            margin-bottom: 18px;
+        }
+
+        .option-choice {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 13px 16px;
+            margin: 10px 0;
+            border: 1px solid #e2e8f0;
+            border-radius: 10px;
+            background: #f8fafc;
+            cursor: pointer;
+            font-weight: 400;
+            color: #1e293b;
+            transition: 0.2s ease;
+        }
+
+        .option-choice:hover {
+            background: #eff6ff;
+            border-color: #60a5fa;
+        }
+
+        .option-choice.selected {
+            background: #eef2ff;
+            border-color: #4f46e5;
+            font-weight: 600;
+        }
+
+        .option-choice input[type="radio"] {
+            width: 18px;
+            height: 18px;
+            accent-color: #4f46e5;
+        }
+
+        .exam-controls {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-top: 22px;
+        }
+
+        .btn-primary,
+        .btn-secondary,
+        .btn-success,
+        .btn-danger {
+            border: none;
+            padding: 12px 20px;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .btn-primary {
+            background: #2563eb;
+            color: white;
+        }
+
+        .btn-secondary {
+            background: #e2e8f0;
+            color: #1e293b;
+        }
+
+        .btn-success {
+            background: #059669;
+            color: white;
+        }
+
+        .btn-danger {
+            background: #ef4444;
+            color: white;
+        }
+
+        .btn-primary:disabled,
+        .btn-secondary:disabled,
+        .btn-success:disabled {
+            opacity: 0.55;
+            cursor: not-allowed;
+        }
+
+        .status-banner {
+            padding: 14px 18px;
+            border-radius: 10px;
+            margin-top: 14px;
+            font-size: 14px;
+        }
+
+        .status-banner.info {
+            background: #eff6ff;
+            color: #1e40af;
+            border: 1px solid #bfdbfe;
+        }
+
+        .status-banner.error {
+            background: #fef2f2;
+            color: #b91c1c;
+            border: 1px solid #fecaca;
+        }
+
+        .modal-backdrop {
+            position: fixed;
+            inset: 0;
+            background: rgba(15, 23, 42, 0.55);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            z-index: 1000;
+        }
+
+        .modal-card {
+            background: white;
+            border-radius: 14px;
+            max-width: 440px;
+            width: 100%;
+            padding: 26px;
+            box-shadow: 0 20px 50px rgba(15, 23, 42, 0.25);
+        }
+
+        .modal-card h3 {
+            margin-bottom: 10px;
+            color: #0f172a;
+        }
+
+        .modal-card p {
+            color: #475569;
+            font-size: 14px;
+            line-height: 1.6;
+            margin-bottom: 18px;
+        }
+
+        .modal-actions {
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+        }
+
+        .pending-box {
+            text-align: center;
+            padding: 28px 20px;
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 12px;
+            margin: 18px 0;
+        }
+
+        .pending-box h3 {
+            color: #1e3a8a;
+            margin-bottom: 8px;
+        }
+
+        .pending-box p {
+            font-size: 15px !important;
+            font-weight: 400 !important;
+            color: #475569 !important;
+        }
+    </style>
+</head>
+<body>
+
+<div class="dashboard-container">
+
+    <header class="exam-topbar">
+        <div>
+            <h1 id="pageExamTitle">Scheduled Examination</h1>
+            <p id="pageExamSubtitle">Loading examination details...</p>
+        </div>
+
+        <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;">
+            <div id="timerBox" class="timer-pill" style="display:none;">
+                <span>Time Remaining</span>
+                <strong id="timerDisplay">--:--</strong>
+            </div>
+
+            <button class="btn-secondary" onclick="window.location.href='/student-dashboard-page'">
+                Back to Dashboard
+            </button>
+        </div>
+    </header>
+
+    <!-- PRE-EXAM DETAILS VIEW -->
+    <div id="overviewSection" class="dashboard-card">
+        <h2 id="overviewTitle">Examination Details</h2>
+        <p id="overviewDescription" style="font-size:15px;font-weight:400;color:#475569;margin-top:8px;"></p>
+
+        <div class="meta-grid" id="overviewMeta"></div>
+
+        <div id="overviewStatusBox"></div>
+
+        <div style="margin-top:20px;display:flex;gap:12px;flex-wrap:wrap;">
+            <button id="beginExamBtn" class="btn-primary" style="display:none;" onclick="beginExamination()">
+                Start Examination
+            </button>
+            <button id="viewResultBtn" class="btn-success" style="display:none;" onclick="loadExamResult()">
+                View Examination Result
+            </button>
+        </div>
+    </div>
+
+    <!-- ACTIVE EXAM VIEW (ONE QUESTION AT A TIME) -->
+    <div id="activeExamSection" class="dashboard-card" style="display:none;">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:14px;">
+            <span id="answeredCounter" style="font-weight:600;color:#1e3a8a;"></span>
+            <span id="saveIndicator" style="font-size:13px;color:#64748b;"></span>
+        </div>
+
+        <div id="questionNavigator" class="question-nav"></div>
+
+        <div id="questionHost" class="single-question-card"></div>
+
+        <div class="exam-controls">
+            <div style="display:flex;gap:10px;">
+                <button id="prevBtn" class="btn-secondary" onclick="navigateQuestion(-1)">Previous</button>
+                <button id="nextBtn" class="btn-primary" onclick="navigateQuestion(1)">Next</button>
+            </div>
+
+            <button id="openConfirmBtn" class="btn-success" onclick="openConfirmModal()">
+                Submit Examination
+            </button>
+        </div>
+    </div>
+
+    <!-- RESULT VIEW -->
+    <div id="resultSection" class="dashboard-card" style="display:none;">
+        <h2>Examination Result</h2>
+        <div id="resultHost"></div>
+        <button onclick="window.location.href='/student-dashboard-page'">
+            Back to Dashboard
+        </button>
+    </div>
+
+</div>
+
+<!-- CONFIRMATION MODAL -->
+<div id="confirmModal" class="modal-backdrop">
+    <div class="modal-card">
+        <h3>Confirm Final Submission</h3>
+        <p id="confirmSummaryText"></p>
+        <div class="modal-actions">
+            <button class="btn-secondary" onclick="closeConfirmModal()">Review Answers</button>
+            <button id="confirmSubmitBtn" class="btn-success" onclick="submitExamination(false)">
+                Confirm Submit
+            </button>
+        </div>
+    </div>
+</div>
+
+<script>
+    const examId = {{ exam_id | tojson }};
+    let examDetails = null;
+    let questions = [];
+    let answers = {};
+    let currentIndex = 0;
+    let deadlineMs = null;
+    let timerInterval = null;
+    let isSubmitting = false;
+
+    function formatDateTime(isoStr) {
+        if (!isoStr) return "N/A";
+        const dt = new Date(isoStr);
+        if (Number.isNaN(dt.getTime())) return isoStr;
+        return dt.toLocaleString();
+    }
+
+    function formatCountdown(totalSeconds) {
+        const clamped = Math.max(0, Math.floor(totalSeconds));
+        const hours = Math.floor(clamped / 3600);
+        const minutes = Math.floor((clamped % 3600) / 60);
+        const seconds = clamped % 60;
+        const pad = n => String(n).padStart(2, "0");
+        return hours > 0
+            ? `${pad(hours)}:${pad(minutes)}:${pad(seconds)}`
+            : `${pad(minutes)}:${pad(seconds)}`;
+    }
+
+    async function loadOverview() {
+        try {
+            const response = await fetch(`/student/exams/${examId}`);
+            if (response.status === 401) {
+                window.location.href = "/login-page";
+                return;
+            }
+            const data = await response.json();
+            if (!response.ok) {
+                showOverviewError(data.message || "Unable to load examination.");
+                return;
+            }
+
+            examDetails = data.exam;
+            document.getElementById("pageExamTitle").textContent = examDetails.exam_title;
+            document.getElementById("pageExamSubtitle").textContent =
+                `${examDetails.subject} • ${examDetails.difficulty} Difficulty`;
+
+            document.getElementById("overviewTitle").textContent = examDetails.exam_title;
+            document.getElementById("overviewDescription").textContent =
+                examDetails.description || "Read the schedule and instructions carefully before starting.";
+
+            const metaItems = [
+                { label: "Subject", value: examDetails.subject },
+                { label: "Duration", value: `${examDetails.duration_minutes} Minutes` },
+                { label: "Total Questions", value: examDetails.total_questions },
+                { label: "Total Marks", value: examDetails.total_marks },
+                { label: "Start Time", value: formatDateTime(examDetails.start_time) },
+                { label: "End Time", value: formatDateTime(examDetails.end_time) }
+            ];
+
+            const metaContainer = document.getElementById("overviewMeta");
+            metaContainer.innerHTML = "";
+            metaItems.forEach(item => {
+                const box = document.createElement("div");
+                box.className = "meta-box";
+                const small = document.createElement("small");
+                small.textContent = item.label;
+                const strong = document.createElement("strong");
+                strong.textContent = item.value;
+                box.appendChild(small);
+                box.appendChild(strong);
+                metaContainer.appendChild(box);
+            });
+
+            const statusBox = document.getElementById("overviewStatusBox");
+            statusBox.innerHTML = "";
+            const beginBtn = document.getElementById("beginExamBtn");
+            const resultBtn = document.getElementById("viewResultBtn");
+            beginBtn.style.display = "none";
+            resultBtn.style.display = "none";
+
+            const attempt = examDetails.attempt;
+            if (attempt && attempt.status !== "in_progress") {
+                showStatusBanner(
+                    statusBox,
+                    attempt.status === "auto_submitted"
+                        ? "This examination was automatically submitted when time expired."
+                        : "You have already submitted this examination.",
+                    "info"
+                );
+                resultBtn.style.display = "inline-block";
+                const params = new URLSearchParams(window.location.search);
+                if (params.get("view") === "result") {
+                    await loadExamResult();
+                }
+                return;
+            }
+
+            if (attempt && attempt.status === "in_progress") {
+                showStatusBanner(
+                    statusBox,
+                    "You have an active attempt in progress. Resume immediately to continue.",
+                    "info"
+                );
+                beginBtn.textContent = "Resume Examination";
+                beginBtn.style.display = "inline-block";
+                return;
+            }
+
+            if (examDetails.availability === "Active" && examDetails.total_questions > 0) {
+                showStatusBanner(
+                    statusBox,
+                    "This examination is currently active. Once started, the countdown timer cannot be paused.",
+                    "info"
+                );
+                beginBtn.textContent = "Begin Examination";
+                beginBtn.style.display = "inline-block";
+            } else if (examDetails.availability === "Upcoming") {
+                showStatusBanner(
+                    statusBox,
+                    "This examination has not started yet. Please return during the scheduled window.",
+                    "info"
+                );
+            } else if (examDetails.total_questions === 0) {
+                showStatusBanner(statusBox, "Questions have not been added to this examination yet.", "error");
+            } else {
+                showStatusBanner(
+                    statusBox,
+                    "The scheduled window for this examination is closed.",
+                    "error"
+                );
+            }
+        } catch (error) {
+            showOverviewError("Failed to connect to the server.");
+        }
+    }
+
+    function showStatusBanner(container, text, kind) {
+        const div = document.createElement("div");
+        div.className = `status-banner ${kind}`;
+        div.textContent = text;
+        container.appendChild(div);
+    }
+
+    function showOverviewError(message) {
+        const statusBox = document.getElementById("overviewStatusBox");
+        statusBox.innerHTML = "";
+        showStatusBanner(statusBox, message, "error");
+    }
+
+    async function beginExamination() {
+        const beginBtn = document.getElementById("beginExamBtn");
+        beginBtn.disabled = true;
+
+        try {
+            const response = await fetch(`/student/exams/${examId}/start`, {
+                method: "POST"
+            });
+            const data = await response.json();
+
+            if (!response.ok) {
+                showOverviewError(data.message || "Unable to start examination.");
+                beginBtn.disabled = false;
+                return;
+            }
+
+            questions = data.questions || [];
+            answers = {};
+            if (data.saved_answers) {
+                Object.entries(data.saved_answers).forEach(([qId, val]) => {
+                    answers[String(qId)] = val;
+                });
+            }
+
+            currentIndex = 0;
+            deadlineMs = Date.now() + (Number(data.remaining_seconds || 0) * 1000);
+
+            document.getElementById("overviewSection").style.display = "none";
+            document.getElementById("activeExamSection").style.display = "block";
+            document.getElementById("timerBox").style.display = "block";
+
+            startTimer();
+            renderCurrentQuestion();
+        } catch (error) {
+            showOverviewError("Error starting examination. Please try again.");
+            beginBtn.disabled = false;
+        }
+    }
+
+    function startTimer() {
+        if (timerInterval) clearInterval(timerInterval);
+
+        const update = () => {
+            const remainingSec = Math.ceil((deadlineMs - Date.now()) / 1000);
+            const timerBox = document.getElementById("timerBox");
+            const timerDisplay = document.getElementById("timerDisplay");
+
+            if (remainingSec <= 60) {
+                timerBox.classList.add("warning");
+            } else {
+                timerBox.classList.remove("warning");
+            }
+
+            if (remainingSec <= 0) {
+                timerDisplay.textContent = "00:00";
+                clearInterval(timerInterval);
+                timerInterval = null;
+                if (!isSubmitting) {
+                    closeConfirmModal();
+                    submitExamination(true);
+                }
+                return;
+            }
+
+            timerDisplay.textContent = formatCountdown(remainingSec);
+        };
+
+        update();
+        timerInterval = setInterval(update, 1000);
+    }
+
+    function renderNavigator() {
+        const nav = document.getElementById("questionNavigator");
+        nav.innerHTML = "";
+        let answeredCount = 0;
+
+        questions.forEach((q, idx) => {
+            const isAnswered = Boolean(answers[String(q.id)]);
+            if (isAnswered) answeredCount++;
+
+            const pill = document.createElement("button");
+            pill.type = "button";
+            pill.className = "q-pill";
+            if (isAnswered) pill.classList.add("answered");
+            if (idx === currentIndex) pill.classList.add("active");
+            pill.textContent = String(idx + 1);
+            pill.onclick = () => {
+                currentIndex = idx;
+                renderCurrentQuestion();
+            };
+            nav.appendChild(pill);
+        });
+
+        document.getElementById("answeredCounter").textContent =
+            `Question ${currentIndex + 1} of ${questions.length} • Answered: ${answeredCount}/${questions.length}`;
+    }
+
+    function renderCurrentQuestion() {
+        if (!questions.length) return;
+        renderNavigator();
+
+        const q = questions[currentIndex];
+        const qKey = String(q.id);
+        const selected = answers[qKey] || null;
+
+        const host = document.getElementById("questionHost");
+        host.innerHTML = "";
+
+        const header = document.createElement("div");
+        header.className = "question-header-row";
+        const qLabel = document.createElement("span");
+        qLabel.textContent = `Question ${currentIndex + 1}`;
+        const marksLabel = document.createElement("span");
+        marksLabel.textContent = `Marks: ${q.marks}`;
+        header.appendChild(qLabel);
+        header.appendChild(marksLabel);
+        host.appendChild(header);
+
+        const title = document.createElement("h3");
+        title.textContent = q.question;
+        host.appendChild(title);
+
+        const optionEntries = Object.entries(q.options || {});
+        optionEntries.forEach(([optKey, optText]) => {
+            const label = document.createElement("label");
+            label.className = "option-choice" + (selected === optKey ? " selected" : "");
+
+            const radio = document.createElement("input");
+            radio.type = "radio";
+            radio.name = `q_${q.id}`;
+            radio.value = optKey;
+            radio.checked = selected === optKey;
+            radio.onchange = () => selectAnswer(q.id, optKey);
+
+            const textSpan = document.createElement("span");
+            textSpan.textContent = `${optKey}. ${optText}`;
+
+            label.appendChild(radio);
+            label.appendChild(textSpan);
+            host.appendChild(label);
+        });
+
+        if (selected) {
+            const clearWrap = document.createElement("div");
+            clearWrap.style.marginTop = "12px";
+            const clearBtn = document.createElement("button");
+            clearBtn.type = "button";
+            clearBtn.className = "btn-secondary";
+            clearBtn.style.padding = "8px 14px";
+            clearBtn.style.fontSize = "12px";
+            clearBtn.textContent = "Clear Selection";
+            clearBtn.onclick = () => selectAnswer(q.id, null);
+            clearWrap.appendChild(clearBtn);
+            host.appendChild(clearWrap);
+        }
+
+        document.getElementById("prevBtn").disabled = currentIndex === 0;
+        document.getElementById("nextBtn").disabled = currentIndex >= questions.length - 1;
+    }
+
+    async function selectAnswer(questionId, optionKey) {
+        const key = String(questionId);
+        if (optionKey === null) {
+            delete answers[key];
+        } else {
+            answers[key] = optionKey;
+        }
+        renderCurrentQuestion();
+
+        const indicator = document.getElementById("saveIndicator");
+        indicator.textContent = "Saving answer...";
+
+        try {
+            const response = await fetch(`/student/exams/${examId}/answer`, {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({
+                    question_id: questionId,
+                    selected_answer: optionKey
+                })
+            });
+            if (response.ok) {
+                indicator.textContent = "Answer saved";
+            } else {
+                const err = await response.json().catch(() => ({}));
+                indicator.textContent = err.message || "Could not sync answer";
+                if (err.message && err.message.toLowerCase().includes("expired") && !isSubmitting) {
+                    submitExamination(true);
+                }
+            }
+        } catch (error) {
+            indicator.textContent = "Offline change cached locally";
+        }
+    }
+
+    function navigateQuestion(step) {
+        const next = currentIndex + step;
+        if (next >= 0 && next < questions.length) {
+            currentIndex = next;
+            renderCurrentQuestion();
+        }
+    }
+
+    function openConfirmModal() {
+        const answeredCount = questions.filter(q => Boolean(answers[String(q.id)])).length;
+        const unanswered = questions.length - answeredCount;
+        document.getElementById("confirmSummaryText").textContent =
+            `You have answered ${answeredCount} of ${questions.length} questions` +
+            (unanswered > 0 ? ` (${unanswered} unanswered).` : ".") +
+            " Are you sure you want to submit your examination? You cannot change answers after submission.";
+        document.getElementById("confirmModal").style.display = "flex";
+    }
+
+    function closeConfirmModal() {
+        document.getElementById("confirmModal").style.display = "none";
+    }
+
+    async function submitExamination(isAuto) {
+        if (isSubmitting) return;
+        isSubmitting = true;
+
+        const confirmBtn = document.getElementById("confirmSubmitBtn");
+        const openBtn = document.getElementById("openConfirmBtn");
+        if (confirmBtn) confirmBtn.disabled = true;
+        if (openBtn) openBtn.disabled = true;
+
+        if (timerInterval) {
+            clearInterval(timerInterval);
+            timerInterval = null;
+        }
+
+        try {
+            const response = await fetch(`/student/exams/${examId}/submit`, {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({
+                    answers: answers,
+                    auto_submitted: Boolean(isAuto)
+                })
+            });
+            const data = await response.json();
+
+            if (!response.ok) {
+                alert(data.message || "Unable to submit examination.");
+                isSubmitting = false;
+                if (confirmBtn) confirmBtn.disabled = false;
+                if (openBtn) openBtn.disabled = false;
+                return;
+            }
+
+            closeConfirmModal();
+            document.getElementById("activeExamSection").style.display = "none";
+            document.getElementById("timerBox").style.display = "none";
+            renderResult(data.result);
+        } catch (error) {
+            alert("Network error while submitting examination. Please retry.");
+            isSubmitting = false;
+            if (confirmBtn) confirmBtn.disabled = false;
+            if (openBtn) openBtn.disabled = false;
+        }
+    }
+
+    async function loadExamResult() {
+        try {
+            const response = await fetch(`/student/exams/${examId}/result`);
+            const data = await response.json();
+            if (!response.ok) {
+                showOverviewError(data.message || "Unable to load examination result.");
+                return;
+            }
+            document.getElementById("overviewSection").style.display = "none";
+            renderResult(data.result);
+        } catch (error) {
+            showOverviewError("Unable to load examination result.");
+        }
+    }
+
+    function renderResult(result) {
+        const section = document.getElementById("resultSection");
+        const host = document.getElementById("resultHost");
+        section.style.display = "block";
+        host.innerHTML = "";
+
+        const sub = document.createElement("p");
+        sub.style.fontSize = "15px";
+        sub.style.fontWeight = "400";
+        sub.style.color = "#475569";
+        sub.style.marginBottom = "18px";
+        sub.textContent = `${result.exam_title} (${result.subject}) • Submitted: ${formatDateTime(result.submitted_at)}` +
+            (result.status === "auto_submitted" ? " [Auto-Submitted]" : "");
+        host.appendChild(sub);
+
+        if (!result.results_published) {
+            const pending = document.createElement("div");
+            pending.className = "pending-box";
+            const h3 = document.createElement("h3");
+            h3.textContent = "Submission Recorded — Results Pending";
+            const p = document.createElement("p");
+            p.textContent = result.message ||
+                "Your answers have been saved. Scores and answer reviews will appear once the administrator publishes the results.";
+            pending.appendChild(h3);
+            pending.appendChild(p);
+            host.appendChild(pending);
+            return;
+        }
+
+        const summary = document.createElement("div");
+        summary.className = "result-summary";
+
+        const scoreEl = document.createElement("h2");
+        scoreEl.textContent = `${result.obtained_marks} / ${result.total_marks}`;
+
+        const pctEl = document.createElement("div");
+        pctEl.className = "result-percentage";
+        pctEl.textContent = `${result.percentage}%`;
+
+        const statusBadge = document.createElement("span");
+        statusBadge.className = "result-status " + (result.result_status === "Pass" ? "result-pass" : "result-fail");
+        statusBadge.textContent = result.result_status;
+
+        summary.appendChild(scoreEl);
+        summary.appendChild(pctEl);
+        summary.appendChild(statusBadge);
+        host.appendChild(summary);
+
+        const statsGrid = document.createElement("div");
+        statsGrid.className = "result-stats";
+        [
+            { title: result.total_questions, label: "Total Questions" },
+            { title: result.correct_answers, label: "Correct Answers" },
+            { title: result.wrong_answers, label: "Wrong Answers" },
+            { title: result.unanswered, label: "Unanswered" }
+        ].forEach(item => {
+            const card = document.createElement("div");
+            card.className = "result-stat";
+            const h3 = document.createElement("h3");
+            h3.textContent = item.title;
+            const p = document.createElement("p");
+            p.textContent = item.label;
+            card.appendChild(h3);
+            card.appendChild(p);
+            statsGrid.appendChild(card);
+        });
+        host.appendChild(statsGrid);
+
+        const reviewHeading = document.createElement("h3");
+        reviewHeading.className = "result-review-title";
+        reviewHeading.textContent = "Question-wise Answer Review";
+        host.appendChild(reviewHeading);
+
+        (result.question_review || []).forEach((item, idx) => {
+            const box = document.createElement("div");
+            box.className = "result-answer " + (item.is_correct ? "correct" : "incorrect");
+
+            const qTitle = document.createElement("h4");
+            qTitle.textContent = `${idx + 1}. ${item.question} (${item.marks_awarded}/${item.marks} marks)`;
+
+            const yourAns = document.createElement("p");
+            const selectedText = item.selected_answer
+                ? `${item.selected_answer}. ${item.options[item.selected_answer] || ""}`
+                : "Not Answered";
+            yourAns.textContent = `Your Answer: ${selectedText}`;
+
+            const correctAns = document.createElement("p");
+            correctAns.textContent = `Correct Answer: ${item.correct_answer}. ${item.options[item.correct_answer] || ""}`;
+
+            box.appendChild(qTitle);
+            box.appendChild(yourAns);
+            box.appendChild(correctAns);
+
+            if (item.explanation) {
+                const exp = document.createElement("p");
+                exp.textContent = `Explanation: ${item.explanation}`;
+                box.appendChild(exp);
+            }
+
+            host.appendChild(box);
+        });
+    }
+
+    loadOverview();
+</script>
+
+</body>
+</html>

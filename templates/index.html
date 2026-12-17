@@ -1,0 +1,628 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Talent Sphere Elevate | AI Learning &amp; Online Examinations</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: "Segoe UI", system-ui, -apple-system, Arial, sans-serif;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            background: #f8fafc;
+            color: #0f172a;
+            overflow-x: hidden;
+        }
+
+        /* Navbar */
+        .navbar {
+            position: sticky;
+            top: 0;
+            z-index: 50;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 16px 7%;
+            background: rgba(255, 255, 255, 0.88);
+            backdrop-filter: blur(12px);
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 20px;
+            font-weight: 800;
+            color: #1e3a8a;
+            letter-spacing: -0.3px;
+        }
+
+        .logo-mark {
+            width: 34px;
+            height: 34px;
+            border-radius: 10px;
+            background: linear-gradient(135deg, #2563eb, #4f46e5);
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 16px;
+            font-weight: 800;
+            box-shadow: 0 6px 14px rgba(37, 99, 235, 0.25);
+        }
+
+        nav {
+            display: flex;
+            align-items: center;
+            gap: 26px;
+        }
+
+        nav a {
+            text-decoration: none;
+            color: #334155;
+            font-weight: 600;
+            font-size: 14px;
+            transition: color 0.2s ease;
+        }
+
+        nav a:hover {
+            color: #2563eb;
+        }
+
+        .nav-button {
+            background: linear-gradient(135deg, #2563eb, #4f46e5);
+            color: #ffffff !important;
+            padding: 10px 20px;
+            border-radius: 10px;
+            box-shadow: 0 6px 16px rgba(37, 99, 235, 0.24);
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .nav-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 22px rgba(37, 99, 235, 0.34);
+        }
+
+        /* Hero Section */
+        .hero {
+            position: relative;
+            padding: 76px 7% 84px;
+            background: radial-gradient(circle at 12% 20%, #dbeafe 0%, #eff6ff 38%, #f8fafc 100%);
+            overflow: hidden;
+        }
+
+        .hero-grid {
+            max-width: 1220px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: 1.15fr 0.95fr;
+            gap: 44px;
+            align-items: center;
+        }
+
+        .hero-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: #e0e7ff;
+            color: #3730a3;
+            padding: 7px 14px;
+            border-radius: 999px;
+            font-size: 12px;
+            font-weight: 700;
+            letter-spacing: 1px;
+            margin-bottom: 20px;
+            animation: fadeUp 0.6s ease both;
+        }
+
+        .hero h1 {
+            font-size: 52px;
+            line-height: 1.12;
+            letter-spacing: -1px;
+            color: #0f172a;
+            margin-bottom: 20px;
+            animation: fadeUp 0.65s ease 0.08s both;
+        }
+
+        .hero h1 span {
+            background: linear-gradient(135deg, #2563eb, #6366f1);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .description {
+            font-size: 17px;
+            line-height: 1.7;
+            color: #475569;
+            margin-bottom: 30px;
+            max-width: 560px;
+            animation: fadeUp 0.7s ease 0.14s both;
+        }
+
+        .hero-buttons {
+            display: flex;
+            gap: 14px;
+            flex-wrap: wrap;
+            margin-bottom: 34px;
+            animation: fadeUp 0.75s ease 0.2s both;
+        }
+
+        .primary-button {
+            background: linear-gradient(135deg, #2563eb, #4f46e5);
+            color: white;
+            text-decoration: none;
+            font-weight: 700;
+            padding: 14px 26px;
+            border-radius: 11px;
+            box-shadow: 0 10px 24px rgba(37, 99, 235, 0.26);
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .primary-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 14px 28px rgba(37, 99, 235, 0.35);
+        }
+
+        .secondary-button {
+            background: white;
+            color: #1e3a8a;
+            border: 1.5px solid #cbd5e1;
+            text-decoration: none;
+            font-weight: 700;
+            padding: 14px 24px;
+            border-radius: 11px;
+            transition: border-color 0.2s ease, transform 0.2s ease;
+        }
+
+        .secondary-button:hover {
+            border-color: #2563eb;
+            transform: translateY(-2px);
+        }
+
+        .hero-stats {
+            display: flex;
+            gap: 28px;
+            flex-wrap: wrap;
+            animation: fadeUp 0.8s ease 0.26s both;
+        }
+
+        .hero-stat strong {
+            display: block;
+            font-size: 22px;
+            color: #1e3a8a;
+        }
+
+        .hero-stat span {
+            font-size: 13px;
+            color: #64748b;
+        }
+
+        /* Interactive Hero Preview Card */
+        .preview-card {
+            background: #0f172a;
+            color: #ffffff;
+            border-radius: 20px;
+            padding: 26px;
+            box-shadow: 0 26px 60px rgba(15, 23, 42, 0.24);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            animation: floatCard 6s ease-in-out infinite alternate;
+        }
+
+        @keyframes floatCard {
+            0% { transform: translateY(0px); }
+            100% { transform: translateY(-10px); }
+        }
+
+        @keyframes fadeUp {
+            from { opacity: 0; transform: translateY(18px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .preview-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 18px;
+        }
+
+        .preview-pill {
+            background: rgba(59, 130, 246, 0.2);
+            color: #93c5fd;
+            padding: 5px 12px;
+            border-radius: 999px;
+            font-size: 11px;
+            font-weight: 700;
+        }
+
+        .preview-timer {
+            background: rgba(16, 185, 129, 0.2);
+            color: #6ee7b7;
+            padding: 5px 12px;
+            border-radius: 8px;
+            font-family: monospace;
+            font-size: 13px;
+            font-weight: 700;
+        }
+
+        .preview-q {
+            font-size: 16px;
+            font-weight: 600;
+            line-height: 1.5;
+            margin-bottom: 16px;
+        }
+
+        .preview-option {
+            padding: 11px 14px;
+            border-radius: 10px;
+            background: rgba(255, 255, 255, 0.06);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            margin-bottom: 9px;
+            font-size: 13px;
+            color: #e2e8f0;
+            transition: background 0.2s ease, border-color 0.2s ease;
+        }
+
+        .preview-option.selected {
+            background: rgba(59, 130, 246, 0.25);
+            border-color: #60a5fa;
+            color: #ffffff;
+            font-weight: 600;
+        }
+
+        .preview-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 16px;
+            padding-top: 14px;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            font-size: 12px;
+            color: #94a3b8;
+        }
+
+        /* Features Section */
+        .section {
+            padding: 76px 7%;
+            max-width: 1280px;
+            margin: 0 auto;
+        }
+
+        .section-header {
+            text-align: center;
+            margin-bottom: 44px;
+        }
+
+        .section-header h2 {
+            font-size: 34px;
+            color: #0f172a;
+            margin-bottom: 10px;
+        }
+
+        .section-header p {
+            color: #64748b;
+            font-size: 16px;
+        }
+
+        .feature-container {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 22px;
+        }
+
+        .feature-card {
+            background: #ffffff;
+            padding: 28px 22px;
+            border-radius: 16px;
+            border: 1px solid #e2e8f0;
+            box-shadow: 0 6px 22px rgba(15, 23, 42, 0.04);
+            transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
+        }
+
+        .feature-card:hover {
+            transform: translateY(-6px);
+            box-shadow: 0 18px 36px rgba(37, 99, 235, 0.1);
+            border-color: #93c5fd;
+        }
+
+        .feature-icon {
+            width: 46px;
+            height: 46px;
+            border-radius: 12px;
+            background: #eff6ff;
+            color: #2563eb;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            margin-bottom: 16px;
+        }
+
+        .feature-card h3 {
+            color: #0f172a;
+            font-size: 18px;
+            margin-bottom: 10px;
+        }
+
+        .feature-card p {
+            color: #64748b;
+            font-size: 14px;
+            line-height: 1.65;
+        }
+
+        /* Workflow Section */
+        .workflow-band {
+            background: #ffffff;
+            border-top: 1px solid #e2e8f0;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        .steps-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 24px;
+        }
+
+        .step-card {
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 14px;
+            padding: 24px;
+        }
+
+        .step-num {
+            display: inline-block;
+            background: #2563eb;
+            color: white;
+            width: 30px;
+            height: 30px;
+            line-height: 30px;
+            text-align: center;
+            border-radius: 8px;
+            font-weight: 700;
+            font-size: 14px;
+            margin-bottom: 14px;
+        }
+
+        .step-card h3 {
+            font-size: 17px;
+            margin-bottom: 8px;
+            color: #0f172a;
+        }
+
+        .step-card p {
+            font-size: 14px;
+            color: #64748b;
+            line-height: 1.6;
+        }
+
+        /* CTA Banner */
+        .cta-banner {
+            background: linear-gradient(135deg, #1e3a8a, #4338ca);
+            color: white;
+            border-radius: 20px;
+            padding: 48px 40px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 24px;
+            box-shadow: 0 20px 45px rgba(30, 58, 138, 0.25);
+        }
+
+        .cta-banner h2 {
+            font-size: 30px;
+            margin-bottom: 8px;
+        }
+
+        .cta-banner p {
+            color: #dbeafe;
+            font-size: 15px;
+        }
+
+        .cta-btn {
+            background: white;
+            color: #1e3a8a;
+            padding: 14px 26px;
+            border-radius: 10px;
+            text-decoration: none;
+            font-weight: 700;
+            transition: transform 0.2s ease;
+        }
+
+        .cta-btn:hover {
+            transform: translateY(-2px);
+        }
+
+        footer {
+            padding: 28px 7%;
+            text-align: center;
+            background: #0f172a;
+            color: #94a3b8;
+            font-size: 14px;
+        }
+
+        @media (max-width: 960px) {
+            .hero-grid {
+                grid-template-columns: 1fr;
+            }
+            .feature-container {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            .steps-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 600px) {
+            .navbar {
+                flex-direction: column;
+                gap: 14px;
+            }
+            nav {
+                flex-wrap: wrap;
+                justify-content: center;
+                gap: 14px;
+            }
+            .hero h1 {
+                font-size: 36px;
+            }
+            .feature-container {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <header class="navbar">
+        <div class="logo">
+            <span class="logo-mark">T</span>
+            <span>Talent Sphere Elevate</span>
+        </div>
+
+        <nav>
+            <a href="/">Home</a>
+            <a href="#features">Features</a>
+            <a href="#how-it-works">How It Works</a>
+            <a href="/login-page">Login</a>
+            <a href="/register-page" class="nav-button">Get Started</a>
+        </nav>
+    </header>
+
+    <section class="hero">
+        <div class="hero-grid">
+            <div>
+                <div class="hero-badge">STUDENT LEARNING &amp; EXAMINATION PLATFORM</div>
+                <h1>Learn Smarter.<br><span>Excel Faster.</span></h1>
+                <p class="description">
+                    Access curated courses, practice with AI-generated quizzes, attend timed online examinations, and track your academic growth in one unified student portal.
+                </p>
+
+                <div class="hero-buttons">
+                    <a href="/register-page" class="primary-button">Create Student Account</a>
+                    <a href="/login-page" class="secondary-button">Sign In</a>
+                </div>
+
+                <div class="hero-stats">
+                    <div class="hero-stat">
+                        <strong>Courses</strong>
+                        <span>Study materials &amp; guides</span>
+                    </div>
+                    <div class="hero-stat">
+                        <strong>Live Exams</strong>
+                        <span>Timed MCQ assessments</span>
+                    </div>
+                    <div class="hero-stat">
+                        <strong>Analytics</strong>
+                        <span>Instant score insights</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="preview-card">
+                <div class="preview-top">
+                    <span class="preview-pill">LIVE EXAMINATION MODE</span>
+                    <span class="preview-timer">⏱ 24:18</span>
+                </div>
+                <div class="preview-q">
+                    Q1. Which normal form eliminates transitive functional dependencies in a relational schema?
+                </div>
+                <div class="preview-option">A. First Normal Form (1NF)</div>
+                <div class="preview-option">B. Second Normal Form (2NF)</div>
+                <div class="preview-option selected">C. Third Normal Form (3NF)</div>
+                <div class="preview-option">D. Unnormalized Form (UNF)</div>
+                <div class="preview-footer">
+                    <span>Auto-saves every answer</span>
+                    <span>Marks: 5.0</span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="section" id="features">
+        <div class="section-header">
+            <h2>Everything Students Need to Succeed</h2>
+            <p>Designed for structured learning, fair assessments, and clear progress visibility.</p>
+        </div>
+
+        <div class="feature-container">
+            <div class="feature-card">
+                <div class="feature-icon">📚</div>
+                <h3>Curated Courses</h3>
+                <p>Browse structured courses uploaded by instructors and download study materials anytime.</p>
+            </div>
+
+            <div class="feature-card">
+                <div class="feature-icon">⏱</div>
+                <h3>Online Examinations</h3>
+                <p>Attend scheduled MCQ exams one question at a time with live countdown timers and auto-submit.</p>
+            </div>
+
+            <div class="feature-card">
+                <div class="feature-icon">⚡</div>
+                <h3>AI Practice Quizzes</h3>
+                <p>Generate topic-based practice questions on demand from indexed learning notes.</p>
+            </div>
+
+            <div class="feature-card">
+                <div class="feature-icon">📊</div>
+                <h3>Progress Tracking</h3>
+                <p>Review scores, question-wise feedback, and performance trends from your dashboard.</p>
+            </div>
+        </div>
+    </section>
+
+    <section class="workflow-band" id="how-it-works">
+        <div class="section">
+            <div class="section-header">
+                <h2>How Talent Sphere Elevate Works</h2>
+                <p>Get started in minutes with your student account.</p>
+            </div>
+
+            <div class="steps-grid">
+                <div class="step-card">
+                    <span class="step-num">1</span>
+                    <h3>Register &amp; Sign In</h3>
+                    <p>Create your student account and log in through our secure unified portal.</p>
+                </div>
+
+                <div class="step-card">
+                    <span class="step-num">2</span>
+                    <h3>Study Courses &amp; Practice</h3>
+                    <p>Download course notes, open resources, and sharpen your skills with AI practice tests.</p>
+                </div>
+
+                <div class="step-card">
+                    <span class="step-num">3</span>
+                    <h3>Take Exams &amp; Review Results</h3>
+                    <p>Complete scheduled examinations within the active window and view published score breakdowns.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="section">
+        <div class="cta-banner">
+            <div>
+                <h2>Ready to Elevate Your Learning?</h2>
+                <p>Join Talent Sphere Elevate and access your courses and examinations today.</p>
+            </div>
+            <a href="/register-page" class="cta-btn">Get Started Free →</a>
+        </div>
+    </section>
+
+    <footer>
+        <p>© 2026 Talent Sphere Elevate. All rights reserved.</p>
+    </footer>
+
+</body>
+</html>

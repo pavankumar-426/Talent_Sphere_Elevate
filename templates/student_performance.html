@@ -1,0 +1,554 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Student Performance | Talent Sphere Elevate</title>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: "Segoe UI", Arial, sans-serif;
+}
+
+body {
+    background: #f5f6fb;
+    color: #20243a;
+}
+
+.topbar {
+    background: white;
+    padding: 20px 30px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 1px solid #ececf3;
+}
+
+.topbar h2 {
+    font-size: 21px;
+}
+
+.back-btn {
+    background: #5144a9;
+    color: white;
+    padding: 10px 16px;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    font-weight: 600;
+}
+
+.content {
+    max-width: 1250px;
+    margin: auto;
+    padding: 30px;
+}
+
+.profile {
+    background: linear-gradient(120deg, #5144a9, #806ee0);
+    color: white;
+    padding: 28px;
+    border-radius: 16px;
+    margin-bottom: 25px;
+}
+
+.profile h1 {
+    font-size: 27px;
+    margin-bottom: 10px;
+}
+
+.profile p {
+    margin-top: 7px;
+    color: #e8e4ff;
+    font-size: 14px;
+}
+
+.stats-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 18px;
+    margin-bottom: 25px;
+}
+
+.card, .panel {
+    background: white;
+    border: 1px solid #eeeeF5;
+    border-radius: 14px;
+    padding: 23px;
+    box-shadow: 0 4px 18px rgba(25,35,70,0.04);
+}
+
+.card p {
+    color: #858ba0;
+    font-size: 13px;
+}
+
+.card h2 {
+    margin-top: 12px;
+    font-size: 28px;
+    color: #5144a9;
+}
+
+.panel {
+    margin-bottom: 25px;
+}
+
+.panel h2 {
+    font-size: 18px;
+    margin-bottom: 7px;
+}
+
+.subtitle {
+    color: #9298aa;
+    font-size: 13px;
+    margin-bottom: 22px;
+}
+
+.analytics-grid {
+    display: grid;
+    grid-template-columns: 1.5fr 1fr;
+    gap: 20px;
+}
+
+.chart-container {
+    position: relative;
+    height: 300px;
+}
+
+.topic-summary {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 18px;
+    margin-bottom: 25px;
+}
+
+.topic-box {
+    background: #f8f7ff;
+    border: 1px solid #ebe8ff;
+    border-radius: 12px;
+    padding: 20px;
+}
+
+.topic-box p {
+    color: #777e94;
+    font-size: 13px;
+}
+
+.topic-box h3 {
+    margin-top: 10px;
+    color: #5144a9;
+}
+
+.table-wrapper {
+    width: 100%;
+    overflow-x: auto;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    min-width: 700px;
+}
+
+th {
+    background: #f8f8fc;
+    color: #777e94;
+    font-size: 12px;
+    text-align: left;
+    padding: 15px;
+}
+
+td {
+    padding: 15px;
+    border-bottom: 1px solid #f0f0f5;
+    font-size: 13px;
+}
+
+.pass {
+    color: #16834c;
+    font-weight: 700;
+}
+
+.fail {
+    color: #d34343;
+    font-weight: 700;
+}
+
+.empty {
+    text-align: center;
+    padding: 25px;
+    color: #999;
+}
+
+#message {
+    color: #d34343;
+    margin-bottom: 18px;
+}
+
+@media(max-width: 850px) {
+    .stats-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .analytics-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media(max-width: 550px) {
+    .content {
+        padding: 15px;
+    }
+
+    .stats-grid, .topic-summary {
+        grid-template-columns: 1fr;
+    }
+
+    .topbar {
+        padding: 15px;
+    }
+
+    .profile h1 {
+        font-size: 22px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<header class="topbar">
+    <h2>Student Performance</h2>
+    <button class="back-btn"
+            onclick="window.location.href='/admin-dashboard-page'">
+        ← Back to Dashboard
+    </button>
+</header>
+
+<main class="content">
+
+    <p id="message"></p>
+
+    <section class="profile">
+        <h1 id="studentName">Loading student...</h1>
+        <p id="studentEmail">Please wait</p>
+        <p id="studentInfo"></p>
+    </section>
+
+    <section class="stats-grid">
+
+        <div class="card">
+            <p>Total Exams</p>
+            <h2 id="totalExams">--</h2>
+        </div>
+
+        <div class="card">
+            <p>Average Score</p>
+            <h2 id="averageScore">--</h2>
+        </div>
+
+        <div class="card">
+            <p>Highest Score</p>
+            <h2 id="highestScore">--</h2>
+        </div>
+
+        <div class="card">
+            <p>Lowest Score</p>
+            <h2 id="lowestScore">--</h2>
+        </div>
+
+    </section>
+
+    <section class="topic-summary">
+
+        <div class="topic-box">
+            <p>Strongest Topic</p>
+            <h3 id="strongestTopic">--</h3>
+        </div>
+
+        <div class="topic-box">
+            <p>Weakest Topic</p>
+            <h3 id="weakestTopic">--</h3>
+        </div>
+
+    </section>
+
+    <section class="analytics-grid">
+
+        <div class="panel">
+            <h2>Topic-wise Performance</h2>
+            <p class="subtitle">Average score in each topic</p>
+            <div class="chart-container">
+                <canvas id="topicChart"></canvas>
+            </div>
+        </div>
+
+        <div class="panel">
+            <h2>Answer Summary</h2>
+            <p class="subtitle">Correct and incorrect answers</p>
+            <div class="chart-container">
+                <canvas id="answerChart"></canvas>
+            </div>
+        </div>
+
+    </section>
+
+    <section class="panel">
+
+        <h2>Examination History</h2>
+        <p class="subtitle">Complete record of student examinations</p>
+
+        <div class="table-wrapper">
+            <table>
+                <thead>
+                    <tr>
+                        <th>EXAM ID</th>
+                        <th>TOPIC</th>
+                        <th>DIFFICULTY</th>
+                        <th>SCORE</th>
+                        <th>CORRECT</th>
+                        <th>WRONG</th>
+                        <th>RESULT</th>
+                        <th>DATE</th>
+                    </tr>
+                </thead>
+
+                <tbody id="examHistory">
+                    <tr>
+                        <td colspan="8" class="empty">
+                            Loading examination history...
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+    </section>
+
+</main>
+
+<script>
+
+const studentId = {{ student_id | tojson }};
+
+let topicChart = null;
+let answerChart = null;
+
+function escapeHTML(value) {
+    return String(value ?? "").replace(/[&<>"']/g, char => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#39;"
+    })[char]);
+}
+
+async function loadStudentPerformance() {
+
+    try {
+
+        const response = await fetch(
+            `/admin/students/${studentId}/performance`
+        );
+
+        const data = await response.json();
+
+        if (!response.ok) {
+            throw new Error(data.message || "Unable to load performance");
+        }
+
+        const performance = data.performance;
+        const student = performance.student;
+        const stats = performance.statistics;
+
+        document.getElementById("studentName").textContent =
+            student.name;
+
+        document.getElementById("studentEmail").textContent =
+            student.email;
+
+        document.getElementById("studentInfo").textContent =
+            `Student ID: ${student.id} | Account: ${
+                Number(student.is_active) === 1 ? "Active" : "Inactive"
+            } | Joined: ${student.created_at}`;
+
+        document.getElementById("totalExams").textContent =
+            stats.total_exams;
+
+        document.getElementById("averageScore").textContent =
+            stats.average_score + "%";
+
+        document.getElementById("highestScore").textContent =
+            stats.highest_score + "%";
+
+        document.getElementById("lowestScore").textContent =
+            stats.lowest_score + "%";
+
+        document.getElementById("strongestTopic").textContent =
+            performance.strongest_topic
+                ? `${performance.strongest_topic.topic} (${performance.strongest_topic.average_score}%)`
+                : "No data available";
+
+        document.getElementById("weakestTopic").textContent =
+            performance.weakest_topic
+                ? `${performance.weakest_topic.topic} (${performance.weakest_topic.average_score}%)`
+                : "No data available";
+
+        renderTopicChart(performance.topic_performance);
+        renderAnswerChart(stats);
+        renderExamHistory(performance.exam_history);
+
+    } catch(error) {
+
+        document.getElementById("message").textContent =
+            error.message;
+
+    }
+
+}
+
+function renderTopicChart(topics) {
+
+    const canvas = document.getElementById("topicChart");
+
+    if (topicChart) {
+        topicChart.destroy();
+    }
+
+    topicChart = new Chart(canvas, {
+
+        type: "bar",
+
+        data: {
+            labels: topics.map(item => item.topic),
+
+            datasets: [{
+                label: "Average Score",
+                data: topics.map(item => Number(item.average_score)),
+                backgroundColor: "#7564df",
+                borderRadius: 7
+            }]
+        },
+
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    max: 100,
+                    ticks: {
+                        callback: value => value + "%"
+                    }
+                }
+            },
+
+            plugins: {
+                legend: {
+                    display: false
+                }
+            }
+        }
+
+    });
+
+}
+
+function renderAnswerChart(stats) {
+
+    const canvas = document.getElementById("answerChart");
+
+    if (answerChart) {
+        answerChart.destroy();
+    }
+
+    answerChart = new Chart(canvas, {
+
+        type: "doughnut",
+
+        data: {
+            labels: ["Correct Answers", "Wrong Answers"],
+
+            datasets: [{
+                data: [
+                    stats.total_correct,
+                    stats.total_wrong
+                ],
+
+                backgroundColor: ["#25a56a", "#e45b5b"],
+                borderWidth: 2,
+                borderColor: "#ffffff"
+            }]
+        },
+
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+
+            plugins: {
+                legend: {
+                    position: "bottom"
+                }
+            }
+        }
+
+    });
+
+}
+
+function renderExamHistory(exams) {
+
+    const table = document.getElementById("examHistory");
+
+    table.innerHTML = "";
+
+    if (!exams || exams.length === 0) {
+
+        table.innerHTML = `
+            <tr>
+                <td colspan="8" class="empty">
+                    This student has not attempted any exams.
+                </td>
+            </tr>
+        `;
+
+        return;
+    }
+
+    exams.forEach(exam => {
+
+        const row = document.createElement("tr");
+
+        row.innerHTML = `
+            <td>${escapeHTML(exam.id)}</td>
+            <td>${escapeHTML(exam.topic)}</td>
+            <td>${escapeHTML(exam.difficulty)}</td>
+            <td>${escapeHTML(exam.percentage)}%</td>
+            <td>${escapeHTML(exam.correct_answers)}</td>
+            <td>${escapeHTML(exam.wrong_answers)}</td>
+            <td class="${exam.status === "Pass" ? "pass" : "fail"}">
+                ${escapeHTML(exam.status)}
+            </td>
+            <td>${escapeHTML(exam.created_at)}</td>
+        `;
+
+        table.appendChild(row);
+
+    });
+
+}
+
+loadStudentPerformance();
+
+</script>
+
+</body>
+</html>

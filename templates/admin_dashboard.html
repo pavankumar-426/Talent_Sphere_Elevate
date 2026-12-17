@@ -1,0 +1,3007 @@
+
+    <!DOCTYPE html>
+    <html lang="en">
+    <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard | Talent Sphere Elevate</title>
+
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <style>
+    * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+        font-family: "Segoe UI", Arial, sans-serif;
+    }
+
+    body {
+        background: #f5f6fb;
+        color: #20243a;
+    }
+
+    .layout {
+        display: flex;
+        min-height: 100vh;
+    }
+
+    .sidebar {
+        width: 245px;
+        background: linear-gradient(180deg, #0f172a 0%, #1e1b4b 100%);
+        position: sticky;
+        top: 0;
+        height: 100vh;
+        overflow-y: auto;
+        color: white;
+        padding: 28px 18px;
+        flex-shrink: 0;
+    }
+
+    .logo {
+        font-size: 21px;
+        font-weight: bold;
+        margin-bottom: 45px;
+        line-height: 1.5;
+    }
+
+    .logo span {
+        color: #a99aff;
+    }
+
+    .menu-title {
+        color: #929ab5;
+        font-size: 11px;
+        letter-spacing: 1px;
+        margin: 25px 12px 12px;
+    }
+
+    .menu-item {
+        padding: 13px;
+        margin-bottom: 8px;
+        border-radius: 9px;
+        color: #c7cbe0;
+        cursor: pointer;
+        font-size: 14px;
+    }
+
+    .menu-item.active,
+    .menu-item:hover {
+        background: linear-gradient(135deg, #4f46e5, #6366f1);
+        transition: all 0.2s ease;
+        color: white;
+    }
+
+    .main {
+        flex: 1;
+        min-width: 0;
+    }
+
+    .topbar {
+        background: white;
+        padding: 20px 30px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        border-bottom: 1px solid #ececf3;
+    }
+
+    .topbar h2 {
+        font-size: 21px;
+    }
+
+    .admin-label {
+        background: #eeeaff;
+        color: #6049ca;
+        padding: 9px 15px;
+        border-radius: 20px;
+        font-size: 13px;
+        font-weight: 600;
+    }
+
+    .content {
+        padding: 30px;
+    }
+
+    .welcome {
+        margin-bottom: 28px;
+    }
+
+    .welcome h1 {
+        font-size: 27px;
+        margin-bottom: 8px;
+    }
+
+    .welcome p {
+        color: #858ba0;
+        font-size: 14px;
+    }
+
+    /* STATISTICS */
+
+    .stats-grid {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 20px;
+        margin-bottom: 30px;
+    }
+
+    .stat-card {
+        background: white;
+        border-radius: 14px;
+        padding: 23px;
+        box-shadow: 0 8px 24px rgba(15, 23, 42, 0.05);
+        transition: transform 0.2s ease, box-shadow 0.2s ease;
+        border: 1px solid #eeeeF5;
+    }
+
+    .stat-top {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 22px;
+    }
+
+    .stat-icon {
+        width: 43px;
+        height: 43px;
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 21px;
+    }
+
+    .purple { background: #eeeaff; }
+    .blue { background: #e5f1ff; }
+    .green { background: #e4f8ef; }
+    .orange { background: #fff0df; }
+
+    .stat-card p {
+        color: #858ba0;
+        font-size: 13px;
+    }
+
+    .stat-card h2 {
+        font-size: 29px;
+        margin-top: 8px;
+        color: #252a43;
+    }
+
+    .stat-note {
+        font-size: 12px;
+        color: #999fb1;
+        margin-top: 10px;
+    }
+
+    /* PANELS */
+
+    .panel {
+        background: white;
+        border-radius: 14px;
+        padding: 24px;
+        margin-bottom: 25px;
+        box-shadow: 0 8px 24px rgba(15, 23, 42, 0.05);
+        transition: transform 0.2s ease, box-shadow 0.2s ease;
+        border: 1px solid #eeeeF5;
+    }
+
+    .panel-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 15px;
+        flex-wrap: wrap;
+        margin-bottom: 22px;
+    }
+
+    .panel-header h2 {
+        font-size: 18px;
+    }
+
+    .panel-header p {
+        color: #9298aa;
+        font-size: 12px;
+        margin-top: 5px;
+    }
+
+    .search-box {
+        padding: 11px 14px;
+        border: 1px solid #e1e3ec;
+        border-radius: 8px;
+        outline: none;
+        min-width: 230px;
+    }
+
+    .search-box:focus {
+        border-color: #7564df;
+    }
+
+    /* ANALYTICS */
+
+    .analytics-grid {
+        display: grid;
+        grid-template-columns: 1.6fr 1fr;
+        gap: 20px;
+        margin-bottom: 25px;
+    }
+
+    .chart-container {
+        position: relative;
+        height: 300px;
+        width: 100%;
+    }
+
+    .analytics-empty {
+        text-align: center;
+        color: #999;
+        padding: 30px 15px;
+        font-size: 13px;
+    }
+
+    /* TABLES */
+
+    .table-wrapper {
+        width: 100%;
+        overflow-x: auto;
+    }
+
+    table {
+        width: 100%;
+        border-collapse: collapse;
+        min-width: 650px;
+    }
+
+    th {
+        background: #f8f8fc;
+        color: #777e94;
+        font-size: 12px;
+        font-weight: 600;
+        text-align: left;
+        padding: 15px;
+    }
+
+    td {
+        padding: 15px;
+        border-bottom: 1px solid #f0f0f5;
+        font-size: 13px;
+    }
+
+    .user-name {
+        font-weight: 600;
+    }
+
+    .user-email {
+        color: #858ba0;
+    }
+
+    .role-badge,
+    .status-badge {
+        display: inline-block;
+        padding: 6px 10px;
+        border-radius: 20px;
+        font-size: 11px;
+        font-weight: 600;
+    }
+
+    .role-admin {
+        background: #eeeaff;
+        color: #6049ca;
+    }
+
+    .role-user {
+        background: #e7f2ff;
+        color: #2671bd;
+    }
+
+    .active-badge {
+        background: #e2f8ed;
+        color: #16834c;
+    }
+
+    .inactive-badge {
+        background: #ffe9e9;
+        color: #d34343;
+    }
+
+    .action-btn {
+        padding: 8px 12px;
+        border: none;
+        border-radius: 7px;
+        cursor: pointer;
+        font-size: 12px;
+        font-weight: 600;
+    }
+
+    .activate {
+        background: #e2f8ed;
+        color: #16834c;
+    }
+
+    .deactivate {
+        background: #ffe9e9;
+        color: #d34343;
+    }
+
+    .action-btn:hover {
+        opacity: 0.8;
+    }
+
+    .view-details {
+        background: #eeeaff;
+        /*
+    }
+        */
+        color: #5144a9;
+    }
+
+    .score {
+        color: #16834c;
+        font-weight: 700;
+    }
+
+    .performance-score {
+        color: #5144a9;
+        font-weight: 700;
+    }
+
+    .performance-status {
+        display: inline-block;
+        padding: 6px 10px;
+        border-radius: 20px;
+        font-size: 11px;
+        font-weight: 600;
+        background: #e7f2ff;
+        color: #2671bd;
+    }
+
+    .performance-status.excellent {
+        background: #e2f8ed;
+        color: #16834c;
+    }
+
+    .performance-status.needs-improvement {
+        background: #fff0df;
+        color: #b86b13;
+    }
+
+    .performance-status.not-attempted {
+        background: #f0f0f5;
+        color: #777e94;
+    }
+
+    .empty {
+        text-align: center;
+        padding: 25px;
+        color: #999;
+    }
+
+    #message {
+        margin-bottom: 15px;
+        color: #d34343;
+        font-size: 13px;
+    }
+
+    .refresh-btn {
+        background: linear-gradient(135deg, #4f46e5, #6366f1);
+        transition: all 0.2s ease;
+        color: white;
+        border: none;
+        padding: 10px 15px;
+        border-radius: 8px;
+        cursor: pointer;
+    }
+
+    .refresh-btn:hover {
+        background: #40358b;
+    }
+
+    /* RESPONSIVE */
+
+    @media(max-width: 1050px) {
+        .stats-grid {
+            grid-template-columns: repeat(2, 1fr);
+        }
+
+        .analytics-grid {
+            grid-template-columns: 1fr;
+        }
+    }
+
+    @media(max-width: 650px) {
+        .sidebar {
+            display: none;
+        }
+
+        .content {
+            padding: 18px;
+        }
+
+        .topbar {
+            padding: 17px;
+        }
+
+        .stats-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .welcome h1 {
+            font-size: 23px;
+        }
+
+        .search-box {
+            width: 100%;
+        }
+    }
+    .exam-form-grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 14px;
+        margin-bottom: 16px;
+    }
+
+    .exam-form-grid .full-span {
+        grid-column: 1 / -1;
+    }
+
+    .exam-input,
+    .exam-select,
+    .exam-textarea {
+        width: 100%;
+        padding: 10px 12px;
+        border: 1px solid #d9dce8;
+        border-radius: 8px;
+        font-size: 13px;
+        background: #ffffff;
+        color: #20243a;
+        outline: none;
+    }
+
+    .exam-input:focus,
+    .exam-select:focus,
+    .exam-textarea:focus {
+        border-color: #5144a9;
+    }
+
+    .field-label {
+        display: block;
+        font-size: 12px;
+        font-weight: 600;
+        color: #555c77;
+        margin-bottom: 5px;
+    }
+
+    .btn-row {
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+        align-items: center;
+    }
+
+    .action-btn.neutral {
+        background: #f0f0f7;
+        color: #363c54;
+    }
+
+    .action-btn.primary {
+        background: linear-gradient(135deg, #4f46e5, #6366f1);
+        transition: all 0.2s ease;
+        color: #ffffff;
+    }
+
+    .admin-modal {
+        position: fixed;
+        inset: 0;
+        background: rgba(15, 20, 40, 0.55);
+        display: none;
+        align-items: center;
+        justify-content: center;
+        padding: 20px;
+        z-index: 1000;
+    }
+
+    .admin-modal-card {
+        background: #ffffff;
+        border-radius: 14px;
+        width: 100%;
+        max-width: 920px;
+        max-height: 90vh;
+        overflow-y: auto;
+        padding: 24px;
+        box-shadow: 0 20px 50px rgba(15, 20, 40, 0.25);
+    }
+
+    .admin-modal-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 12px;
+        margin-bottom: 18px;
+        border-bottom: 1px solid #ececf3;
+        padding-bottom: 12px;
+    }
+
+    .question-item-box {
+        border: 1px solid #e6e8f2;
+        border-radius: 10px;
+        padding: 14px;
+        margin-bottom: 12px;
+        background: #fafbfe;
+    }
+
+    .mini-stats-grid {
+        display: grid;
+        grid-template-columns: repeat(5, 1fr);
+        gap: 12px;
+        margin-bottom: 18px;
+    }
+
+    .mini-stat {
+        background: #f6f7fc;
+        border: 1px solid #e8eaf5;
+        border-radius: 10px;
+        padding: 12px;
+        text-align: center;
+    }
+
+    .mini-stat small {
+        display: block;
+        color: #777e94;
+        font-size: 11px;
+    }
+
+    .mini-stat strong {
+        font-size: 18px;
+        color: #5144a9;
+    }
+
+    @media(max-width: 850px) {
+        .exam-form-grid {
+            grid-template-columns: 1fr;
+        }
+        .mini-stats-grid {
+            grid-template-columns: repeat(2, 1fr);
+        }
+    }
+    </style>
+    </head>
+
+    <body>
+
+    <div class="layout">
+
+        <!-- SIDEBAR -->
+        <aside class="sidebar">
+
+            <div class="logo">
+                Talent Sphere<br>
+                <span>Elevate.</span>
+            </div>
+
+            <p class="menu-title">MAIN MENU</p>
+
+            <div class="menu-item active" onclick="window.scrollTo({ top: 0, behavior: 'smooth' })">
+                ◫ &nbsp; Dashboard
+            </div>
+
+            <div class="menu-item"
+                onclick="scrollToSection('analyticsSection')">
+                ◷ &nbsp; Performance Analytics
+            </div>
+
+            <div class="menu-item"
+                onclick="scrollToSection('studentPerformanceSection')">
+                ♙ &nbsp; Student Performance
+            </div>
+
+            <div class="menu-item"
+                onclick="scrollToSection('usersSection')">
+                ♙ &nbsp; User Management
+            </div>
+
+            <div class="menu-item"
+                onclick="scrollToSection('examsSection')">
+                ▤ &nbsp; Exam Activity
+            </div>
+
+            <div class="menu-item"
+                onclick="scrollToSection('adminExamsSection')">
+                ✎ &nbsp; Online Examinations
+            </div>
+
+            <div id="adminManagementMenu" class="menu-item" style="display:none;"
+                onclick="scrollToSection('adminManagementSection')">
+                🛡 &nbsp; Admin Management
+            </div>
+
+            <div id="adminCoursesMenu" class="menu-item"
+                onclick="scrollToSection('adminCoursesSection')">
+                📚 &nbsp; Courses Upload
+            </div>
+
+            <p class="menu-title">SYSTEM</p>
+
+            <div class="menu-item" onclick="loadDashboard()">
+                ↻ &nbsp; Refresh Data
+            </div>
+
+        </aside>
+
+        <!-- MAIN CONTENT -->
+        <main class="main">
+
+            <header class="topbar">
+                <h2>Admin Dashboard</h2>
+                <div style="display:flex;align-items:center;gap:12px;">
+                    <span id="adminRoleBadge" class="admin-label">● Administrator</span>
+                    <button class="action-btn deactivate" onclick="logout()">Logout</button>
+                </div>
+            </header>
+
+            <div class="content">
+
+                <div class="welcome">
+                    <h1>Welcome back, <span id="adminName">Admin</span> 👋</h1>
+                    <p>Here's what's happening on your platform today.</p>
+                </div>
+
+                <!-- STATISTICS -->
+                <div class="stats-grid">
+
+                    <div class="stat-card">
+                        <div class="stat-top">
+                            <p>Total Users</p>
+                            <div class="stat-icon purple">♙</div>
+                        </div>
+                        <h2 id="totalUsers">--</h2>
+                        <div class="stat-note">All registered accounts</div>
+                    </div>
+
+                    <div class="stat-card">
+                        <div class="stat-top">
+                            <p>Total Students</p>
+                            <div class="stat-icon blue">🎓</div>
+                        </div>
+                        <h2 id="totalStudents">--</h2>
+                        <div class="stat-note">Student accounts</div>
+                    </div>
+
+                    <div class="stat-card">
+                        <div class="stat-top">
+                            <p>Total Exams</p>
+                            <div class="stat-icon green">📝</div>
+                        </div>
+                        <h2 id="totalExams">--</h2>
+                        <div class="stat-note">Submitted examinations</div>
+                    </div>
+
+                    <div class="stat-card">
+                        <div class="stat-top">
+                            <p>Average Score</p>
+                            <div class="stat-icon orange">📊</div>
+                        </div>
+                        <h2 id="averageScore">--</h2>
+                        <div class="stat-note">Average examination score</div>
+                    </div>
+
+                </div>
+
+                <!-- PERFORMANCE ANALYTICS -->
+                <section id="analyticsSection">
+
+                    <div class="panel-header">
+                        <div>
+                            <h2>Performance Analytics</h2>
+                            <p>Visual analysis of examination results</p>
+                        </div>
+                    </div>
+
+                    <div class="analytics-grid">
+
+                        <!-- SCORE TREND CHART -->
+                        <section class="panel">
+
+                            <div class="panel-header">
+                                <div>
+                                    <h2>Exam Score Trend</h2>
+                                    <p>Average score by examination date</p>
+                                </div>
+                            </div>
+
+                            <div class="chart-container">
+                                <canvas id="scoreTrendChart"></canvas>
+
+                                <div id="scoreTrendEmpty"
+                                    class="analytics-empty"
+                                    style="display:none;">
+                                    No examination data available.
+                                </div>
+                            </div>
+
+                        </section>
+
+                        <!-- PERFORMANCE DISTRIBUTION -->
+                        <section class="panel">
+
+                            <div class="panel-header">
+                                <div>
+                                    <h2>Student Performance</h2>
+                                    <p>Distribution by average score</p>
+                                </div>
+                            </div>
+
+                            <div class="chart-container">
+                                <canvas id="performanceDistributionChart"></canvas>
+
+                                <div id="performanceDistributionEmpty"
+                                    class="analytics-empty"
+                                    style="display:none;">
+                                    No performance data available.
+                                </div>
+                            </div>
+
+                        </section>
+
+                    </div>
+
+                </section>
+
+                <!-- STUDENT PERFORMANCE OVERVIEW -->
+                <section class="panel" id="studentPerformanceSection">
+
+                    <div class="panel-header">
+                        <div>
+                            <h2>Student Performance Overview</h2>
+                            <p>Individual student examination performance</p>
+                        </div>
+                    </div>
+
+                    <div class="table-wrapper">
+
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>STUDENT</th>
+                                    <th>EXAMS ATTEMPTED</th>
+                                    <th>AVERAGE SCORE</th>
+                                    <th>HIGHEST SCORE</th>
+                                    <th>PERFORMANCE</th>
+                                    <th>ACTION</th>
+                                </tr>
+                            </thead>
+
+                            <tbody id="studentPerformanceTable">
+                                <tr>
+                                    <td colspan="6" class="empty">
+                                        Loading student performance...
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+
+                    </div>
+
+                </section>
+
+                <!-- USER MANAGEMENT -->
+                <section class="panel" id="usersSection">
+
+                    <div class="panel-header">
+
+                        <div>
+                            <h2>User Management</h2>
+                            <p>Manage registered users and account status</p>
+                        </div>
+
+                        <input
+                            type="text"
+                            class="search-box"
+                            id="userSearch"
+                            placeholder="Search name or email..."
+                            oninput="filterUsers()"
+                        >
+
+                    </div>
+
+                    <p id="message"></p>
+
+                    <div class="table-wrapper">
+
+                        <table>
+
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>USER</th>
+                                    <th>EMAIL</th>
+                                    <th>ROLE</th>
+                                    <th>STATUS</th>
+                                    <th>ACTION</th>
+                                </tr>
+                            </thead>
+
+                            <tbody id="usersTable">
+                                <tr>
+                                    <td colspan="6" class="empty">
+                                        Loading users...
+                                    </td>
+                                </tr>
+                            </tbody>
+
+                        </table>
+
+                    </div>
+
+                </section>
+
+                <!-- RECENT EXAM ACTIVITY -->
+                <section class="panel" id="examsSection">
+
+                    <div class="panel-header">
+                        <div>
+                            <h2>Recent Exam Activity</h2>
+                            <p>Latest examination submissions</p>
+                        </div>
+                    </div>
+
+                    <div class="table-wrapper">
+
+                        <table>
+
+                            <thead>
+                                <tr>
+                                    <th>STUDENT</th>
+                                    <th>TOPIC</th>
+                                    <th>DIFFICULTY</th>
+                                    <th>SCORE</th>
+                                    <th>DATE</th>
+                                </tr>
+                            </thead>
+
+                            <tbody id="recentExams">
+                                <tr>
+                                    <td colspan="6" class="empty">
+                                        Loading examination activity...
+                                    </td>
+                                </tr>
+                            </tbody>
+
+                        </table>
+
+                    </div>
+
+                </section>
+
+                <!-- ADMIN: ONLINE EXAMINATION MANAGEMENT -->
+                <section class="panel" id="adminExamsSection">
+
+                    <div class="panel-header">
+                        <div>
+                            <h2>Online Examination Management</h2>
+                            <p>Create, schedule, manage questions, control availability, and publish results</p>
+                        </div>
+                    </div>
+
+                    <form id="adminExamForm" onsubmit="saveAdminExam(event)" style="margin-bottom:24px;padding:18px;background:#fafbfe;border:1px solid #eceef7;border-radius:12px;">
+                        <h3 id="examFormHeading" style="font-size:15px;margin-bottom:14px;color:#20243a;">Create New Scheduled Examination</h3>
+
+                        <div class="exam-form-grid">
+                            <div>
+                                <label class="field-label" for="examTitleInput">Examination Title</label>
+                                <input id="examTitleInput" class="exam-input" type="text" placeholder="e.g. Midterm DBMS Assessment" required>
+                            </div>
+                            <div>
+                                <label class="field-label" for="examSubjectInput">Subject</label>
+                                <input id="examSubjectInput" class="exam-input" type="text" placeholder="e.g. DBMS" required>
+                            </div>
+                            <div>
+                                <label class="field-label" for="examDifficultyInput">Difficulty</label>
+                                <select id="examDifficultyInput" class="exam-select">
+                                    <option value="Easy">Easy</option>
+                                    <option value="Medium" selected>Medium</option>
+                                    <option value="Hard">Hard</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="field-label" for="examDateInput">Exam Date</label>
+                                <input id="examDateInput" class="exam-input" type="date" required>
+                            </div>
+                            <div>
+                                <label class="field-label" for="examStartTimeInput">Start Time</label>
+                                <input id="examStartTimeInput" class="exam-input" type="time" required>
+                            </div>
+                            <div>
+                                <label class="field-label" for="examEndTimeInput">End Time</label>
+                                <input id="examEndTimeInput" class="exam-input" type="time" required>
+                            </div>
+                            <div>
+                                <label class="field-label" for="examDurationInput">Duration (Minutes)</label>
+                                <input id="examDurationInput" class="exam-input" type="number" min="1" max="600" value="30" required>
+                            </div>
+                            <div class="full-span">
+                                <label class="field-label" for="examDescInput">Description / Instructions</label>
+                                <textarea id="examDescInput" class="exam-textarea" rows="2" placeholder="Optional instructions or syllabus coverage..."></textarea>
+                            </div>
+                        </div>
+
+                        <div class="btn-row">
+                            <button type="submit" id="saveExamBtn" class="action-btn primary">Create Examination</button>
+                            <button type="button" id="cancelExamEditBtn" class="action-btn neutral" style="display:none;" onclick="resetExamForm()">Cancel Edit</button>
+                        </div>
+
+                        <p id="adminExamMessage" style="margin-top:12px;font-size:13px;color:#5144a9;"></p>
+                    </form>
+
+                    <div class="table-wrapper">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>EXAMINATION</th>
+                                    <th>SCHEDULE &amp; DURATION</th>
+                                    <th>QUESTIONS / MARKS</th>
+                                    <th>STATUS</th>
+                                    <th>RESULTS</th>
+                                    <th>ATTEMPTS</th>
+                                    <th>ACTIONS</th>
+                                </tr>
+                            </thead>
+                            <tbody id="adminExamsTable">
+                                <tr>
+                                    <td colspan="7" class="empty">Loading scheduled examinations...</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                </section>
+
+                <!-- QUESTIONS MANAGER MODAL -->
+                <div id="questionsModal" class="admin-modal">
+                    <div class="admin-modal-card">
+                        <div class="admin-modal-header">
+                            <div>
+                                <h2 id="qModalTitle" style="font-size:18px;">Manage Questions</h2>
+                                <p id="qModalSubtitle" style="font-size:12px;color:#777e94;margin-top:4px;"></p>
+                            </div>
+                            <button class="action-btn neutral" onclick="closeQuestionsModal()">Close</button>
+                        </div>
+
+                        <form id="questionForm" onsubmit="saveExamQuestion(event)" style="margin-bottom:20px;padding:16px;background:#fafbfe;border:1px solid #eceef7;border-radius:10px;">
+                            <h3 id="qFormHeading" style="font-size:14px;margin-bottom:12px;">Add Question</h3>
+                            <div class="exam-form-grid">
+                                <div class="full-span">
+                                    <label class="field-label" for="qTextInput">Question</label>
+                                    <textarea id="qTextInput" class="exam-textarea" rows="2" required></textarea>
+                                </div>
+                                <div>
+                                    <label class="field-label" for="qOptA">Option A</label>
+                                    <input id="qOptA" class="exam-input" type="text" required>
+                                </div>
+                                <div>
+                                    <label class="field-label" for="qOptB">Option B</label>
+                                    <input id="qOptB" class="exam-input" type="text" required>
+                                </div>
+                                <div>
+                                    <label class="field-label" for="qOptC">Option C</label>
+                                    <input id="qOptC" class="exam-input" type="text" required>
+                                </div>
+                                <div>
+                                    <label class="field-label" for="qOptD">Option D</label>
+                                    <input id="qOptD" class="exam-input" type="text" required>
+                                </div>
+                                <div>
+                                    <label class="field-label" for="qCorrectInput">Correct Answer</label>
+                                    <select id="qCorrectInput" class="exam-select">
+                                        <option value="A">A</option>
+                                        <option value="B">B</option>
+                                        <option value="C">C</option>
+                                        <option value="D">D</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label class="field-label" for="qMarksInput">Marks</label>
+                                    <input id="qMarksInput" class="exam-input" type="number" min="0.5" max="100" step="0.5" value="1" required>
+                                </div>
+                                <div class="full-span">
+                                    <label class="field-label" for="qExplanationInput">Explanation (Optional)</label>
+                                    <input id="qExplanationInput" class="exam-input" type="text" placeholder="Short explanation shown after results are published">
+                                </div>
+                            </div>
+
+                            <div class="btn-row">
+                                <button type="submit" id="saveQuestionBtn" class="action-btn primary">Add Question</button>
+                                <button type="button" id="cancelQuestionEditBtn" class="action-btn neutral" style="display:none;" onclick="resetQuestionForm()">Cancel Edit</button>
+                            </div>
+                            <p id="qModalMessage" style="margin-top:10px;font-size:13px;color:#d34343;"></p>
+                        </form>
+
+                        <div id="questionsListHost"></div>
+                    </div>
+                </div>
+
+                <!-- SUBMISSIONS & STATS MODAL -->
+                <div id="submissionsModal" class="admin-modal">
+                    <div class="admin-modal-card">
+                        <div class="admin-modal-header">
+                            <div>
+                                <h2 id="subModalTitle" style="font-size:18px;">Examination Submissions</h2>
+                                <p id="subModalSubtitle" style="font-size:12px;color:#777e94;margin-top:4px;"></p>
+                            </div>
+                            <button class="action-btn neutral" onclick="closeSubmissionsModal()">Close</button>
+                        </div>
+
+                        <div id="subStatsHost" class="mini-stats-grid"></div>
+
+                        <div class="table-wrapper">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>STUDENT</th>
+                                        <th>STATUS</th>
+                                        <th>SUBMITTED AT</th>
+                                        <th>MARKS</th>
+                                        <th>PERCENTAGE</th>
+                                        <th>RESULT</th>
+                                        <th>ACTION</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="submissionsTableBody"></tbody>
+                            </table>
+                        </div>
+
+                        <div id="attemptDetailHost" style="margin-top:18px;"></div>
+                    </div>
+                </div>
+
+                <!-- SUPER ADMIN: ADMIN ACCOUNT MANAGEMENT & AUDIT LOGS -->
+                <section class="panel" id="adminManagementSection" style="display:none;">
+
+                    <div class="panel-header">
+                        <div>
+                            <h2>Admin Account Management</h2>
+                            <p>Super Admin control center: create, edit, assign roles &amp; permissions, reset passwords, and view audit logs</p>
+                        </div>
+                        <button class="refresh-btn" onclick="loadAdminAccounts(); loadAuditLogs();">
+                            Refresh Admin Data
+                        </button>
+                    </div>
+
+                    <form id="adminAccountForm" onsubmit="saveAdminAccount(event)" style="margin-bottom:24px;padding:18px;background:#fafbfe;border:1px solid #eceef7;border-radius:12px;">
+                        <h3 id="adminFormHeading" style="font-size:15px;margin-bottom:14px;color:#20243a;">Create New Admin Account</h3>
+
+                        <div class="exam-form-grid">
+                            <div>
+                                <label class="field-label" for="adminNameInput">Full Name</label>
+                                <input id="adminNameInput" class="exam-input" type="text" placeholder="e.g. Jane Doe" required>
+                            </div>
+                            <div>
+                                <label class="field-label" for="adminEmailInput">Email Address</label>
+                                <input id="adminEmailInput" class="exam-input" type="email" placeholder="e.g. exam.admin@example.com" required>
+                            </div>
+                            <div id="adminPasswordFieldWrap">
+                                <label class="field-label" for="adminPasswordInput">Password (min 8 chars)</label>
+                                <input id="adminPasswordInput" class="exam-input" type="password" minlength="8" placeholder="Initial secure password" required>
+                            </div>
+                            <div>
+                                <label class="field-label" for="adminRoleSelect">Admin Role</label>
+                                <select id="adminRoleSelect" class="exam-select" onchange="onAdminRoleSelectChange()">
+                                    <option value="exam_admin">Exam Admin (Manage Examinations)</option>
+                                    <option value="user_admin">User Admin (Manage Students)</option>
+                                    <option value="super_admin">Super Admin (Full System Access)</option>
+                                </select>
+                            </div>
+                            <div class="full-span">
+                                <span class="field-label">Assigned Permissions</span>
+                                <div id="adminPermissionsCheckboxes" class="btn-row" style="gap:14px;margin-top:4px;">
+                                    <label style="font-size:13px;display:flex;align-items:center;gap:6px;">
+                                        <input type="checkbox" name="adminPerm" value="manage_exams"> manage_exams
+                                    </label>
+                                    <label style="font-size:13px;display:flex;align-items:center;gap:6px;">
+                                        <input type="checkbox" name="adminPerm" value="manage_users"> manage_users
+                                    </label>
+                                    <label style="font-size:13px;display:flex;align-items:center;gap:6px;">
+                                        <input type="checkbox" name="adminPerm" value="view_analytics"> view_analytics
+                                    </label>
+                                    <label style="font-size:13px;display:flex;align-items:center;gap:6px;">
+                                        <input type="checkbox" name="adminPerm" value="manage_admins"> manage_admins (Super Admin only)
+                                    </label>
+                                    <label style="font-size:13px;display:flex;align-items:center;gap:6px;">
+                                        <input type="checkbox" name="adminPerm" value="view_audit_logs"> view_audit_logs (Super Admin only)
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="btn-row">
+                            <button type="submit" id="saveAdminBtn" class="action-btn primary">Create Admin Account</button>
+                            <button type="button" id="cancelAdminEditBtn" class="action-btn neutral" style="display:none;" onclick="resetAdminAccountForm()">Cancel Edit</button>
+                        </div>
+
+                        <p id="adminAccountMessage" style="margin-top:12px;font-size:13px;color:#5144a9;"></p>
+                    </form>
+
+                    <div class="table-wrapper" style="margin-bottom:26px;">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>ADMIN</th>
+                                    <th>ROLE</th>
+                                    <th>PERMISSIONS</th>
+                                    <th>STATUS</th>
+                                    <th>ACTIONS</th>
+                                </tr>
+                            </thead>
+                            <tbody id="adminsTable">
+                                <tr>
+                                    <td colspan="6" class="empty">Loading admin accounts...</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <div class="panel-header" style="margin-top:10px;">
+                        <div>
+                            <h2>Admin Audit Logs</h2>
+                            <p>Track admin account creation, role/permission updates, password resets, and status changes</p>
+                        </div>
+                    </div>
+
+                    <div class="table-wrapper">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>TIMESTAMP</th>
+                                    <th>ACTOR</th>
+                                    <th>ACTION</th>
+                                    <th>TARGET</th>
+                                    <th>DETAILS</th>
+                                </tr>
+                            </thead>
+                            <tbody id="auditLogsTable">
+                                <tr>
+                                    <td colspan="5" class="empty">Loading audit logs...</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                </section>
+
+                <!-- RESET ADMIN PASSWORD MODAL -->
+                <div id="resetAdminPasswordModal" class="admin-modal">
+                    <div class="admin-modal-card" style="max-width:460px;">
+                        <div class="admin-modal-header">
+                            <div>
+                                <h2 style="font-size:18px;">Reset Admin Password</h2>
+                                <p id="resetPwdTargetLabel" style="font-size:12px;color:#777e94;margin-top:4px;"></p>
+                            </div>
+                            <button class="action-btn neutral" onclick="closeResetPasswordModal()">Close</button>
+                        </div>
+
+                        <form onsubmit="submitResetAdminPassword(event)">
+                            <div style="margin-bottom:12px;">
+                                <label class="field-label" for="resetAdminPwdInput">New Password (min 8 chars)</label>
+                                <input id="resetAdminPwdInput" class="exam-input" type="password" minlength="8" required>
+                            </div>
+                            <div style="margin-bottom:16px;">
+                                <label class="field-label" for="resetAdminPwdConfirm">Confirm New Password</label>
+                                <input id="resetAdminPwdConfirm" class="exam-input" type="password" minlength="8" required>
+                            </div>
+                            <div class="btn-row">
+                                <button type="submit" class="action-btn primary">Update Password</button>
+                                <button type="button" class="action-btn neutral" onclick="closeResetPasswordModal()">Cancel</button>
+                            </div>
+                            <p id="resetPwdModalMessage" style="margin-top:10px;font-size:13px;color:#d34343;"></p>
+                        </form>
+                    </div>
+                </div>
+
+                <!-- ADMIN: COURSE UPLOAD & MANAGEMENT -->
+                <section class="panel" id="adminCoursesSection">
+
+                    <div class="panel-header">
+                        <div>
+                            <h2>Courses Management</h2>
+                            <p>Upload courses, learning materials, and external links for students</p>
+                        </div>
+                    </div>
+
+                    <form id="adminCourseForm" onsubmit="uploadAdminCourse(event)" style="margin-bottom:24px;padding:18px;background:#fafbfe;border:1px solid #eceef7;border-radius:12px;">
+                        <h3 style="font-size:15px;margin-bottom:14px;color:#20243a;">Upload New Course</h3>
+
+                        <div class="exam-form-grid">
+                            <div>
+                                <label class="field-label" for="courseTitleInput">Course Title</label>
+                                <input id="courseTitleInput" class="exam-input" type="text" placeholder="e.g. Complete DBMS Mastery" required>
+                            </div>
+                            <div>
+                                <label class="field-label" for="courseCategoryInput">Category / Subject</label>
+                                <input id="courseCategoryInput" class="exam-input" type="text" placeholder="e.g. Database Systems" required>
+                            </div>
+                            <div>
+                                <label class="field-label" for="courseLevelInput">Difficulty Level</label>
+                                <select id="courseLevelInput" class="exam-select">
+                                    <option value="Beginner">Beginner</option>
+                                    <option value="Intermediate">Intermediate</option>
+                                    <option value="Advanced">Advanced</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="field-label" for="courseInstructorInput">Instructor</label>
+                                <input id="courseInstructorInput" class="exam-input" type="text" placeholder="e.g. Prof. Pavan">
+                            </div>
+                            <div>
+                                <label class="field-label" for="courseDurationInput">Duration</label>
+                                <input id="courseDurationInput" class="exam-input" type="text" placeholder="e.g. 6 Hours / 4 Weeks">
+                            </div>
+                            <div>
+                                <label class="field-label" for="courseUrlInput">Resource / Video Link (Optional)</label>
+                                <input id="courseUrlInput" class="exam-input" type="url" placeholder="https://...">
+                            </div>
+                            <div class="full-span">
+                                <label class="field-label" for="courseFileInput">Upload Course Material (PDF, PPT, DOC, ZIP, MP4)</label>
+                                <input id="courseFileInput" class="exam-input" type="file" accept=".pdf,.txt,.md,.doc,.docx,.ppt,.pptx,.zip,.mp4">
+                            </div>
+                            <div class="full-span">
+                                <label class="field-label" for="courseDescInput">Course Description</label>
+                                <textarea id="courseDescInput" class="exam-textarea" rows="2" placeholder="What students will learn in this course..."></textarea>
+                            </div>
+                            <div class="full-span">
+                                <label style="font-size:13px;display:flex;align-items:center;gap:8px;cursor:pointer;">
+                                    <input type="checkbox" id="coursePublishCheck" checked>
+                                    Publish immediately on Student Dashboard
+                                </label>
+                            </div>
+                        </div>
+
+                        <div class="btn-row">
+                            <button type="submit" id="uploadCourseBtn" class="action-btn primary">Upload Course</button>
+                        </div>
+
+                        <p id="adminCourseMessage" style="margin-top:12px;font-size:13px;color:#5144a9;"></p>
+                    </form>
+
+                    <div class="table-wrapper">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>COURSE</th>
+                                    <th>INSTRUCTOR / DURATION</th>
+                                    <th>LEVEL</th>
+                                    <th>MATERIAL / LINK</th>
+                                    <th>STATUS</th>
+                                    <th>ACTIONS</th>
+                                </tr>
+                            </thead>
+                            <tbody id="adminCoursesTable">
+                                <tr>
+                                    <td colspan="6" class="empty">Loading courses...</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                </section>
+
+                <p style="text-align:center;color:#a0a4b3;font-size:12px;padding:15px;">
+                    © 2026 Talent Sphere Elevate | Admin Panel
+                </p>
+
+            </div>
+
+        </main>
+
+    </div>
+
+    <script>
+
+    let allUsers = [];
+
+    let scoreTrendChart = null;
+    let performanceDistributionChart = null;
+
+
+    // SCROLL NAVIGATION
+
+    function scrollToSection(sectionId) {
+
+        document.getElementById(sectionId).scrollIntoView({
+            behavior: "smooth"
+        });
+
+    }
+
+
+    // HTML SECURITY
+
+    function escapeHTML(value) {
+
+        return String(value ?? "").replace(/[&<>"']/g, char => ({
+            "&": "&amp;",
+            "<": "&lt;",
+            ">": "&gt;",
+            '"': "&quot;",
+            "'": "&#39;"
+        })[char]);
+
+    }
+
+
+    // LOAD DASHBOARD
+
+    async function loadDashboard() {
+
+        document.getElementById("message").textContent = "";
+
+        try {
+
+            const adminResponse = await fetch("/admin/dashboard");
+
+            if (adminResponse.status === 401) {
+                window.location.href = "/login-page";
+                return;
+            }
+
+            if (!adminResponse.ok) {
+                throw new Error("Admin authentication failed!");
+            }
+
+            const adminData = await adminResponse.json();
+
+            document.getElementById("adminName").textContent =
+                adminData.name || "Admin";
+            applyAdminRoleUI(adminData);
+
+            await Promise.all([
+                loadStatistics(),
+                loadUsers(),
+                loadAdminExams()
+            ]);
+
+        } catch(error) {
+
+            document.getElementById("message").textContent =
+                error.message;
+
+        }
+
+    }
+
+
+    // LOAD STATISTICS AND ANALYTICS
+
+    async function loadStatistics() {
+
+        const response = await fetch("/admin/dashboard/stats");
+
+        if (!response.ok) {
+            throw new Error("Unable to load statistics");
+        }
+
+        const data = await response.json();
+
+        const stats = data.statistics;
+
+        document.getElementById("totalUsers").textContent =
+            stats.total_users ?? 0;
+
+        document.getElementById("totalStudents").textContent =
+            stats.total_students ?? 0;
+
+        document.getElementById("totalExams").textContent =
+            stats.total_exams ?? 0;
+
+        document.getElementById("averageScore").textContent =
+            (stats.average_score ?? 0) + "%";
+
+        loadRecentExams(stats.recent_exam_activity || []);
+
+        renderScoreTrend(stats.score_trend || []);
+
+        renderPerformanceDistribution(
+            stats.student_performance || []
+        );
+
+        renderStudentPerformance(
+            stats.student_performance || []
+        );
+
+    }
+
+
+    // GRAPH 1: EXAM SCORE TREND
+
+    function renderScoreTrend(examTrend) {
+
+        const canvas = document.getElementById("scoreTrendChart");
+
+        const emptyMessage = document.getElementById("scoreTrendEmpty");
+
+        if (scoreTrendChart) {
+            scoreTrendChart.destroy();
+            scoreTrendChart = null;
+        }
+
+        if (!examTrend || examTrend.length === 0) {
+
+            canvas.style.display = "none";
+            emptyMessage.style.display = "block";
+
+            return;
+        }
+
+        canvas.style.display = "block";
+        emptyMessage.style.display = "none";
+
+        scoreTrendChart = new Chart(canvas, {
+
+            type: "line",
+
+            data: {
+
+                labels: examTrend.map(item => item.exam_date),
+
+                datasets: [{
+
+                    label: "Average Score",
+
+                    data: examTrend.map(item =>
+                        Number(item.average_score ?? 0)
+                    ),
+
+                    borderColor: "#6554c0",
+
+                    backgroundColor: "rgba(101,84,192,0.12)",
+
+                    borderWidth: 3,
+
+                    fill: true,
+
+                    tension: 0.35,
+
+                    pointRadius: 5,
+
+                    pointHoverRadius: 7
+
+                }]
+
+            },
+
+            options: {
+
+                responsive: true,
+
+                maintainAspectRatio: false,
+
+                scales: {
+
+                    y: {
+
+                        beginAtZero: true,
+
+                        max: 100,
+
+                        ticks: {
+                            callback: value => value + "%"
+                        }
+
+                    }
+
+                },
+
+                plugins: {
+
+                    legend: {
+                        display: false
+                    },
+
+                    tooltip: {
+
+                        callbacks: {
+
+                            label: context =>
+                                "Average Score: " + context.parsed.y + "%"
+
+                        }
+
+                    }
+
+                }
+
+            }
+
+        });
+
+    }
+
+
+    // GRAPH 2: PERFORMANCE DISTRIBUTION
+
+    function renderPerformanceDistribution(students) {
+
+        const canvas =
+            document.getElementById("performanceDistributionChart");
+
+        const emptyMessage =
+            document.getElementById("performanceDistributionEmpty");
+
+        if (performanceDistributionChart) {
+
+            performanceDistributionChart.destroy();
+
+            performanceDistributionChart = null;
+
+        }
+
+        if (!students || students.length === 0) {
+
+            canvas.style.display = "none";
+
+            emptyMessage.style.display = "block";
+
+            return;
+        }
+
+        const counts = {
+
+            excellent: 0,
+
+            good: 0,
+
+            needsImprovement: 0,
+
+            notAttempted: 0
+
+        };
+
+        students.forEach(student => {
+
+            const score = student.average_score;
+
+            if (
+                Number(student.exams_attempted) === 0 ||
+                score === null ||
+                score === undefined
+            ) {
+
+                counts.notAttempted++;
+
+            } else if (Number(score) >= 75) {
+
+                counts.excellent++;
+
+            } else if (Number(score) >= 50) {
+
+                counts.good++;
+
+            } else {
+
+                counts.needsImprovement++;
+
+            }
+
+        });
+
+        canvas.style.display = "block";
+
+        emptyMessage.style.display = "none";
+
+        performanceDistributionChart = new Chart(canvas, {
+
+            type: "doughnut",
+
+            data: {
+
+                labels: [
+                    "Excellent (75%+)",
+                    "Good (50–74%)",
+                    "Needs Improvement (<50%)",
+                    "Not Attempted"
+                ],
+
+                datasets: [{
+
+                    data: [
+                        counts.excellent,
+                        counts.good,
+                        counts.needsImprovement,
+                        counts.notAttempted
+                    ],
+
+                    backgroundColor: [
+                        "#25a56a",
+                        "#4d91d8",
+                        "#e49a38",
+                        "#aab0bf"
+                    ],
+
+                    borderWidth: 2,
+
+                    borderColor: "#ffffff"
+
+                }]
+
+            },
+
+            options: {
+
+                responsive: true,
+
+                maintainAspectRatio: false,
+
+                plugins: {
+
+                    legend: {
+
+                        position: "bottom",
+
+                        labels: {
+                            usePointStyle: true,
+                            padding: 16
+                        }
+
+                    }
+
+                }
+
+            }
+
+        });
+
+    }
+
+
+
+   
+// STUDENT PERFORMANCE TABLE
+
+function renderStudentPerformance(students) {
+
+    const table = document.getElementById("studentPerformanceTable");
+
+    table.innerHTML = "";
+
+    if (!students || students.length === 0) {
+        table.innerHTML = `
+            <tr>
+                <td colspan="6" class="empty">
+                    No student records available.
+                </td>
+            </tr>
+        `;
+        return;
+    }
+
+    students.forEach(student => {
+
+        const attempted = Number(student.exams_attempted || 0);
+        const studentId = Number(student.student_id);
+
+        const notAttempted = attempted === 0;
+
+        let performanceLabel = "Needs Improvement";
+        let performanceClass = "needs-improvement";
+
+        if (notAttempted) {
+            performanceLabel = "Not Attempted";
+            performanceClass = "not-attempted";
+        } else if (Number(student.average_score) >= 75) {
+            performanceLabel = "Excellent";
+            performanceClass = "excellent";
+        } else if (Number(student.average_score) >= 50) {
+            performanceLabel = "Good";
+            performanceClass = "";
+        }
+
+        const row = document.createElement("tr");
+
+        row.innerHTML = `
+            <td class="user-name">
+                ${escapeHTML(student.student_name)}
+            </td>
+
+            <td>${attempted}</td>
+
+            <td class="performance-score">
+                ${notAttempted ? "—" : escapeHTML(student.average_score) + "%"}
+            </td>
+
+            <td>
+                ${notAttempted ? "—" : escapeHTML(student.highest_score) + "%"}
+            </td>
+
+            <td>
+                <span class="performance-status ${performanceClass}">
+                    ${performanceLabel}
+                </span>
+            </td>
+
+            <td>
+                <button
+                    class="action-btn view-details"
+                    onclick="window.location.href='/admin/student-performance-page/${studentId}'">
+                    View Details
+                </button>
+            </td>
+        `;
+
+        table.appendChild(row);
+
+    });
+
+}
+
+
+    // LOAD USERS
+
+    async function loadUsers() {
+        if (!currentAdminPermissions.includes("manage_users") && currentAdminRole !== "super_admin") {
+            return;
+        }
+
+        const response = await fetch("/admin/users");
+
+        if (!response.ok) {
+            throw new Error("Unable to load registered users");
+        }
+
+        const data = await response.json();
+
+        allUsers = data.users || [];
+
+        displayUsers(allUsers);
+    }
+
+
+    // DISPLAY USERS
+
+    function displayUsers(users) {
+
+        const table = document.getElementById("usersTable");
+
+        table.innerHTML = "";
+
+        if (!users || users.length === 0) {
+
+            table.innerHTML = `
+                <tr>
+                    <td colspan="6" class="empty">
+                        No users found
+                    </td>
+                </tr>
+            `;
+
+            return;
+        }
+
+        users.forEach(user => {
+
+            const active = Number(user.is_active) === 1;
+            const isAdmin = user.role === "admin";
+
+            const row = document.createElement("tr");
+
+            row.innerHTML = `
+                <td>${escapeHTML(user.id)}</td>
+
+                <td class="user-name">
+                    ${escapeHTML(user.name)}
+                </td>
+
+                <td class="user-email">
+                    ${escapeHTML(user.email)}
+                </td>
+
+                <td>
+                    <span class="role-badge ${
+                        isAdmin ? "role-admin" : "role-user"
+                    }">
+                        ${escapeHTML(user.role)}
+                    </span>
+                </td>
+
+                <td>
+                    <span class="status-badge ${
+                        active ? "active-badge" : "inactive-badge"
+                    }">
+                        ${active ? "Active" : "Inactive"}
+                    </span>
+                </td>
+
+                <td>
+                    ${
+                        isAdmin
+                        ? "Protected"
+                        : active
+                        ? `<button class="action-btn deactivate"
+                            onclick="changeStatus(${Number(user.id)}, 'deactivate')">
+                            Deactivate
+                           </button>`
+                        : `<button class="action-btn activate"
+                            onclick="changeStatus(${Number(user.id)}, 'activate')">
+                            Activate
+                           </button>`
+                    }
+                </td>
+            `;
+
+            table.appendChild(row);
+        });
+    }
+
+
+    // SEARCH USERS
+
+    function filterUsers() {
+
+        const search = document.getElementById("userSearch")
+            .value.toLowerCase();
+
+        const filtered = allUsers.filter(user =>
+            String(user.name).toLowerCase().includes(search) ||
+            String(user.email).toLowerCase().includes(search)
+        );
+
+        displayUsers(filtered);
+    }
+
+
+    // ACTIVATE / DEACTIVATE USERS
+
+    async function changeStatus(userId, action) {
+
+        const confirmed = confirm(
+            `Are you sure you want to ${action} this user?`
+        );
+
+        if (!confirmed) return;
+
+        try {
+
+            const response = await fetch(
+                `/admin/users/${userId}/${action}`,
+                { method: "POST" }
+            );
+
+            const data = await response.json();
+
+            document.getElementById("message").textContent =
+                data.message;
+
+            if (response.ok) {
+                await loadUsers();
+            }
+
+        } catch (error) {
+
+            document.getElementById("message").textContent =
+                "Unable to update user status.";
+        }
+    }
+
+
+    // RECENT EXAM ACTIVITY
+
+    function loadRecentExams(exams) {
+
+        const table = document.getElementById("recentExams");
+
+        table.innerHTML = "";
+
+        if (!exams || exams.length === 0) {
+
+            table.innerHTML = `
+                <tr>
+                    <td colspan="5" class="empty">
+                        No examination activity available yet.
+                    </td>
+                </tr>
+            `;
+
+            return;
+        }
+
+        exams.forEach(exam => {
+
+            const row = document.createElement("tr");
+
+            row.innerHTML = `
+                <td class="user-name">
+                    ${escapeHTML(exam.student_name)}
+                </td>
+
+                <td>${escapeHTML(exam.topic)}</td>
+
+                <td>${escapeHTML(exam.difficulty)}</td>
+
+                <td class="score">
+                    ${escapeHTML(exam.percentage)}%
+                </td>
+
+                <td>${escapeHTML(exam.created_at)}</td>
+            `;
+
+            table.appendChild(row);
+        });
+    }
+
+
+    // LOGOUT
+
+    async function logout() {
+        await fetch("/logout", { method: "POST" });
+        window.location.href = "/login-page";
+    }
+
+
+    // =====================================
+    // ADMIN SCHEDULED EXAMINATION MANAGEMENT
+    // =====================================
+
+    let adminExamsCache = [];
+    let editingExamId = null;
+    let activeQuestionExamId = null;
+    let editingQuestionId = null;
+
+    async function loadAdminExams() {
+        if (!currentAdminPermissions.includes("manage_exams") && currentAdminRole !== "super_admin") {
+            return;
+        }
+        const tbody = document.getElementById("adminExamsTable");
+        try {
+            const response = await fetch("/admin/exams");
+            if (!response.ok) {
+                tbody.innerHTML = '<tr><td colspan="7" class="empty">Unable to load examinations.</td></tr>';
+                return;
+            }
+            const data = await response.json();
+            adminExamsCache = data.exams || [];
+            renderAdminExamsTable(adminExamsCache);
+        } catch (error) {
+            tbody.innerHTML = '<tr><td colspan="7" class="empty">Error loading examinations.</td></tr>';
+        }
+    }
+
+    function renderAdminExamsTable(exams) {
+        const tbody = document.getElementById("adminExamsTable");
+        tbody.innerHTML = "";
+
+        if (!exams.length) {
+            tbody.innerHTML = '<tr><td colspan="7" class="empty">No scheduled examinations created yet.</td></tr>';
+            return;
+        }
+
+        exams.forEach(exam => {
+            const row = document.createElement("tr");
+
+            const startDisplay = exam.start_time ? exam.start_time.replace("T", " ") : "";
+            const endDisplay = exam.end_time ? exam.end_time.replace("T", " ") : "";
+
+            const statusBadgeClass =
+                exam.status === "Published"
+                    ? "active-badge"
+                    : exam.status === "Closed"
+                    ? "inactive-badge"
+                    : "role-user";
+
+            const resultsBadgeClass = exam.results_published ? "active-badge" : "inactive-badge";
+
+            const actionButtons = [];
+            actionButtons.push(
+                `<button class="action-btn view-details" onclick="openQuestionsModal(${exam.id})">Questions</button>`
+            );
+
+            if (exam.status !== "Closed") {
+                actionButtons.push(
+                    `<button class="action-btn neutral" onclick="startEditExam(${exam.id})">Edit</button>`
+                );
+            }
+
+            if (exam.status === "Draft") {
+                actionButtons.push(
+                    `<button class="action-btn activate" onclick="changeExamStatus(${exam.id}, 'Published')">Publish</button>`
+                );
+                actionButtons.push(
+                    `<button class="action-btn deactivate" onclick="deleteAdminExam(${exam.id})">Delete</button>`
+                );
+            } else if (exam.status === "Published") {
+                actionButtons.push(
+                    `<button class="action-btn deactivate" onclick="changeExamStatus(${exam.id}, 'Closed')">Close</button>`
+                );
+                if (exam.attempt_count === 0) {
+                    actionButtons.push(
+                        `<button class="action-btn neutral" onclick="changeExamStatus(${exam.id}, 'Draft')">Draft</button>`
+                    );
+                }
+            } else if (exam.status === "Closed" && exam.attempt_count === 0) {
+                actionButtons.push(
+                    `<button class="action-btn deactivate" onclick="deleteAdminExam(${exam.id})">Delete</button>`
+                );
+            }
+
+            if (exam.status !== "Draft") {
+                actionButtons.push(
+                    `<button class="action-btn ${exam.results_published ? "neutral" : "activate"}" onclick="toggleResultsPublication(${exam.id}, ${!exam.results_published})">${exam.results_published ? "Hide Results" : "Publish Results"}</button>`
+                );
+                actionButtons.push(
+                    `<button class="action-btn primary" onclick="openSubmissionsModal(${exam.id})">Submissions</button>`
+                );
+            }
+
+            row.innerHTML = `
+                <td>
+                    <div class="user-name">${escapeHTML(exam.exam_title)}</div>
+                    <div class="user-email">${escapeHTML(exam.subject)} • ${escapeHTML(exam.difficulty)}</div>
+                </td>
+                <td>
+                    <div>${escapeHTML(startDisplay)}</div>
+                    <div class="user-email">to ${escapeHTML(endDisplay)} (${escapeHTML(exam.duration_minutes)}m)</div>
+                </td>
+                <td>${escapeHTML(exam.question_count)} Qs / ${escapeHTML(exam.total_marks)} Marks</td>
+                <td>
+                    <span class="status-badge ${statusBadgeClass}">${escapeHTML(exam.status)}</span>
+                    <div class="user-email" style="margin-top:4px;">${escapeHTML(exam.availability)}</div>
+                </td>
+                <td>
+                    <span class="status-badge ${resultsBadgeClass}">${exam.results_published ? "Published" : "Hidden"}</span>
+                </td>
+                <td>${escapeHTML(exam.submitted_count)} / ${escapeHTML(exam.attempt_count)}</td>
+                <td>
+                    <div class="btn-row">${actionButtons.join("")}</div>
+                </td>
+            `;
+
+            tbody.appendChild(row);
+        });
+    }
+
+    async function saveAdminExam(event) {
+        event.preventDefault();
+        const msgEl = document.getElementById("adminExamMessage");
+        msgEl.textContent = "";
+
+        const payload = {
+            exam_title: document.getElementById("examTitleInput").value.trim(),
+            subject: document.getElementById("examSubjectInput").value.trim(),
+            difficulty: document.getElementById("examDifficultyInput").value,
+            exam_date: document.getElementById("examDateInput").value,
+            start_time: document.getElementById("examStartTimeInput").value,
+            end_time: document.getElementById("examEndTimeInput").value,
+            duration_minutes: Number(document.getElementById("examDurationInput").value),
+            description: document.getElementById("examDescInput").value.trim()
+        };
+
+        const url = editingExamId ? `/admin/exams/${editingExamId}` : "/admin/exams/create";
+        const method = editingExamId ? "PUT" : "POST";
+
+        try {
+            const response = await fetch(url, {
+                method: method,
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify(payload)
+            });
+            const data = await response.json();
+            msgEl.style.color = response.ok ? "#16834c" : "#d34343";
+            msgEl.textContent = data.message || "Done.";
+
+            if (response.ok) {
+                resetExamForm(true);
+                await loadAdminExams();
+            }
+        } catch (error) {
+            msgEl.style.color = "#d34343";
+            msgEl.textContent = "Unable to save examination.";
+        }
+    }
+
+    function startEditExam(examId) {
+        const exam = adminExamsCache.find(e => e.id === examId);
+        if (!exam) return;
+
+        editingExamId = exam.id;
+        document.getElementById("examFormHeading").textContent = `Edit Examination: ${exam.exam_title}`;
+        document.getElementById("saveExamBtn").textContent = "Update Examination";
+        document.getElementById("cancelExamEditBtn").style.display = "inline-block";
+
+        document.getElementById("examTitleInput").value = exam.exam_title;
+        document.getElementById("examSubjectInput").value = exam.subject;
+        document.getElementById("examDifficultyInput").value = exam.difficulty;
+        document.getElementById("examDurationInput").value = exam.duration_minutes;
+        document.getElementById("examDescInput").value = exam.description || "";
+
+        if (exam.start_time && exam.start_time.includes("T")) {
+            const [d, t] = exam.start_time.split("T");
+            document.getElementById("examDateInput").value = d;
+            document.getElementById("examStartTimeInput").value = t.slice(0, 5);
+        }
+        if (exam.end_time && exam.end_time.includes("T")) {
+            const [, tEnd] = exam.end_time.split("T");
+            document.getElementById("examEndTimeInput").value = tEnd.slice(0, 5);
+        }
+
+        scrollToSection("adminExamsSection");
+    }
+
+    function resetExamForm(keepMessage = false) {
+        editingExamId = null;
+        document.getElementById("adminExamForm").reset();
+        document.getElementById("examDifficultyInput").value = "Medium";
+        document.getElementById("examDurationInput").value = 30;
+        document.getElementById("examFormHeading").textContent = "Create New Scheduled Examination";
+        document.getElementById("saveExamBtn").textContent = "Create Examination";
+        document.getElementById("cancelExamEditBtn").style.display = "none";
+        if (!keepMessage) {
+            document.getElementById("adminExamMessage").textContent = "";
+        }
+    }
+
+    async function changeExamStatus(examId, status) {
+        const msgEl = document.getElementById("adminExamMessage");
+        try {
+            const response = await fetch(`/admin/exams/${examId}/status`, {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ status })
+            });
+            const data = await response.json();
+            msgEl.style.color = response.ok ? "#16834c" : "#d34343";
+            msgEl.textContent = data.message;
+            if (response.ok) {
+                await loadAdminExams();
+            }
+        } catch (error) {
+            msgEl.style.color = "#d34343";
+            msgEl.textContent = "Unable to update examination status.";
+        }
+    }
+
+    async function deleteAdminExam(examId) {
+        if (!confirm("Are you sure you want to delete this examination?")) return;
+        const msgEl = document.getElementById("adminExamMessage");
+        try {
+            const response = await fetch(`/admin/exams/${examId}`, { method: "DELETE" });
+            const data = await response.json();
+            msgEl.style.color = response.ok ? "#16834c" : "#d34343";
+            msgEl.textContent = data.message;
+            if (response.ok) {
+                await loadAdminExams();
+            }
+        } catch (error) {
+            msgEl.style.color = "#d34343";
+            msgEl.textContent = "Unable to delete examination.";
+        }
+    }
+
+    async function toggleResultsPublication(examId, published) {
+        const msgEl = document.getElementById("adminExamMessage");
+        try {
+            const response = await fetch(`/admin/exams/${examId}/results-publication`, {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ published })
+            });
+            const data = await response.json();
+            msgEl.style.color = response.ok ? "#16834c" : "#d34343";
+            msgEl.textContent = data.message;
+            if (response.ok) {
+                await loadAdminExams();
+            }
+        } catch (error) {
+            msgEl.style.color = "#d34343";
+            msgEl.textContent = "Unable to update result publication setting.";
+        }
+    }
+
+    async function openQuestionsModal(examId) {
+        activeQuestionExamId = examId;
+        resetQuestionForm();
+        document.getElementById("questionsModal").style.display = "flex";
+        await refreshQuestionsModal();
+    }
+
+    function closeQuestionsModal() {
+        document.getElementById("questionsModal").style.display = "none";
+        activeQuestionExamId = null;
+        resetQuestionForm();
+    }
+
+    async function refreshQuestionsModal() {
+        if (!activeQuestionExamId) return;
+        const host = document.getElementById("questionsListHost");
+        host.innerHTML = "<p class='empty'>Loading questions...</p>";
+
+        const response = await fetch(`/admin/exams/${activeQuestionExamId}`);
+        const data = await response.json();
+        if (!response.ok) {
+            host.innerHTML = `<p class='empty'>${escapeHTML(data.message)}</p>`;
+            return;
+        }
+
+        const exam = data.exam;
+        document.getElementById("qModalTitle").textContent = `Questions: ${exam.exam_title}`;
+        document.getElementById("qModalSubtitle").textContent =
+            `${exam.subject} • ${exam.question_count} Questions • ${exam.total_marks} Total Marks • Status: ${exam.status}`;
+
+        const editable = exam.status !== "Closed" && exam.attempt_count === 0;
+        document.getElementById("questionForm").style.display = editable ? "block" : "none";
+
+        const questions = exam.questions || [];
+        if (!questions.length) {
+            host.innerHTML = "<p class='empty'>No questions added yet.</p>";
+            return;
+        }
+
+        host.innerHTML = "";
+        questions.forEach((q, idx) => {
+            const box = document.createElement("div");
+            box.className = "question-item-box";
+            box.innerHTML = `
+                <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;margin-bottom:8px;">
+                    <strong>Q${idx + 1}. ${escapeHTML(q.question)}</strong>
+                    <span class="role-badge role-admin">${escapeHTML(q.marks)} Marks</span>
+                </div>
+                <div style="font-size:13px;color:#363c54;line-height:1.7;">
+                    <div>A. ${escapeHTML(q.options.A)} ${q.correct_answer === "A" ? "<strong>(Correct)</strong>" : ""}</div>
+                    <div>B. ${escapeHTML(q.options.B)} ${q.correct_answer === "B" ? "<strong>(Correct)</strong>" : ""}</div>
+                    <div>C. ${escapeHTML(q.options.C)} ${q.correct_answer === "C" ? "<strong>(Correct)</strong>" : ""}</div>
+                    <div>D. ${escapeHTML(q.options.D)} ${q.correct_answer === "D" ? "<strong>(Correct)</strong>" : ""}</div>
+                    ${q.explanation ? `<div class="user-email" style="margin-top:4px;">Explanation: ${escapeHTML(q.explanation)}</div>` : ""}
+                </div>
+            `;
+
+            if (editable) {
+                const btns = document.createElement("div");
+                btns.className = "btn-row";
+                btns.style.marginTop = "10px";
+
+                const editBtn = document.createElement("button");
+                editBtn.className = "action-btn neutral";
+                editBtn.textContent = "Edit";
+                editBtn.onclick = () => startEditQuestion(q);
+
+                const delBtn = document.createElement("button");
+                delBtn.className = "action-btn deactivate";
+                delBtn.textContent = "Delete";
+                delBtn.onclick = () => deleteExamQuestion(q.id);
+
+                btns.appendChild(editBtn);
+                btns.appendChild(delBtn);
+                box.appendChild(btns);
+            }
+
+            host.appendChild(box);
+        });
+    }
+
+    function startEditQuestion(q) {
+        editingQuestionId = q.id;
+        document.getElementById("qFormHeading").textContent = "Edit Question";
+        document.getElementById("saveQuestionBtn").textContent = "Update Question";
+        document.getElementById("cancelQuestionEditBtn").style.display = "inline-block";
+
+        document.getElementById("qTextInput").value = q.question;
+        document.getElementById("qOptA").value = q.options.A;
+        document.getElementById("qOptB").value = q.options.B;
+        document.getElementById("qOptC").value = q.options.C;
+        document.getElementById("qOptD").value = q.options.D;
+        document.getElementById("qCorrectInput").value = q.correct_answer;
+        document.getElementById("qMarksInput").value = q.marks;
+        document.getElementById("qExplanationInput").value = q.explanation || "";
+    }
+
+    function resetQuestionForm() {
+        editingQuestionId = null;
+        document.getElementById("questionForm").reset();
+        document.getElementById("qMarksInput").value = 1;
+        document.getElementById("qFormHeading").textContent = "Add Question";
+        document.getElementById("saveQuestionBtn").textContent = "Add Question";
+        document.getElementById("cancelQuestionEditBtn").style.display = "none";
+        document.getElementById("qModalMessage").textContent = "";
+    }
+
+    async function saveExamQuestion(event) {
+        event.preventDefault();
+        if (!activeQuestionExamId) return;
+
+        const msgEl = document.getElementById("qModalMessage");
+        msgEl.textContent = "";
+
+        const payload = {
+            question: document.getElementById("qTextInput").value.trim(),
+            options: {
+                A: document.getElementById("qOptA").value.trim(),
+                B: document.getElementById("qOptB").value.trim(),
+                C: document.getElementById("qOptC").value.trim(),
+                D: document.getElementById("qOptD").value.trim()
+            },
+            correct_answer: document.getElementById("qCorrectInput").value,
+            marks: Number(document.getElementById("qMarksInput").value),
+            explanation: document.getElementById("qExplanationInput").value.trim()
+        };
+
+        const url = editingQuestionId
+            ? `/admin/exams/${activeQuestionExamId}/questions/${editingQuestionId}`
+            : `/admin/exams/${activeQuestionExamId}/questions`;
+        const method = editingQuestionId ? "PUT" : "POST";
+
+        const response = await fetch(url, {
+            method: method,
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(payload)
+        });
+        const data = await response.json();
+        if (!response.ok) {
+            msgEl.textContent = data.message || "Unable to save question.";
+            return;
+        }
+
+        resetQuestionForm();
+        await Promise.all([refreshQuestionsModal(), loadAdminExams()]);
+    }
+
+    async function deleteExamQuestion(questionId) {
+        if (!activeQuestionExamId || !confirm("Delete this question?")) return;
+        const response = await fetch(
+            `/admin/exams/${activeQuestionExamId}/questions/${questionId}`,
+            { method: "DELETE" }
+        );
+        const data = await response.json();
+        if (!response.ok) {
+            document.getElementById("qModalMessage").textContent = data.message || "Unable to delete question.";
+            return;
+        }
+        await Promise.all([refreshQuestionsModal(), loadAdminExams()]);
+    }
+
+    async function openSubmissionsModal(examId) {
+        document.getElementById("submissionsModal").style.display = "flex";
+        document.getElementById("attemptDetailHost").innerHTML = "";
+        const tbody = document.getElementById("submissionsTableBody");
+        tbody.innerHTML = '<tr><td colspan="7" class="empty">Loading submissions...</td></tr>';
+
+        const response = await fetch(`/admin/exams/${examId}/submissions`);
+        const data = await response.json();
+        if (!response.ok) {
+            tbody.innerHTML = `<tr><td colspan="7" class="empty">${escapeHTML(data.message)}</td></tr>`;
+            return;
+        }
+
+        const exam = data.exam;
+        const stats = data.statistics;
+        document.getElementById("subModalTitle").textContent = `Submissions: ${exam.exam_title}`;
+        document.getElementById("subModalSubtitle").textContent =
+            `${exam.subject} • Results to Students: ${exam.results_published ? "Published" : "Hidden"}`;
+
+        document.getElementById("subStatsHost").innerHTML = `
+            <div class="mini-stat"><small>Participants</small><strong>${escapeHTML(stats.total_participants)}</strong></div>
+            <div class="mini-stat"><small>Submitted</small><strong>${escapeHTML(stats.submitted_count)}</strong></div>
+            <div class="mini-stat"><small>Average %</small><strong>${escapeHTML(stats.average_percentage)}%</strong></div>
+            <div class="mini-stat"><small>Highest %</small><strong>${escapeHTML(stats.highest_percentage)}%</strong></div>
+            <div class="mini-stat"><small>Pass Rate</small><strong>${escapeHTML(stats.pass_rate)}%</strong></div>
+        `;
+
+        const submissions = data.submissions || [];
+        if (!submissions.length) {
+            tbody.innerHTML = '<tr><td colspan="7" class="empty">No students have attempted this examination yet.</td></tr>';
+            return;
+        }
+
+        tbody.innerHTML = "";
+        submissions.forEach(sub => {
+            const tr = document.createElement("tr");
+            tr.innerHTML = `
+                <td>
+                    <div class="user-name">${escapeHTML(sub.student_name)}</div>
+                    <div class="user-email">${escapeHTML(sub.student_email)}</div>
+                </td>
+                <td>${escapeHTML(sub.status)}</td>
+                <td>${escapeHTML(sub.submitted_at ? sub.submitted_at.replace("T", " ") : "In Progress")}</td>
+                <td>${escapeHTML(sub.obtained_marks)} / ${escapeHTML(sub.total_marks)}</td>
+                <td class="score">${escapeHTML(sub.percentage)}%</td>
+                <td>${escapeHTML(sub.result_status)}</td>
+                <td>
+                    <button class="action-btn view-details" onclick="viewAttemptDetail(${exam.id}, ${sub.attempt_id})">
+                        View Answers
+                    </button>
+                </td>
+            `;
+            tbody.appendChild(tr);
+        });
+    }
+
+    async function viewAttemptDetail(examId, attemptId) {
+        const host = document.getElementById("attemptDetailHost");
+        host.innerHTML = "<p class='empty'>Loading student answers...</p>";
+
+        const response = await fetch(`/admin/exams/${examId}/submissions/${attemptId}`);
+        const data = await response.json();
+        if (!response.ok) {
+            host.innerHTML = `<p class='empty'>${escapeHTML(data.message)}</p>`;
+            return;
+        }
+
+        const attempt = data.attempt;
+        const answers = data.answers || [];
+        host.innerHTML = `
+            <h3 style="font-size:15px;margin-bottom:10px;">
+                Answer Sheet: ${escapeHTML(attempt.student_name)} (${escapeHTML(attempt.obtained_marks)}/${escapeHTML(attempt.total_marks)} • ${escapeHTML(attempt.percentage)}%)
+            </h3>
+        `;
+
+        answers.forEach((item, idx) => {
+            const div = document.createElement("div");
+            div.className = "question-item-box";
+            div.innerHTML = `
+                <div><strong>Q${idx + 1}. ${escapeHTML(item.question)}</strong></div>
+                <div style="font-size:13px;margin-top:6px;">
+                    Student Answer: <strong>${escapeHTML(item.selected_answer || "Not Answered")}</strong> |
+                    Correct Answer: <strong>${escapeHTML(item.correct_answer)}</strong> |
+                    Marks: <strong>${escapeHTML(item.marks_awarded)} / ${escapeHTML(item.marks)}</strong>
+                </div>
+            `;
+            host.appendChild(div);
+        });
+    }
+
+    function closeSubmissionsModal() {
+        document.getElementById("submissionsModal").style.display = "none";
+        document.getElementById("attemptDetailHost").innerHTML = "";
+    }
+
+
+    // =====================================
+    // SUPER ADMIN: ADMIN ACCOUNT MANAGEMENT
+    // =====================================
+
+    let currentAdminRole = null;
+    let currentAdminPermissions = [];
+    let allAdminsCache = [];
+    let roleDefaultsMap = {
+        super_admin: ["manage_admins", "manage_exams", "manage_users", "view_analytics", "view_audit_logs"],
+        exam_admin: ["manage_exams", "view_analytics"],
+        user_admin: ["manage_users", "view_analytics"]
+    };
+    let editingAdminAccountId = null;
+    let resettingPasswordAdminId = null;
+
+    function formatAdminRoleLabel(roleKey) {
+        if (roleKey === "super_admin") return "Super Admin";
+        if (roleKey === "exam_admin") return "Exam Admin";
+        if (roleKey === "user_admin") return "User Admin";
+        return "Administrator";
+    }
+
+    function applyAdminRoleUI(adminData) {
+        currentAdminRole = adminData.admin_role || "exam_admin";
+        currentAdminPermissions = adminData.permissions || [];
+        const isSuper = currentAdminRole === "super_admin";
+
+        const badge = document.getElementById("adminRoleBadge");
+        if (badge) {
+            badge.textContent = "● " + formatAdminRoleLabel(currentAdminRole);
+        }
+
+        const adminMenu = document.getElementById("adminManagementMenu");
+        const adminSection = document.getElementById("adminManagementSection");
+        if (adminMenu) adminMenu.style.display = isSuper ? "block" : "none";
+        if (adminSection) adminSection.style.display = isSuper ? "block" : "none";
+
+        const usersSection = document.getElementById("usersSection");
+        if (usersSection) {
+            usersSection.style.display = (isSuper || currentAdminPermissions.includes("manage_users")) ? "block" : "none";
+        }
+
+        const examsSection = document.getElementById("adminExamsSection");
+        if (examsSection) {
+            examsSection.style.display = (isSuper || currentAdminPermissions.includes("manage_exams")) ? "block" : "none";
+        }
+
+
+
+        onAdminRoleSelectChange();
+
+        const coursesSection = document.getElementById("adminCoursesSection");
+        const coursesMenu = document.getElementById("adminCoursesMenu");
+        const canManageContent = isSuper || currentAdminPermissions.includes("manage_exams");
+        if (coursesSection) {
+            coursesSection.style.display = canManageContent ? "block" : "none";
+        }
+        if (coursesMenu) {
+            coursesMenu.style.display = canManageContent ? "block" : "none";
+        }
+        if (canManageContent) {
+            loadAdminCourses();
+        }
+
+        if (isSuper) {
+            loadAdminAccounts();
+            loadAuditLogs();
+        }
+    }
+
+    function onAdminRoleSelectChange() {
+        const selectEl = document.getElementById("adminRoleSelect");
+        if (!selectEl) return;
+        const selectedRole = selectEl.value;
+        const defaults = roleDefaultsMap[selectedRole] || [];
+        const checkboxes = document.querySelectorAll('#adminPermissionsCheckboxes input[name="adminPerm"]');
+
+        checkboxes.forEach(cb => {
+            const val = cb.value;
+            cb.checked = defaults.includes(val);
+            if (selectedRole === "super_admin") {
+                cb.disabled = true;
+            } else if (val === "manage_admins" || val === "view_audit_logs") {
+                cb.checked = false;
+                cb.disabled = true;
+            } else {
+                cb.disabled = false;
+            }
+        });
+    }
+
+    async function loadAdminAccounts() {
+        if (currentAdminRole !== "super_admin") return;
+        const tbody = document.getElementById("adminsTable");
+        try {
+            const response = await fetch("/admin/admins");
+            if (!response.ok) {
+                tbody.innerHTML = '<tr><td colspan="6" class="empty">Unable to load admin accounts.</td></tr>';
+                return;
+            }
+            const data = await response.json();
+            allAdminsCache = data.admins || [];
+            if (data.role_default_permissions) {
+                roleDefaultsMap = data.role_default_permissions;
+            }
+            renderAdminsTable(allAdminsCache);
+        } catch (error) {
+            tbody.innerHTML = '<tr><td colspan="6" class="empty">Error loading admin accounts.</td></tr>';
+        }
+    }
+
+    function renderAdminsTable(admins) {
+        const tbody = document.getElementById("adminsTable");
+        tbody.innerHTML = "";
+
+        if (!admins.length) {
+            tbody.innerHTML = '<tr><td colspan="6" class="empty">No admin accounts found.</td></tr>';
+            return;
+        }
+
+        admins.forEach(admin => {
+            const active = Number(admin.is_active) === 1;
+            const roleLabel = formatAdminRoleLabel(admin.admin_role);
+            const permsHtml = (admin.permissions || [])
+                .map(p => `<span class="role-badge role-user" style="margin:2px;">${escapeHTML(p)}</span>`)
+                .join(" ");
+
+            const tr = document.createElement("tr");
+            tr.innerHTML = `
+                <td>${escapeHTML(admin.id)}</td>
+                <td>
+                    <div class="user-name">${escapeHTML(admin.name)}</div>
+                    <div class="user-email">${escapeHTML(admin.email)}</div>
+                </td>
+                <td>
+                    <span class="role-badge ${admin.admin_role === "super_admin" ? "role-admin" : "role-user"}">
+                        ${escapeHTML(roleLabel)}
+                    </span>
+                </td>
+                <td>${permsHtml || "—"}</td>
+                <td>
+                    <span class="status-badge ${active ? "active-badge" : "inactive-badge"}">
+                        ${active ? "Active" : "Inactive"}
+                    </span>
+                </td>
+                <td>
+                    <div class="btn-row">
+                        <button class="action-btn neutral" onclick="startEditAdmin(${Number(admin.id)})">Edit</button>
+                        <button class="action-btn view-details" onclick="openResetPasswordModal(${Number(admin.id)})">Reset Password</button>
+                        <button class="action-btn ${active ? "deactivate" : "activate"}" onclick="toggleAdminActiveStatus(${Number(admin.id)}, ${!active})">
+                            ${active ? "Deactivate" : "Activate"}
+                        </button>
+                        <button class="action-btn deactivate" onclick="deleteAdminAccountById(${Number(admin.id)})">Delete</button>
+                    </div>
+                </td>
+            `;
+            tbody.appendChild(tr);
+        });
+    }
+
+    async function saveAdminAccount(event) {
+        event.preventDefault();
+        const msgEl = document.getElementById("adminAccountMessage");
+        msgEl.textContent = "";
+
+        const adminRole = document.getElementById("adminRoleSelect").value;
+        const selectedPerms = Array.from(
+            document.querySelectorAll('#adminPermissionsCheckboxes input[name="adminPerm"]:checked')
+        ).map(cb => cb.value);
+
+        const payload = {
+            name: document.getElementById("adminNameInput").value.trim(),
+            email: document.getElementById("adminEmailInput").value.trim(),
+            admin_role: adminRole,
+            permissions: selectedPerms
+        };
+
+        let url = "/admin/admins";
+        let method = "POST";
+
+        if (editingAdminAccountId) {
+            url = `/admin/admins/${editingAdminAccountId}`;
+            method = "PUT";
+        } else {
+            payload.password = document.getElementById("adminPasswordInput").value;
+        }
+
+        try {
+            const response = await fetch(url, {
+                method: method,
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify(payload)
+            });
+            const data = await response.json();
+            msgEl.style.color = response.ok ? "#16834c" : "#d34343";
+            msgEl.textContent = data.message || "Done.";
+
+            if (response.ok) {
+                resetAdminAccountForm(true);
+                await Promise.all([loadAdminAccounts(), loadAuditLogs(), loadUsers()]);
+            }
+        } catch (error) {
+            msgEl.style.color = "#d34343";
+            msgEl.textContent = "Unable to save admin account.";
+        }
+    }
+
+    function startEditAdmin(adminId) {
+        const admin = allAdminsCache.find(a => a.id === adminId);
+        if (!admin) return;
+
+        editingAdminAccountId = admin.id;
+        document.getElementById("adminFormHeading").textContent = `Edit Admin Account: ${admin.name}`;
+        document.getElementById("saveAdminBtn").textContent = "Update Admin Account";
+        document.getElementById("cancelAdminEditBtn").style.display = "inline-block";
+
+        document.getElementById("adminNameInput").value = admin.name;
+        document.getElementById("adminEmailInput").value = admin.email;
+
+        const pwdWrap = document.getElementById("adminPasswordFieldWrap");
+        const pwdInput = document.getElementById("adminPasswordInput");
+        pwdWrap.style.display = "none";
+        pwdInput.required = false;
+        pwdInput.value = "";
+
+        document.getElementById("adminRoleSelect").value = admin.admin_role;
+
+
+        onAdminRoleSelectChange();
+
+        if (admin.admin_role !== "super_admin") {
+            const perms = admin.permissions || [];
+            document.querySelectorAll('#adminPermissionsCheckboxes input[name="adminPerm"]').forEach(cb => {
+                if (!cb.disabled) {
+                    cb.checked = perms.includes(cb.value);
+                }
+            });
+        }
+
+        scrollToSection("adminManagementSection");
+    }
+
+    function resetAdminAccountForm(keepMessage = false) {
+        editingAdminAccountId = null;
+        document.getElementById("adminAccountForm").reset();
+        document.getElementById("adminFormHeading").textContent = "Create New Admin Account";
+        document.getElementById("saveAdminBtn").textContent = "Create Admin Account";
+        document.getElementById("cancelAdminEditBtn").style.display = "none";
+
+        const pwdWrap = document.getElementById("adminPasswordFieldWrap");
+        const pwdInput = document.getElementById("adminPasswordInput");
+        pwdWrap.style.display = "block";
+        pwdInput.required = true;
+
+        document.getElementById("adminRoleSelect").value = "exam_admin";
+
+
+        onAdminRoleSelectChange();
+
+        if (!keepMessage) {
+            document.getElementById("adminAccountMessage").textContent = "";
+        }
+    }
+
+    async function toggleAdminActiveStatus(adminId, activate) {
+        const actionLabel = activate ? "activate" : "deactivate";
+        if (!confirm(`Are you sure you want to ${actionLabel} this admin account?`)) return;
+
+        const msgEl = document.getElementById("adminAccountMessage");
+        try {
+            const response = await fetch(`/admin/admins/${adminId}/${actionLabel}`, {
+                method: "POST"
+            });
+            const data = await response.json();
+            msgEl.style.color = response.ok ? "#16834c" : "#d34343";
+            msgEl.textContent = data.message;
+            if (response.ok) {
+                await Promise.all([loadAdminAccounts(), loadAuditLogs(), loadUsers()]);
+            }
+        } catch (error) {
+            msgEl.style.color = "#d34343";
+            msgEl.textContent = "Unable to update admin status.";
+        }
+    }
+
+    function openResetPasswordModal(adminId) {
+        const admin = allAdminsCache.find(a => a.id === adminId);
+        if (!admin) return;
+        resettingPasswordAdminId = adminId;
+        document.getElementById("resetPwdTargetLabel").textContent = `Account: ${admin.name} (${admin.email})`;
+        document.getElementById("resetAdminPwdInput").value = "";
+        document.getElementById("resetAdminPwdConfirm").value = "";
+        document.getElementById("resetPwdModalMessage").textContent = "";
+        document.getElementById("resetAdminPasswordModal").style.display = "flex";
+    }
+
+    function closeResetPasswordModal() {
+        resettingPasswordAdminId = null;
+        document.getElementById("resetAdminPasswordModal").style.display = "none";
+    }
+
+    async function submitResetAdminPassword(event) {
+        event.preventDefault();
+        if (!resettingPasswordAdminId) return;
+
+        const newPassword = document.getElementById("resetAdminPwdInput").value;
+        const confirmPassword = document.getElementById("resetAdminPwdConfirm").value;
+        const modalMsg = document.getElementById("resetPwdModalMessage");
+
+        if (newPassword !== confirmPassword) {
+            modalMsg.textContent = "Passwords do not match!";
+            return;
+        }
+
+        const response = await fetch(`/admin/admins/${resettingPasswordAdminId}/reset-password`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ new_password: newPassword })
+        });
+        const data = await response.json();
+        if (!response.ok) {
+            modalMsg.textContent = data.message || "Unable to reset password.";
+            return;
+        }
+
+        closeResetPasswordModal();
+        const msgEl = document.getElementById("adminAccountMessage");
+        msgEl.style.color = "#16834c";
+        msgEl.textContent = data.message;
+        await loadAuditLogs();
+    }
+
+    async function deleteAdminAccountById(adminId) {
+        if (!confirm("Are you sure you want to permanently delete this admin account?")) return;
+
+        const msgEl = document.getElementById("adminAccountMessage");
+        try {
+            const response = await fetch(`/admin/admins/${adminId}`, {
+                method: "DELETE"
+            });
+            const data = await response.json();
+            msgEl.style.color = response.ok ? "#16834c" : "#d34343";
+            msgEl.textContent = data.message;
+            if (response.ok) {
+                await Promise.all([loadAdminAccounts(), loadAuditLogs(), loadUsers()]);
+            }
+        } catch (error) {
+            msgEl.style.color = "#d34343";
+            msgEl.textContent = "Unable to delete admin account.";
+        }
+    }
+
+    async function loadAuditLogs() {
+        if (currentAdminRole !== "super_admin") return;
+        const tbody = document.getElementById("auditLogsTable");
+        try {
+            const response = await fetch("/admin/audit-logs");
+            if (!response.ok) {
+                tbody.innerHTML = '<tr><td colspan="5" class="empty">Unable to load audit logs.</td></tr>';
+                return;
+            }
+            const data = await response.json();
+            const logs = data.logs || [];
+            if (!logs.length) {
+                tbody.innerHTML = '<tr><td colspan="5" class="empty">No audit log entries yet.</td></tr>';
+                return;
+            }
+
+            tbody.innerHTML = "";
+            logs.forEach(entry => {
+                const tr = document.createElement("tr");
+                tr.innerHTML = `
+                    <td>${escapeHTML(entry.created_at)}</td>
+                    <td>
+                        <div class="user-name">${escapeHTML(entry.actor_name || "System")}</div>
+                        <div class="user-email">${escapeHTML(entry.actor_email || "")}</div>
+                    </td>
+                    <td><span class="role-badge role-admin">${escapeHTML(entry.action)}</span></td>
+                    <td>${escapeHTML(entry.target_email || entry.target_user_id || "—")}</td>
+                    <td>${escapeHTML(entry.details)}</td>
+                `;
+                tbody.appendChild(tr);
+            });
+        } catch (error) {
+            tbody.innerHTML = '<tr><td colspan="5" class="empty">Error loading audit logs.</td></tr>';
+        }
+    }
+
+
+    // =====================================
+    // ADMIN: COURSE UPLOAD & MANAGEMENT
+    // =====================================
+
+    async function loadAdminCourses() {
+        const tbody = document.getElementById("adminCoursesTable");
+        try {
+            const response = await fetch("/admin/courses");
+            if (!response.ok) {
+                tbody.innerHTML = '<tr><td colspan="6" class="empty">Unable to load courses.</td></tr>';
+                return;
+            }
+            const data = await response.json();
+            renderAdminCoursesTable(data.courses || []);
+        } catch (error) {
+            tbody.innerHTML = '<tr><td colspan="6" class="empty">Error loading courses.</td></tr>';
+        }
+    }
+
+    function renderAdminCoursesTable(courses) {
+        const tbody = document.getElementById("adminCoursesTable");
+        tbody.innerHTML = "";
+
+        if (!courses.length) {
+            tbody.innerHTML = '<tr><td colspan="6" class="empty">No courses uploaded yet.</td></tr>';
+            return;
+        }
+
+        courses.forEach(course => {
+            const published = Number(course.is_published) === 1;
+            const tr = document.createElement("tr");
+
+            const resourceParts = [];
+            if (course.material_filename) {
+                resourceParts.push(
+                    `<a href="/courses/${Number(course.id)}/download" style="color:#5144a9;font-weight:600;text-decoration:none;">Download File</a>`
+                );
+            }
+            if (course.resource_url) {
+                resourceParts.push(
+                    `<a href="${escapeHTML(course.resource_url)}" target="_blank" rel="noopener noreferrer" style="color:#2671bd;font-weight:600;text-decoration:none;">Open Link</a>`
+                );
+            }
+
+            tr.innerHTML = `
+                <td>
+                    <div class="user-name">${escapeHTML(course.title)}</div>
+                    <div class="user-email">${escapeHTML(course.category)}</div>
+                </td>
+                <td>
+                    <div>${escapeHTML(course.instructor || "Talent Sphere Faculty")}</div>
+                    <div class="user-email">${escapeHTML(course.duration || "Self-paced")}</div>
+                </td>
+                <td><span class="role-badge role-user">${escapeHTML(course.level)}</span></td>
+                <td>${resourceParts.join(" • ") || "Text Overview"}</td>
+                <td>
+                    <span class="status-badge ${published ? "active-badge" : "inactive-badge"}">
+                        ${published ? "Published" : "Draft"}
+                    </span>
+                </td>
+                <td>
+                    <div class="btn-row">
+                        <button class="action-btn ${published ? "neutral" : "activate"}" onclick="toggleCoursePublish(${Number(course.id)}, ${!published})">
+                            ${published ? "Unpublish" : "Publish"}
+                        </button>
+                        <button class="action-btn deactivate" onclick="deleteAdminCourse(${Number(course.id)})">Delete</button>
+                    </div>
+                </td>
+            `;
+            tbody.appendChild(tr);
+        });
+    }
+
+    async function uploadAdminCourse(event) {
+        event.preventDefault();
+        const btn = document.getElementById("uploadCourseBtn");
+        const msgEl = document.getElementById("adminCourseMessage");
+        msgEl.textContent = "";
+        btn.disabled = true;
+        btn.textContent = "Uploading...";
+
+        try {
+            const formData = new FormData();
+            formData.append("title", document.getElementById("courseTitleInput").value.trim());
+            formData.append("category", document.getElementById("courseCategoryInput").value.trim());
+            formData.append("level", document.getElementById("courseLevelInput").value);
+            formData.append("instructor", document.getElementById("courseInstructorInput").value.trim());
+            formData.append("duration", document.getElementById("courseDurationInput").value.trim());
+            formData.append("resource_url", document.getElementById("courseUrlInput").value.trim());
+            formData.append("description", document.getElementById("courseDescInput").value.trim());
+            formData.append("is_published", document.getElementById("coursePublishCheck").checked ? "true" : "false");
+
+            const fileInput = document.getElementById("courseFileInput");
+            if (fileInput.files && fileInput.files[0]) {
+                formData.append("file", fileInput.files[0]);
+            }
+
+            const response = await fetch("/admin/courses", {
+                method: "POST",
+                body: formData
+            });
+            const data = await response.json();
+            msgEl.style.color = response.ok ? "#16834c" : "#d34343";
+            msgEl.textContent = data.message || "Done.";
+
+            if (response.ok) {
+                document.getElementById("adminCourseForm").reset();
+                document.getElementById("coursePublishCheck").checked = true;
+                await loadAdminCourses();
+            }
+        } catch (error) {
+            msgEl.style.color = "#d34343";
+            msgEl.textContent = "Unable to upload course.";
+        } finally {
+            btn.disabled = false;
+            btn.textContent = "Upload Course";
+        }
+    }
+
+    async function toggleCoursePublish(courseId, publish) {
+        const msgEl = document.getElementById("adminCourseMessage");
+        try {
+            const response = await fetch(`/admin/courses/${courseId}/toggle-publish`, {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ is_published: publish })
+            });
+            const data = await response.json();
+            msgEl.style.color = response.ok ? "#16834c" : "#d34343";
+            msgEl.textContent = data.message;
+            if (response.ok) {
+                await loadAdminCourses();
+            }
+        } catch (error) {
+            msgEl.style.color = "#d34343";
+            msgEl.textContent = "Unable to update course status.";
+        }
+    }
+
+    async function deleteAdminCourse(courseId) {
+        if (!confirm("Delete this course?")) return;
+        const msgEl = document.getElementById("adminCourseMessage");
+        try {
+            const response = await fetch(`/admin/courses/${courseId}`, { method: "DELETE" });
+            const data = await response.json();
+            msgEl.style.color = response.ok ? "#16834c" : "#d34343";
+            msgEl.textContent = data.message;
+            if (response.ok) {
+                await loadAdminCourses();
+            }
+        } catch (error) {
+            msgEl.style.color = "#d34343";
+            msgEl.textContent = "Unable to delete course.";
+        }
+    }
+
+
+    // START DASHBOARD
+
+    loadDashboard();
+
+    </script>
+
+    </body>
+    </html>

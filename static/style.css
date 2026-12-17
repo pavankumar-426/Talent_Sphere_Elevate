@@ -1,0 +1,494 @@
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: "Segoe UI", system-ui, -apple-system, Arial, sans-serif;
+}
+
+body {
+    background: #f1f5f9;
+    color: #0f172a;
+    line-height: 1.5;
+}
+
+/* =====================================
+   STUDENT DASHBOARD & SHARED CONTAINERS
+===================================== */
+
+.dashboard-container {
+    max-width: 1180px;
+    margin: 28px auto 48px;
+    padding: 0 22px;
+}
+
+.dashboard-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 18px;
+    background: linear-gradient(135deg, #1e3a8a 0%, #3730a3 60%, #4338ca 100%);
+    color: #ffffff;
+    padding: 28px 30px;
+    border-radius: 18px;
+    margin-bottom: 24px;
+    box-shadow: 0 16px 38px rgba(30, 58, 138, 0.22);
+    animation: fadeSlideIn 0.45s ease both;
+}
+
+@keyframes fadeSlideIn {
+    from { opacity: 0; transform: translateY(12px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+.dashboard-header h1 {
+    font-size: 26px;
+    margin-bottom: 6px;
+}
+
+.dashboard-header p {
+    color: #dbeafe;
+    font-size: 14px;
+}
+
+.dashboard-header button {
+    background: rgba(239, 68, 68, 0.92);
+    color: #ffffff;
+    border: none;
+    padding: 11px 20px;
+    border-radius: 10px;
+    font-weight: 600;
+    font-size: 14px;
+    cursor: pointer;
+    transition: transform 0.2s ease, background 0.2s ease;
+}
+
+.dashboard-header button:hover {
+    background: #dc2626;
+    transform: translateY(-1px);
+}
+
+.start-exam-btn {
+    background: linear-gradient(135deg, #2563eb, #4f46e5);
+    color: #ffffff;
+    border: none;
+    padding: 12px 22px;
+    border-radius: 10px;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    box-shadow: 0 8px 20px rgba(37, 99, 235, 0.24);
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.start-exam-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 12px 24px rgba(37, 99, 235, 0.34);
+}
+
+.dashboard-container h2 {
+    margin: 28px 0 16px;
+    font-size: 20px;
+    color: #0f172a;
+}
+
+.dashboard-cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 18px;
+}
+
+.dashboard-card {
+    background: #ffffff;
+    padding: 24px;
+    border-radius: 16px;
+    border: 1px solid #e2e8f0;
+    box-shadow: 0 6px 20px rgba(15, 23, 42, 0.04);
+    margin-bottom: 20px;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.dashboard-cards .dashboard-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 14px 28px rgba(15, 23, 42, 0.08);
+}
+
+.dashboard-card h3 {
+    color: #64748b;
+    font-size: 13px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.6px;
+    margin-bottom: 12px;
+}
+
+.dashboard-card p {
+    font-size: 30px;
+    font-weight: 800;
+    color: #2563eb;
+}
+
+.exam-item {
+    padding: 16px 0;
+    border-bottom: 1px solid #e2e8f0;
+}
+
+.exam-item:last-child {
+    border-bottom: none;
+}
+
+#examHistory .exam-item h3,
+#scheduledExamHistory .exam-item h3 {
+    text-transform: none;
+    letter-spacing: 0;
+    font-size: 16px;
+    margin-bottom: 6px;
+    color: #0f172a;
+}
+
+#examHistory .exam-item p,
+#scheduledExamHistory .exam-item p {
+    font-size: 14px;
+    font-weight: 500;
+    color: #475569;
+}
+
+/* =====================================
+   EXAM SETUP & INPUTS
+===================================== */
+
+#examSetup,
+.exam-setup,
+#setupSection {
+    background: #ffffff;
+    padding: 28px;
+    border-radius: 18px;
+    border: 1px solid #e2e8f0;
+    box-shadow: 0 10px 28px rgba(15, 23, 42, 0.06);
+    margin-bottom: 25px;
+}
+
+#examSetup h2,
+.exam-setup h2,
+#setupSection h2 {
+    color: #0f172a;
+    margin: 0 0 18px;
+}
+
+#examForm {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+select,
+#topic,
+#difficulty,
+#numQuestions,
+#questionCount {
+    width: 100%;
+    padding: 13px 15px;
+    border: 1.5px solid #cbd5e1;
+    border-radius: 10px;
+    background: #f8fafc;
+    color: #0f172a;
+    font-size: 15px;
+    outline: none;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+}
+
+select:focus,
+#topic:focus,
+#difficulty:focus,
+#numQuestions:focus,
+#questionCount:focus {
+    border-color: #2563eb;
+    background: #ffffff;
+    box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.14);
+}
+
+label {
+    color: #334155;
+    font-weight: 600;
+    font-size: 14px;
+}
+
+/* =====================================
+   EXAMINATION BUTTONS
+===================================== */
+
+#generateButton,
+#submitButton,
+#resultSection button,
+#newExamButton {
+    display: inline-block;
+    width: 100%;
+    max-width: 280px;
+    padding: 14px 24px;
+    margin-top: 18px;
+    border: none;
+    border-radius: 10px;
+    color: #ffffff;
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+#generateButton {
+    background: linear-gradient(135deg, #2563eb, #4f46e5);
+    box-shadow: 0 8px 20px rgba(37, 99, 235, 0.26);
+}
+
+#generateButton:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 12px 24px rgba(37, 99, 235, 0.36);
+}
+
+#submitButton {
+    background: linear-gradient(135deg, #059669, #10b981);
+    box-shadow: 0 8px 20px rgba(16, 185, 129, 0.26);
+}
+
+#submitButton:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 12px 24px rgba(16, 185, 129, 0.36);
+}
+
+#generateButton:disabled,
+#submitButton:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+    transform: none;
+    box-shadow: none;
+}
+
+/* =====================================
+   EXAMINATION QUESTION CARDS
+===================================== */
+
+#questionsContainer {
+    margin-top: 22px;
+}
+
+#questionsContainer .exam-item {
+    background: #ffffff;
+    padding: 24px;
+    margin: 18px 0;
+    border-radius: 16px;
+    border: 1px solid #e2e8f0;
+    border-left: 5px solid #4f46e5;
+    box-shadow: 0 6px 20px rgba(15, 23, 42, 0.05);
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+#questionsContainer .exam-item:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 12px 26px rgba(15, 23, 42, 0.08);
+}
+
+#questionsContainer .exam-item h3 {
+    color: #0f172a;
+    text-transform: none;
+    letter-spacing: 0;
+    font-size: 17px;
+    line-height: 1.55;
+    margin-bottom: 16px;
+}
+
+#questionsContainer .exam-item label {
+    display: flex !important;
+    align-items: center;
+    gap: 10px;
+    padding: 13px 15px;
+    margin: 10px 0 !important;
+    border: 1.5px solid #e2e8f0;
+    border-radius: 10px;
+    background: #f8fafc;
+    color: #1e293b;
+    font-weight: 500;
+    cursor: pointer;
+    transition: background 0.2s ease, border-color 0.2s ease;
+}
+
+#questionsContainer .exam-item label:hover {
+    background: #eff6ff;
+    border-color: #60a5fa;
+}
+
+#questionsContainer .exam-item input[type="radio"] {
+    width: 17px;
+    height: 17px;
+    accent-color: #4f46e5;
+    cursor: pointer;
+}
+
+#questionProgress {
+    color: #3730a3;
+    font-weight: 700;
+    font-size: 14px;
+    margin: 14px 0;
+    padding: 12px 16px;
+    background: #eef2ff;
+    border-radius: 10px;
+}
+
+/* =====================================
+   EXAMINATION RESULT PAGE
+===================================== */
+
+#resultSection {
+    max-width: 880px;
+    margin: 26px auto;
+    padding: 32px;
+    border-radius: 18px;
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    box-shadow: 0 12px 32px rgba(15, 23, 42, 0.08);
+}
+
+#resultSection > h2 {
+    text-align: center;
+    color: #0f172a;
+    font-size: 26px;
+    margin: 0 0 22px;
+}
+
+.result-summary {
+    text-align: center;
+    padding: 30px 20px;
+    border-radius: 16px;
+    background: linear-gradient(135deg, #eff6ff, #eef2ff);
+    margin-bottom: 26px;
+}
+
+.result-summary h2 {
+    font-size: 46px;
+    color: #2563eb;
+    margin: 4px 0;
+}
+
+.result-percentage {
+    font-size: 32px;
+    font-weight: 800;
+    color: #4f46e5;
+    margin: 8px 0;
+}
+
+.result-status {
+    display: inline-block;
+    padding: 8px 22px;
+    border-radius: 999px;
+    font-weight: 700;
+    margin: 10px 0;
+}
+
+.result-pass {
+    color: #047857;
+    background: #d1fae5;
+}
+
+.result-fail {
+    color: #b91c1c;
+    background: #fee2e2;
+}
+
+.result-stats {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 14px;
+    margin: 18px 0;
+}
+
+.result-stat {
+    padding: 18px;
+    border-radius: 12px;
+    text-align: center;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+}
+
+.result-stat h3 {
+    font-size: 26px;
+    margin-bottom: 4px;
+    color: #0f172a;
+}
+
+.result-stat p {
+    color: #64748b;
+    font-size: 13px;
+    font-weight: 600;
+    margin: 0;
+}
+
+.result-review-title {
+    margin: 26px 0 16px;
+    color: #0f172a;
+}
+
+.result-answer {
+    padding: 18px;
+    border-radius: 12px;
+    margin-bottom: 14px;
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+}
+
+.result-answer.correct {
+    border-left: 5px solid #10b981;
+    background: #f0fdf4;
+}
+
+.result-answer.incorrect {
+    border-left: 5px solid #ef4444;
+    background: #fef2f2;
+}
+
+.result-answer h4 {
+    color: #0f172a;
+    margin-bottom: 10px;
+}
+
+.result-answer p {
+    margin: 6px 0;
+    color: #475569;
+    font-size: 14px;
+    font-weight: 500;
+}
+
+.result-answer .answer-status {
+    font-weight: 700;
+}
+
+#resultSection button,
+#newExamButton {
+    display: block;
+    margin: 24px auto 0;
+    background: linear-gradient(135deg, #059669, #0d9488);
+    box-shadow: 0 8px 20px rgba(5, 150, 105, 0.24);
+}
+
+#resultSection button:hover,
+#newExamButton:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 12px 24px rgba(5, 150, 105, 0.34);
+}
+
+@media (max-width: 640px) {
+    .dashboard-container {
+        padding: 0 14px;
+    }
+    .dashboard-header {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+    .result-stats {
+        grid-template-columns: 1fr;
+    }
+    #generateButton,
+    #submitButton,
+    #resultSection button,
+    #newExamButton {
+        max-width: 100%;
+    }
+}
