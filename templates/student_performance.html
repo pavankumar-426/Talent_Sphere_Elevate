@@ -5,6 +5,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Student Performance | Talent Sphere Elevate</title>
+<link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='favicon.svg') }}">
 
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 
@@ -35,13 +36,28 @@ body {
 }
 
 .back-btn {
-    background: #5144a9;
-    color: white;
-    padding: 10px 16px;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: linear-gradient(135deg, #4338ca, #6366f1);
+    color: #ffffff;
+    padding: 9px 18px;
     border: none;
-    border-radius: 8px;
+    border-radius: 999px;
     cursor: pointer;
-    font-weight: 600;
+    font-size: 13px;
+    font-weight: 700;
+    box-shadow: 0 6px 16px rgba(79, 70, 229, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.2);
+    transition: transform 0.16s ease, box-shadow 0.16s ease;
+}
+
+.back-btn:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 10px 22px rgba(79, 70, 229, 0.38);
+}
+
+.back-btn:active {
+    transform: scale(0.97);
 }
 
 .content {
@@ -51,11 +67,39 @@ body {
 }
 
 .profile {
-    background: linear-gradient(120deg, #5144a9, #806ee0);
+    background: linear-gradient(135deg, #1e3a8a 0%, #4338ca 60%, #6366f1 100%);
     color: white;
     padding: 28px;
-    border-radius: 16px;
+    border-radius: 18px;
     margin-bottom: 25px;
+    display: flex;
+    align-items: center;
+    gap: 22px;
+    flex-wrap: wrap;
+    box-shadow: 0 14px 32px rgba(30, 58, 138, 0.2);
+}
+
+.student-hero-avatar {
+    width: 86px;
+    height: 86px;
+    border-radius: 50%;
+    border: 3px solid rgba(255, 255, 255, 0.75);
+    background: rgba(255, 255, 255, 0.18);
+    color: #ffffff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 30px;
+    font-weight: 800;
+    overflow: hidden;
+    flex-shrink: 0;
+    box-shadow: 0 8px 20px rgba(15, 23, 42, 0.22);
+}
+
+.student-hero-avatar img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
 }
 
 .profile h1 {
@@ -236,9 +280,13 @@ td {
     <p id="message"></p>
 
     <section class="profile">
-        <h1 id="studentName">Loading student...</h1>
-        <p id="studentEmail">Please wait</p>
-        <p id="studentInfo"></p>
+        <div class="student-hero-avatar" id="studentAvatar">S</div>
+        <div>
+            <h1 id="studentName">Loading student...</h1>
+            <p id="studentEmail">Please wait</p>
+            <p id="studentInfo"></p>
+            <p id="studentContactInfo"></p>
+        </div>
     </section>
 
     <section class="stats-grid">
@@ -374,10 +422,31 @@ async function loadStudentPerformance() {
         document.getElementById("studentEmail").textContent =
             student.email;
 
+        const avatarEl = document.getElementById("studentAvatar");
+        avatarEl.innerHTML = "";
+        if (student.profile_picture_url) {
+            const img = document.createElement("img");
+            img.src = student.profile_picture_url;
+            img.alt = student.name;
+            img.onerror = () => {
+                avatarEl.textContent = String(student.name || "S").trim().split(/\s+/).map(p => p[0]).slice(0, 2).join("").toUpperCase();
+            };
+            avatarEl.appendChild(img);
+        } else {
+            avatarEl.textContent = String(student.name || "S").trim().split(/\s+/).map(p => p[0]).slice(0, 2).join("").toUpperCase();
+        }
+
         document.getElementById("studentInfo").textContent =
             `Student ID: ${student.id} | Account: ${
                 Number(student.is_active) === 1 ? "Active" : "Inactive"
             } | Joined: ${student.created_at}`;
+
+        const extras = [];
+        if (student.student_id_number) extras.push(`Roll No: ${student.student_id_number}`);
+        if (student.phone) extras.push(`Phone: ${student.phone}`);
+        if (student.department) extras.push(`Dept: ${student.department}`);
+        if (student.city) extras.push(`City: ${student.city}`);
+        document.getElementById("studentContactInfo").textContent = extras.join(" | ");
 
         document.getElementById("totalExams").textContent =
             stats.total_exams;

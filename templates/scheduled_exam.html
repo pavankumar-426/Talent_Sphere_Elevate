@@ -4,6 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Scheduled Examination | Talent Sphere Elevate</title>
+    <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='favicon.svg') }}">
     <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
     <style>
         .exam-topbar {
@@ -197,32 +198,76 @@
         .btn-secondary,
         .btn-success,
         .btn-danger {
-            border: none;
-            padding: 12px 20px;
-            border-radius: 8px;
-            font-size: 14px;
-            font-weight: 600;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            border: 1.5px solid transparent;
+            padding: 10px 20px;
+            border-radius: 999px;
+            font-size: 13.5px;
+            font-weight: 700;
             cursor: pointer;
+            transition: transform 0.16s ease, box-shadow 0.16s ease, background 0.16s ease, border-color 0.16s ease;
+        }
+
+        .btn-primary:hover:not(:disabled),
+        .btn-secondary:hover:not(:disabled),
+        .btn-success:hover:not(:disabled),
+        .btn-danger:hover:not(:disabled) {
+            transform: translateY(-1px);
+        }
+
+        .btn-primary:active:not(:disabled),
+        .btn-secondary:active:not(:disabled),
+        .btn-success:active:not(:disabled),
+        .btn-danger:active:not(:disabled) {
+            transform: scale(0.97);
         }
 
         .btn-primary {
-            background: #2563eb;
-            color: white;
+            background: linear-gradient(135deg, #4338ca, #6366f1);
+            color: #ffffff;
+            box-shadow: 0 6px 16px rgba(79, 70, 229, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.2);
+        }
+
+        .btn-primary:hover:not(:disabled) {
+            box-shadow: 0 10px 22px rgba(79, 70, 229, 0.38);
         }
 
         .btn-secondary {
-            background: #e2e8f0;
-            color: #1e293b;
+            background: #f8fafc;
+            color: #334155;
+            border-color: #cbd5e1;
+        }
+
+        .btn-secondary:hover:not(:disabled) {
+            background: #eef2ff;
+            color: #3730a3;
+            border-color: #a5b4fc;
         }
 
         .btn-success {
-            background: #059669;
-            color: white;
+            background: linear-gradient(135deg, #059669, #10b981);
+            color: #ffffff;
+            box-shadow: 0 6px 16px rgba(16, 185, 129, 0.26), inset 0 1px 0 rgba(255, 255, 255, 0.2);
+        }
+
+        .btn-success:hover:not(:disabled) {
+            box-shadow: 0 10px 22px rgba(16, 185, 129, 0.38);
         }
 
         .btn-danger {
-            background: #ef4444;
-            color: white;
+            background: #fff1f2;
+            color: #be123c;
+            border-color: #fecdd3;
+        }
+
+        .btn-danger:hover:not(:disabled) {
+            background: linear-gradient(135deg, #e11d48, #dc2626);
+            color: #ffffff;
+            border-color: #e11d48;
+            box-shadow: 0 6px 14px rgba(225, 29, 72, 0.28);
         }
 
         .btn-primary:disabled,
@@ -230,6 +275,8 @@
         .btn-success:disabled {
             opacity: 0.55;
             cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
         }
 
         .status-banner {
@@ -326,8 +373,8 @@
                 <strong id="timerDisplay">--:--</strong>
             </div>
 
-            <button class="btn-secondary" onclick="window.location.href='/student-dashboard-page'">
-                Back to Dashboard
+            <button class="btn-secondary" style="background:rgba(255,255,255,0.16);color:#ffffff;border-color:rgba(255,255,255,0.35);" onclick="window.location.href='/student-dashboard-page'">
+                ← Back to Dashboard
             </button>
         </div>
     </header>
@@ -355,8 +402,15 @@
     <div id="activeExamSection" class="dashboard-card" style="display:none;">
         <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:14px;">
             <span id="answeredCounter" style="font-weight:600;color:#1e3a8a;"></span>
-            <span id="saveIndicator" style="font-size:13px;color:#64748b;"></span>
+            <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+                <span id="saveIndicator" style="font-size:13px;color:#64748b;"></span>
+                <button type="button" class="btn-secondary" style="padding:6px 12px;font-size:12px;" onclick="syncLiveQuestions(true)">
+                    ↻ Check New Questions
+                </button>
+            </div>
         </div>
+
+        <div id="liveQuestionBanner" class="status-banner info" style="display:none;margin:0 0 14px;"></div>
 
         <div id="questionNavigator" class="question-nav"></div>
 
@@ -407,6 +461,7 @@
     let currentIndex = 0;
     let deadlineMs = null;
     let timerInterval = null;
+    let questionSyncInterval = null;
     let isSubmitting = false;
 
     function formatDateTime(isoStr) {
@@ -580,6 +635,7 @@
             document.getElementById("timerBox").style.display = "block";
 
             startTimer();
+            startLiveQuestionSync();
             renderCurrentQuestion();
         } catch (error) {
             showOverviewError("Error starting examination. Please try again.");
@@ -617,6 +673,56 @@
 
         update();
         timerInterval = setInterval(update, 1000);
+    }
+
+    function startLiveQuestionSync() {
+        if (questionSyncInterval) clearInterval(questionSyncInterval);
+        questionSyncInterval = setInterval(() => {
+            if (!isSubmitting) syncLiveQuestions(false);
+        }, 15000);
+    }
+
+    function stopLiveQuestionSync() {
+        if (questionSyncInterval) {
+            clearInterval(questionSyncInterval);
+            questionSyncInterval = null;
+        }
+    }
+
+    async function syncLiveQuestions(isManual) {
+        if (isSubmitting) return;
+        const indicator = document.getElementById("saveIndicator");
+        const banner = document.getElementById("liveQuestionBanner");
+        try {
+            const response = await fetch(`/student/exams/${examId}/questions`);
+            if (!response.ok) {
+                if (response.status === 409) {
+                    stopLiveQuestionSync();
+                }
+                return;
+            }
+            const data = await response.json();
+            const incoming = data.questions || [];
+            const existingIds = new Set(questions.map(q => q.id));
+            const newlyAdded = incoming.filter(q => !existingIds.has(q.id));
+
+            if (newlyAdded.length > 0) {
+                questions = questions.concat(newlyAdded);
+                renderNavigator();
+                document.getElementById("prevBtn").disabled = currentIndex === 0;
+                document.getElementById("nextBtn").disabled = currentIndex >= questions.length - 1;
+                if (banner) {
+                    banner.textContent = `${newlyAdded.length} new custom question(s) added to this examination! Check the question navigator above.`;
+                    banner.style.display = "block";
+                }
+            } else if (isManual && indicator) {
+                indicator.textContent = "Questions are up to date";
+            }
+        } catch (error) {
+            if (isManual && indicator) {
+                indicator.textContent = "Unable to check for new questions";
+            }
+        }
     }
 
     function renderNavigator() {
@@ -778,6 +884,7 @@
             clearInterval(timerInterval);
             timerInterval = null;
         }
+        stopLiveQuestionSync();
 
         try {
             const response = await fetch(`/student/exams/${examId}/submit`, {

@@ -5,6 +5,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Admin Dashboard | Talent Sphere Elevate</title>
+    <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='favicon.svg') }}">
 
     <!-- Chart.js -->
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
@@ -58,19 +59,31 @@
     }
 
     .menu-item {
-        padding: 13px;
-        margin-bottom: 8px;
-        border-radius: 9px;
-        color: #c7cbe0;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        padding: 12px 14px;
+        margin-bottom: 6px;
+        border-radius: 11px;
+        color: #cbd5e1;
         cursor: pointer;
-        font-size: 14px;
+        font-size: 13.5px;
+        font-weight: 600;
+        border: 1px solid transparent;
+        transition: all 0.2s ease;
     }
 
-    .menu-item.active,
     .menu-item:hover {
-        background: linear-gradient(135deg, #4f46e5, #6366f1);
-        transition: all 0.2s ease;
-        color: white;
+        background: rgba(255, 255, 255, 0.08);
+        color: #ffffff;
+        transform: translateX(3px);
+    }
+
+    .menu-item.active {
+        background: linear-gradient(135deg, #4338ca, #6366f1);
+        color: #ffffff;
+        border-color: rgba(255, 255, 255, 0.16);
+        box-shadow: 0 8px 18px rgba(79, 70, 229, 0.35);
     }
 
     .main {
@@ -306,34 +319,97 @@
     }
 
     .action-btn {
-        padding: 8px 12px;
-        border: none;
-        border-radius: 7px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 5px;
+        padding: 7px 14px;
+        border: 1.5px solid transparent;
+        border-radius: 999px;
         cursor: pointer;
         font-size: 12px;
-        font-weight: 600;
+        font-weight: 700;
+        letter-spacing: 0.1px;
+        white-space: nowrap;
+        transition: transform 0.16s ease, box-shadow 0.16s ease, background 0.16s ease, border-color 0.16s ease, color 0.16s ease;
+    }
+
+    .action-btn:hover:not(:disabled) {
+        transform: translateY(-1px);
+    }
+
+    .action-btn:active:not(:disabled) {
+        transform: scale(0.97);
+    }
+
+    .action-btn:focus-visible {
+        outline: none;
+        box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.32);
+    }
+
+    .action-btn:disabled {
+        opacity: 0.55;
+        cursor: not-allowed;
+        transform: none;
     }
 
     .activate {
-        background: #e2f8ed;
-        color: #16834c;
+        background: linear-gradient(135deg, #059669, #10b981);
+        color: #ffffff;
+        box-shadow: 0 4px 12px rgba(16, 185, 129, 0.24), inset 0 1px 0 rgba(255, 255, 255, 0.2);
+    }
+
+    .activate:hover:not(:disabled) {
+        box-shadow: 0 7px 16px rgba(16, 185, 129, 0.36);
     }
 
     .deactivate {
-        background: #ffe9e9;
-        color: #d34343;
+        background: #fff1f2;
+        color: #be123c;
+        border-color: #fecdd3;
     }
 
-    .action-btn:hover {
-        opacity: 0.8;
+    .deactivate:hover:not(:disabled) {
+        background: linear-gradient(135deg, #e11d48, #dc2626);
+        color: #ffffff;
+        border-color: #e11d48;
+        box-shadow: 0 6px 14px rgba(225, 29, 72, 0.28);
     }
 
     .view-details {
-        background: #eeeaff;
-        /*
+        background: #eef2ff;
+        color: #3730a3;
+        border-color: #c7d2fe;
     }
-        */
-        color: #5144a9;
+
+    .view-details:hover:not(:disabled) {
+        background: #e0e7ff;
+        border-color: #818cf8;
+        color: #312e81;
+        box-shadow: 0 4px 12px rgba(79, 70, 229, 0.16);
+    }
+
+    .table-avatar {
+        width: 34px;
+        height: 34px;
+        border-radius: 50%;
+        object-fit: cover;
+        background: linear-gradient(135deg, #4f46e5, #0ea5e9);
+        color: #ffffff;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 12px;
+        font-weight: 800;
+        flex-shrink: 0;
+        border: 2px solid #ffffff;
+        box-shadow: 0 2px 8px rgba(15, 23, 42, 0.12);
+    }
+
+    .user-cell {
+        display: flex;
+        align-items: center;
+        gap: 10px;
     }
 
     .score {
@@ -384,17 +460,28 @@
     }
 
     .refresh-btn {
-        background: linear-gradient(135deg, #4f46e5, #6366f1);
-        transition: all 0.2s ease;
-        color: white;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        background: linear-gradient(135deg, #4338ca, #6366f1);
+        color: #ffffff;
         border: none;
-        padding: 10px 15px;
-        border-radius: 8px;
+        padding: 10px 18px;
+        border-radius: 999px;
+        font-size: 13px;
+        font-weight: 700;
         cursor: pointer;
+        box-shadow: 0 6px 16px rgba(79, 70, 229, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.2);
+        transition: transform 0.16s ease, box-shadow 0.16s ease;
     }
 
     .refresh-btn:hover {
-        background: #40358b;
+        transform: translateY(-1px);
+        box-shadow: 0 10px 22px rgba(79, 70, 229, 0.38);
+    }
+
+    .refresh-btn:active {
+        transform: scale(0.97);
     }
 
     /* RESPONSIVE */
@@ -480,14 +567,25 @@
     }
 
     .action-btn.neutral {
-        background: #f0f0f7;
-        color: #363c54;
+        background: #ffffff;
+        color: #334155;
+        border-color: #cbd5e1;
+    }
+
+    .action-btn.neutral:hover:not(:disabled) {
+        background: #f1f5f9;
+        border-color: #94a3b8;
+        color: #0f172a;
     }
 
     .action-btn.primary {
-        background: linear-gradient(135deg, #4f46e5, #6366f1);
-        transition: all 0.2s ease;
+        background: linear-gradient(135deg, #4338ca, #6366f1);
         color: #ffffff;
+        box-shadow: 0 5px 14px rgba(79, 70, 229, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.22);
+    }
+
+    .action-btn.primary:hover:not(:disabled) {
+        box-shadow: 0 8px 20px rgba(79, 70, 229, 0.4);
     }
 
     .admin-modal {
@@ -925,6 +1023,18 @@
                             </div>
                         </div>
 
+                        <!-- INLINE CUSTOM QUESTIONS BUILDER (ONLY FOR NEW EXAM CREATION) -->
+                        <div id="inlineCustomQuestionsWrap" style="margin:14px 0 18px;padding:14px;background:#ffffff;border:1px dashed #c7d2fe;border-radius:10px;">
+                            <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px;">
+                                <div>
+                                    <h4 style="font-size:13.5px;color:#20243a;margin:0;">Custom Questions (Optional)</h4>
+                                    <p style="font-size:12px;color:#777e94;margin-top:2px;">Add custom MCQ questions right here while creating the examination, or add more later—even during an active exam window.</p>
+                                </div>
+                                <button type="button" class="action-btn view-details" onclick="addInlineCustomQuestion()">+ Add Custom Question</button>
+                            </div>
+                            <div id="inlineCustomQuestionsList"></div>
+                        </div>
+
                         <div class="btn-row">
                             <button type="submit" id="saveExamBtn" class="action-btn primary">Create Examination</button>
                             <button type="button" id="cancelExamEditBtn" class="action-btn neutral" style="display:none;" onclick="resetExamForm()">Cancel Edit</button>
@@ -967,8 +1077,12 @@
                             <button class="action-btn neutral" onclick="closeQuestionsModal()">Close</button>
                         </div>
 
+                        <div id="qActiveExamNotice" style="display:none;margin-bottom:14px;padding:11px 14px;border-radius:9px;background:#eff6ff;border:1px solid #bfdbfe;color:#1e40af;font-size:12.5px;line-height:1.5;">
+                            <strong>Live Examination Window:</strong> Students have already started this examination. You can still add <strong>new custom questions</strong> below (active students will receive them automatically), while editing or deleting existing questions is locked to protect submitted answers.
+                        </div>
+
                         <form id="questionForm" onsubmit="saveExamQuestion(event)" style="margin-bottom:20px;padding:16px;background:#fafbfe;border:1px solid #eceef7;border-radius:10px;">
-                            <h3 id="qFormHeading" style="font-size:14px;margin-bottom:12px;">Add Question</h3>
+                            <h3 id="qFormHeading" style="font-size:14px;margin-bottom:12px;">Add Custom Question</h3>
                             <div class="exam-form-grid">
                                 <div class="full-span">
                                     <label class="field-label" for="qTextInput">Question</label>
@@ -1780,6 +1894,11 @@ function renderStudentPerformance(students) {
 
             const active = Number(user.is_active) === 1;
             const isAdmin = user.role === "admin";
+            const initials = String(user.name || "U").trim().split(/\s+/).map(p => p[0]).slice(0, 2).join("").toUpperCase();
+            const avatarHtml = user.profile_picture_url
+                ? `<img class="table-avatar" src="${escapeHTML(user.profile_picture_url)}" alt="${escapeHTML(user.name)}">`
+                : `<span class="table-avatar">${escapeHTML(initials)}</span>`;
+            const subDetails = [user.student_id_number, user.phone, user.department].filter(Boolean).map(escapeHTML).join(" • ");
 
             const row = document.createElement("tr");
 
@@ -1787,7 +1906,13 @@ function renderStudentPerformance(students) {
                 <td>${escapeHTML(user.id)}</td>
 
                 <td class="user-name">
-                    ${escapeHTML(user.name)}
+                    <div class="user-cell">
+                        ${avatarHtml}
+                        <div>
+                            <div>${escapeHTML(user.name)}</div>
+                            ${subDetails ? `<div class="user-email" style="font-size:11px;font-weight:400;">${subDetails}</div>` : ""}
+                        </div>
+                    </div>
                 </td>
 
                 <td class="user-email">
@@ -1944,6 +2069,93 @@ function renderStudentPerformance(students) {
     let editingExamId = null;
     let activeQuestionExamId = null;
     let editingQuestionId = null;
+    let inlineQuestionCounter = 0;
+
+    function addInlineCustomQuestion() {
+        inlineQuestionCounter += 1;
+        const idx = inlineQuestionCounter;
+        const host = document.getElementById("inlineCustomQuestionsList");
+        const card = document.createElement("div");
+        card.className = "question-item-box inline-custom-q-card";
+        card.dataset.qid = String(idx);
+        card.innerHTML = `
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+                <strong style="font-size:13px;color:#4f46e5;">Custom Question #${host.children.length + 1}</strong>
+                <button type="button" class="action-btn deactivate" style="padding:5px 10px;font-size:11px;" onclick="removeInlineCustomQuestion(this)">Remove</button>
+            </div>
+            <div class="exam-form-grid">
+                <div class="full-span">
+                    <label class="field-label">Question Text</label>
+                    <textarea class="exam-textarea cq-text" rows="2" placeholder="Enter your custom question..." required></textarea>
+                </div>
+                <div>
+                    <label class="field-label">Option A</label>
+                    <input class="exam-input cq-a" type="text" placeholder="Option A" required>
+                </div>
+                <div>
+                    <label class="field-label">Option B</label>
+                    <input class="exam-input cq-b" type="text" placeholder="Option B" required>
+                </div>
+                <div>
+                    <label class="field-label">Option C</label>
+                    <input class="exam-input cq-c" type="text" placeholder="Option C" required>
+                </div>
+                <div>
+                    <label class="field-label">Option D</label>
+                    <input class="exam-input cq-d" type="text" placeholder="Option D" required>
+                </div>
+                <div>
+                    <label class="field-label">Correct Answer</label>
+                    <select class="exam-select cq-correct">
+                        <option value="A">A</option>
+                        <option value="B">B</option>
+                        <option value="C">C</option>
+                        <option value="D">D</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="field-label">Marks</label>
+                    <input class="exam-input cq-marks" type="number" min="0.5" max="100" step="0.5" value="1" required>
+                </div>
+                <div class="full-span">
+                    <label class="field-label">Explanation (Optional)</label>
+                    <input class="exam-input cq-explanation" type="text" placeholder="Optional explanation shown after results are published">
+                </div>
+            </div>
+        `;
+        host.appendChild(card);
+        renumberInlineCustomQuestions();
+    }
+
+    function removeInlineCustomQuestion(btn) {
+        const card = btn.closest(".inline-custom-q-card");
+        if (card) card.remove();
+        renumberInlineCustomQuestions();
+    }
+
+    function renumberInlineCustomQuestions() {
+        const cards = document.querySelectorAll("#inlineCustomQuestionsList .inline-custom-q-card");
+        cards.forEach((card, i) => {
+            const label = card.querySelector("strong");
+            if (label) label.textContent = `Custom Question #${i + 1}`;
+        });
+    }
+
+    function collectInlineCustomQuestions() {
+        const cards = Array.from(document.querySelectorAll("#inlineCustomQuestionsList .inline-custom-q-card"));
+        return cards.map(card => ({
+            question: card.querySelector(".cq-text").value.trim(),
+            options: {
+                A: card.querySelector(".cq-a").value.trim(),
+                B: card.querySelector(".cq-b").value.trim(),
+                C: card.querySelector(".cq-c").value.trim(),
+                D: card.querySelector(".cq-d").value.trim()
+            },
+            correct_answer: card.querySelector(".cq-correct").value,
+            marks: Number(card.querySelector(".cq-marks").value),
+            explanation: card.querySelector(".cq-explanation").value.trim()
+        }));
+    }
 
     async function loadAdminExams() {
         if (!currentAdminPermissions.includes("manage_exams") && currentAdminRole !== "super_admin") {
@@ -1990,7 +2202,7 @@ function renderStudentPerformance(students) {
 
             const actionButtons = [];
             actionButtons.push(
-                `<button class="action-btn view-details" onclick="openQuestionsModal(${exam.id})">Questions</button>`
+                `<button class="action-btn view-details" onclick="openQuestionsModal(${exam.id})">${exam.status === "Published" && exam.availability === "Active" ? "+ Custom Questions" : "Questions"}</button>`
             );
 
             if (exam.status !== "Closed") {
@@ -2073,6 +2285,13 @@ function renderStudentPerformance(students) {
             description: document.getElementById("examDescInput").value.trim()
         };
 
+        if (!editingExamId) {
+            const inlineQuestions = collectInlineCustomQuestions();
+            if (inlineQuestions.length > 0) {
+                payload.questions = inlineQuestions;
+            }
+        }
+
         const url = editingExamId ? `/admin/exams/${editingExamId}` : "/admin/exams/create";
         const method = editingExamId ? "PUT" : "POST";
 
@@ -2104,6 +2323,7 @@ function renderStudentPerformance(students) {
         document.getElementById("examFormHeading").textContent = `Edit Examination: ${exam.exam_title}`;
         document.getElementById("saveExamBtn").textContent = "Update Examination";
         document.getElementById("cancelExamEditBtn").style.display = "inline-block";
+        document.getElementById("inlineCustomQuestionsWrap").style.display = "none";
 
         document.getElementById("examTitleInput").value = exam.exam_title;
         document.getElementById("examSubjectInput").value = exam.subject;
@@ -2132,6 +2352,8 @@ function renderStudentPerformance(students) {
         document.getElementById("examFormHeading").textContent = "Create New Scheduled Examination";
         document.getElementById("saveExamBtn").textContent = "Create Examination";
         document.getElementById("cancelExamEditBtn").style.display = "none";
+        document.getElementById("inlineCustomQuestionsWrap").style.display = "block";
+        document.getElementById("inlineCustomQuestionsList").innerHTML = "";
         if (!keepMessage) {
             document.getElementById("adminExamMessage").textContent = "";
         }
@@ -2224,8 +2446,11 @@ function renderStudentPerformance(students) {
         document.getElementById("qModalSubtitle").textContent =
             `${exam.subject} • ${exam.question_count} Questions • ${exam.total_marks} Total Marks • Status: ${exam.status}`;
 
+        const canAdd = exam.status !== "Closed";
         const editable = exam.status !== "Closed" && exam.attempt_count === 0;
-        document.getElementById("questionForm").style.display = editable ? "block" : "none";
+        document.getElementById("questionForm").style.display = canAdd ? "block" : "none";
+        document.getElementById("qActiveExamNotice").style.display =
+            exam.status !== "Closed" && exam.attempt_count > 0 ? "block" : "none";
 
         const questions = exam.questions || [];
         if (!questions.length) {
@@ -2295,8 +2520,8 @@ function renderStudentPerformance(students) {
         editingQuestionId = null;
         document.getElementById("questionForm").reset();
         document.getElementById("qMarksInput").value = 1;
-        document.getElementById("qFormHeading").textContent = "Add Question";
-        document.getElementById("saveQuestionBtn").textContent = "Add Question";
+        document.getElementById("qFormHeading").textContent = "Add Custom Question";
+        document.getElementById("saveQuestionBtn").textContent = "Add Custom Question";
         document.getElementById("cancelQuestionEditBtn").style.display = "none";
         document.getElementById("qModalMessage").textContent = "";
     }
@@ -2333,12 +2558,16 @@ function renderStudentPerformance(students) {
         });
         const data = await response.json();
         if (!response.ok) {
+            msgEl.style.color = "#d34343";
             msgEl.textContent = data.message || "Unable to save question.";
             return;
         }
 
+        const successMsg = data.message || "Custom question saved!";
         resetQuestionForm();
         await Promise.all([refreshQuestionsModal(), loadAdminExams()]);
+        msgEl.style.color = "#16834c";
+        msgEl.textContent = successMsg;
     }
 
     async function deleteExamQuestion(questionId) {

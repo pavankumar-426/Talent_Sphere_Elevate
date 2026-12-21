@@ -1,0 +1,884 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Profile | Talent Sphere Elevate</title>
+    <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='favicon.svg') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <style>
+        .student-topbar {
+            position: sticky;
+            top: 0;
+            z-index: 40;
+            background: rgba(255, 255, 255, 0.94);
+            backdrop-filter: blur(12px);
+            border-bottom: 1px solid #e2e8f0;
+            padding: 13px 5%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 16px;
+            flex-wrap: wrap;
+        }
+
+        .brand-title {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-weight: 800;
+            font-size: 18px;
+            color: #1e3a8a;
+            text-decoration: none;
+        }
+
+        .brand-dot {
+            width: 32px;
+            height: 32px;
+            border-radius: 10px;
+            background: linear-gradient(135deg, #2563eb, #4f46e5);
+            color: #ffffff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 15px;
+            font-weight: 800;
+            box-shadow: 0 4px 12px rgba(79, 70, 229, 0.3);
+        }
+
+        .top-links {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            flex-wrap: wrap;
+        }
+
+        .nav-link-btn {
+            text-decoration: none;
+            color: #334155;
+            font-weight: 600;
+            font-size: 13.5px;
+            padding: 8px 14px;
+            border-radius: 999px;
+            border: 1px solid transparent;
+            transition: all 0.2s ease;
+        }
+
+        .nav-link-btn:hover {
+            background: #eef2ff;
+            color: #3730a3;
+            border-color: #c7d2fe;
+        }
+
+        .nav-link-btn.active {
+            background: #eef2ff;
+            color: #3730a3;
+            border-color: #c7d2fe;
+        }
+
+        .logout-pill {
+            background: #fff1f2;
+            color: #be123c;
+            border: 1.5px solid #fecdd3;
+            padding: 8px 16px;
+            border-radius: 999px;
+            font-size: 13px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .logout-pill:hover {
+            background: #e11d48;
+            color: #ffffff;
+            border-color: #e11d48;
+            transform: translateY(-1px);
+            box-shadow: 0 6px 14px rgba(225, 29, 72, 0.24);
+        }
+
+        .profile-grid {
+            display: grid;
+            grid-template-columns: 330px 1fr;
+            gap: 24px;
+            align-items: start;
+        }
+
+        .profile-card {
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            border-radius: 20px;
+            padding: 28px 24px;
+            box-shadow: 0 10px 28px rgba(15, 23, 42, 0.05);
+        }
+
+        .identity-card {
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .identity-card::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 96px;
+            background: linear-gradient(135deg, #1e3a8a 0%, #4338ca 60%, #6366f1 100%);
+        }
+
+        .avatar-wrapper {
+            position: relative;
+            width: 126px;
+            height: 126px;
+            margin: 18px auto 14px;
+            z-index: 1;
+        }
+
+        .avatar-circle {
+            width: 126px;
+            height: 126px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #4f46e5, #0ea5e9);
+            color: #ffffff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 42px;
+            font-weight: 800;
+            letter-spacing: 1px;
+            border: 4px solid #ffffff;
+            box-shadow: 0 12px 28px rgba(30, 58, 138, 0.22);
+            overflow: hidden;
+        }
+
+        .avatar-circle img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+
+        .avatar-cam-btn {
+            position: absolute;
+            bottom: 4px;
+            right: 2px;
+            width: 38px;
+            height: 38px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #4338ca, #6366f1);
+            color: #ffffff;
+            border: 3px solid #ffffff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            box-shadow: 0 6px 16px rgba(79, 70, 229, 0.35);
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .avatar-cam-btn:hover {
+            transform: scale(1.08);
+            box-shadow: 0 8px 20px rgba(79, 70, 229, 0.45);
+        }
+
+        .avatar-actions {
+            display: flex;
+            justify-content: center;
+            gap: 8px;
+            flex-wrap: wrap;
+            margin: 14px 0 18px;
+        }
+
+        .student-display-name {
+            font-size: 21px;
+            font-weight: 800;
+            color: #0f172a;
+            margin-bottom: 4px;
+        }
+
+        .student-display-email {
+            font-size: 13.5px;
+            color: #64748b;
+            word-break: break-word;
+            margin-bottom: 10px;
+        }
+
+        .role-chip {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 5px 12px;
+            border-radius: 999px;
+            font-size: 11.5px;
+            font-weight: 700;
+            background: #eef2ff;
+            color: #3730a3;
+            border: 1px solid #c7d2fe;
+            margin-bottom: 12px;
+        }
+
+        .meta-list {
+            text-align: left;
+            border-top: 1px solid #e2e8f0;
+            margin-top: 16px;
+            padding-top: 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            font-size: 13px;
+            color: #334155;
+        }
+
+        .meta-row {
+            display: flex;
+            justify-content: space-between;
+            gap: 10px;
+            align-items: center;
+        }
+
+        .meta-row span {
+            color: #64748b;
+        }
+
+        .meta-row strong {
+            color: #0f172a;
+            text-align: right;
+            word-break: break-word;
+        }
+
+        .mini-stats {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            margin-top: 18px;
+        }
+
+        .mini-stat-box {
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 12px;
+            padding: 11px 6px;
+        }
+
+        .mini-stat-box strong {
+            display: block;
+            font-size: 17px;
+            color: #3730a3;
+            font-weight: 800;
+        }
+
+        .mini-stat-box small {
+            font-size: 11px;
+            color: #64748b;
+            font-weight: 600;
+        }
+
+        .section-title {
+            font-size: 19px;
+            font-weight: 800;
+            color: #0f172a;
+            margin-bottom: 4px;
+        }
+
+        .section-sub {
+            font-size: 13.5px;
+            color: #64748b;
+            margin-bottom: 22px;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 16px;
+        }
+
+        .form-grid .full-span {
+            grid-column: 1 / -1;
+        }
+
+        .field-group label {
+            display: block;
+            font-size: 12.5px;
+            font-weight: 700;
+            color: #334155;
+            margin-bottom: 6px;
+            letter-spacing: 0.2px;
+        }
+
+        .field-input,
+        .field-select,
+        .field-textarea {
+            width: 100%;
+            padding: 11px 14px;
+            border: 1.5px solid #cbd5e1;
+            border-radius: 11px;
+            font-size: 14px;
+            color: #0f172a;
+            background: #f8fafc;
+            outline: none;
+            transition: border-color 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+        }
+
+        .field-input:focus,
+        .field-select:focus,
+        .field-textarea:focus {
+            border-color: #4f46e5;
+            background: #ffffff;
+            box-shadow: 0 0 0 4px rgba(79, 70, 229, 0.14);
+        }
+
+        .field-input:disabled,
+        .field-input[readonly] {
+            background: #f1f5f9;
+            color: #64748b;
+            cursor: not-allowed;
+        }
+
+        .bio-footer {
+            display: flex;
+            justify-content: space-between;
+            font-size: 12px;
+            color: #64748b;
+            margin-top: 5px;
+        }
+
+        /* Modern Tactical Buttons */
+        .ui-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 7px;
+            border: none;
+            border-radius: 999px;
+            padding: 10px 20px;
+            font-size: 13.5px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: transform 0.18s ease, box-shadow 0.18s ease, background 0.18s ease, border-color 0.18s ease;
+        }
+
+        .ui-btn:active {
+            transform: scale(0.97);
+        }
+
+        .ui-btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .ui-btn-sm {
+            padding: 7px 14px;
+            font-size: 12px;
+        }
+
+        .ui-btn-primary {
+            background: linear-gradient(135deg, #4338ca, #6366f1);
+            color: #ffffff;
+            box-shadow: 0 6px 16px rgba(79, 70, 229, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.22);
+        }
+
+        .ui-btn-primary:hover:not(:disabled) {
+            transform: translateY(-1px);
+            box-shadow: 0 10px 22px rgba(79, 70, 229, 0.38);
+        }
+
+        .ui-btn-outline {
+            background: #ffffff;
+            color: #334155;
+            border: 1.5px solid #cbd5e1;
+        }
+
+        .ui-btn-outline:hover:not(:disabled) {
+            background: #f8fafc;
+            border-color: #94a3b8;
+            color: #0f172a;
+            transform: translateY(-1px);
+        }
+
+        .ui-btn-danger-outline {
+            background: #fff1f2;
+            color: #be123c;
+            border: 1.5px solid #fecdd3;
+        }
+
+        .ui-btn-danger-outline:hover:not(:disabled) {
+            background: #e11d48;
+            color: #ffffff;
+            border-color: #e11d48;
+            transform: translateY(-1px);
+        }
+
+        .ui-btn-header-glass {
+            background: rgba(255, 255, 255, 0.16);
+            color: #ffffff;
+            border: 1.5px solid rgba(255, 255, 255, 0.35);
+            backdrop-filter: blur(6px);
+        }
+
+        .ui-btn-header-glass:hover {
+            background: #ffffff;
+            color: #1e3a8a;
+            border-color: #ffffff;
+            transform: translateY(-1px);
+        }
+
+        .form-actions {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-top: 22px;
+            padding-top: 18px;
+            border-top: 1px solid #e2e8f0;
+        }
+
+        .toast-msg {
+            margin-top: 14px;
+            padding: 11px 14px;
+            border-radius: 11px;
+            font-size: 13px;
+            font-weight: 600;
+            display: none;
+        }
+
+        .toast-msg.success {
+            display: block;
+            background: #ecfdf5;
+            color: #047857;
+            border: 1px solid #a7f3d0;
+        }
+
+        .toast-msg.error {
+            display: block;
+            background: #fef2f2;
+            color: #b91c1c;
+            border: 1px solid #fecaca;
+        }
+
+        .photo-hint {
+            font-size: 11.5px;
+            color: #94a3b8;
+            margin-top: 4px;
+        }
+
+        @media (max-width: 900px) {
+            .profile-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 600px) {
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <nav class="student-topbar">
+        <a href="/student-dashboard-page" class="brand-title">
+            <img src="{{ url_for('static', filename='favicon.svg') }}" alt="Talent Sphere Elevate" width="32" height="32" style="border-radius:9px;display:block;flex-shrink:0;">
+            <span>Talent Sphere Elevate</span>
+        </a>
+
+        <div class="top-links">
+            <a href="/student-dashboard-page" class="nav-link-btn">Dashboard</a>
+            <a href="/student-dashboard-page#coursesSection" class="nav-link-btn">Courses</a>
+            <a href="/student-dashboard-page#scheduledExamsSection" class="nav-link-btn">Examinations</a>
+            <a href="/exam-page" class="nav-link-btn">AI Practice</a>
+            <a href="/student-profile-page" class="nav-link-btn active">My Profile</a>
+            <button type="button" class="logout-pill" onclick="logout()">Logout</button>
+        </div>
+    </nav>
+
+    <div class="dashboard-container">
+
+        <header class="dashboard-header">
+            <div>
+                <h1>My Student Profile</h1>
+                <p>Manage your contact details, academic information, and profile picture</p>
+            </div>
+            <button type="button" class="ui-btn ui-btn-header-glass" onclick="window.location.href='/student-dashboard-page'">
+                ← Back to Dashboard
+            </button>
+        </header>
+
+        <div class="profile-grid">
+
+            <!-- LEFT IDENTITY & PHOTO CARD -->
+            <aside class="profile-card identity-card">
+                <div class="avatar-wrapper">
+                    <div class="avatar-circle" id="avatarDisplay">ST</div>
+                    <button type="button" class="avatar-cam-btn" title="Upload profile picture" onclick="triggerAvatarPicker()">
+                        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/>
+                            <circle cx="12" cy="13" r="3"/>
+                        </svg>
+                    </button>
+                </div>
+
+                <input type="file" id="avatarFileInput" accept=".png,.jpg,.jpeg,.webp,.gif,image/*" style="display:none;" onchange="handleAvatarUpload(event)">
+
+                <div class="avatar-actions">
+                    <button type="button" class="ui-btn ui-btn-primary ui-btn-sm" id="uploadPhotoBtn" onclick="triggerAvatarPicker()">
+                        Upload Photo
+                    </button>
+                    <button type="button" class="ui-btn ui-btn-danger-outline ui-btn-sm" id="removePhotoBtn" style="display:none;" onclick="removeProfilePicture()">
+                        Remove
+                    </button>
+                </div>
+                <p class="photo-hint">PNG, JPG, WEBP or GIF • Max 5 MB</p>
+
+                <div id="photoStatusMsg" class="toast-msg" style="text-align:center;"></div>
+
+                <div style="margin-top:16px;">
+                    <div class="student-display-name" id="cardName">Loading...</div>
+                    <div class="student-display-email" id="cardEmail">—</div>
+                    <span class="role-chip" id="cardRoleBadge">Student Account</span>
+                </div>
+
+                <div class="mini-stats">
+                    <div class="mini-stat-box">
+                        <strong id="statTotalExams">0</strong>
+                        <small>Exams</small>
+                    </div>
+                    <div class="mini-stat-box">
+                        <strong id="statAvgScore">0%</strong>
+                        <small>Avg Score</small>
+                    </div>
+                    <div class="mini-stat-box">
+                        <strong id="statBestScore">0%</strong>
+                        <small>Highest</small>
+                    </div>
+                </div>
+
+                <div class="meta-list">
+                    <div class="meta-row">
+                        <span>Roll / Student ID</span>
+                        <strong id="metaRoll">Not set</strong>
+                    </div>
+                    <div class="meta-row">
+                        <span>Phone Number</span>
+                        <strong id="metaPhone">Not set</strong>
+                    </div>
+                    <div class="meta-row">
+                        <span>Department</span>
+                        <strong id="metaDept">Not set</strong>
+                    </div>
+                    <div class="meta-row">
+                        <span>Member Since</span>
+                        <strong id="metaJoined">—</strong>
+                    </div>
+                </div>
+            </aside>
+
+            <!-- RIGHT EDITABLE PROFILE FORM -->
+            <section class="profile-card">
+                <h2 class="section-title">Personal &amp; Academic Details</h2>
+                <p class="section-sub">Keep your profile accurate so administrators can reach you and verify exam records.</p>
+
+                <form id="profileForm" onsubmit="saveProfile(event)">
+                    <div class="form-grid">
+                        <div class="field-group">
+                            <label for="fullNameInput">Full Name *</label>
+                            <input type="text" id="fullNameInput" class="field-input" minlength="2" maxlength="100" required placeholder="Your full name">
+                        </div>
+
+                        <div class="field-group">
+                            <label for="emailInput">Email Address (Verified)</label>
+                            <input type="email" id="emailInput" class="field-input" readonly>
+                        </div>
+
+                        <div class="field-group">
+                            <label for="phoneInput">Phone / Mobile Number</label>
+                            <input type="tel" id="phoneInput" class="field-input" maxlength="20" placeholder="e.g. +91 98765 43210">
+                        </div>
+
+                        <div class="field-group">
+                            <label for="studentIdInput">Roll Number / Student ID</label>
+                            <input type="text" id="studentIdInput" class="field-input" maxlength="50" placeholder="e.g. 22CS045">
+                        </div>
+
+                        <div class="field-group">
+                            <label for="departmentInput">Department / Branch</label>
+                            <input type="text" id="departmentInput" class="field-input" maxlength="80" placeholder="e.g. Computer Science">
+                        </div>
+
+                        <div class="field-group">
+                            <label for="dobInput">Date of Birth</label>
+                            <input type="date" id="dobInput" class="field-input">
+                        </div>
+
+                        <div class="field-group">
+                            <label for="genderInput">Gender</label>
+                            <select id="genderInput" class="field-select">
+                                <option value="">Select gender</option>
+                                <option value="Male">Male</option>
+                                <option value="Female">Female</option>
+                                <option value="Other">Other</option>
+                                <option value="Prefer not to say">Prefer not to say</option>
+                            </select>
+                        </div>
+
+                        <div class="field-group">
+                            <label for="cityInput">City / Location</label>
+                            <input type="text" id="cityInput" class="field-input" maxlength="80" placeholder="e.g. Hyderabad">
+                        </div>
+
+                        <div class="field-group full-span">
+                            <label for="addressInput">Address</label>
+                            <input type="text" id="addressInput" class="field-input" maxlength="250" placeholder="Street, area, postal code">
+                        </div>
+
+                        <div class="field-group full-span">
+                            <label for="bioInput">Short Bio / About Me</label>
+                            <textarea id="bioInput" class="field-textarea" rows="3" maxlength="500" placeholder="Write a short note about your learning goals or interests..." oninput="updateBioCounter()"></textarea>
+                            <div class="bio-footer">
+                                <span>Optional summary shown on your profile</span>
+                                <span id="bioCounter">0 / 500</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="form-actions">
+                        <button type="submit" id="saveProfileBtn" class="ui-btn ui-btn-primary">
+                            Save Profile Changes
+                        </button>
+                        <button type="button" class="ui-btn ui-btn-outline" onclick="resetToLoadedProfile()">
+                            Reset Changes
+                        </button>
+                    </div>
+
+                    <div id="profileStatusMsg" class="toast-msg"></div>
+                </form>
+            </section>
+
+        </div>
+    </div>
+
+    <script>
+        let loadedProfile = null;
+
+        function getInitials(name) {
+            const parts = String(name || "S").trim().split(/\s+/).filter(Boolean);
+            if (!parts.length) return "S";
+            if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+            return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
+        }
+
+        function showToast(elId, message, kind) {
+            const el = document.getElementById(elId);
+            el.textContent = message;
+            el.className = `toast-msg ${kind}`;
+        }
+
+        function clearToast(elId) {
+            const el = document.getElementById(elId);
+            el.textContent = "";
+            el.className = "toast-msg";
+        }
+
+        function updateBioCounter() {
+            const val = document.getElementById("bioInput").value || "";
+            document.getElementById("bioCounter").textContent = `${val.length} / 500`;
+        }
+
+        function renderAvatar(profile) {
+            const display = document.getElementById("avatarDisplay");
+            const removeBtn = document.getElementById("removePhotoBtn");
+            display.innerHTML = "";
+            if (profile.profile_picture_url) {
+                const img = document.createElement("img");
+                img.src = profile.profile_picture_url + "?t=" + Date.now();
+                img.alt = profile.name || "Profile picture";
+                img.onerror = () => {
+                    display.innerHTML = "";
+                    display.textContent = getInitials(profile.name);
+                };
+                display.appendChild(img);
+                removeBtn.style.display = "inline-flex";
+            } else {
+                display.textContent = getInitials(profile.name);
+                removeBtn.style.display = "none";
+            }
+        }
+
+        function populateUI(profile, stats) {
+            loadedProfile = profile;
+            renderAvatar(profile);
+
+            document.getElementById("cardName").textContent = profile.name || "Student";
+            document.getElementById("cardEmail").textContent = profile.email || "";
+            document.getElementById("cardRoleBadge").textContent =
+                profile.role === "admin" ? "Administrator Account" : "Student Account";
+
+            document.getElementById("metaRoll").textContent = profile.student_id_number || "Not set";
+            document.getElementById("metaPhone").textContent = profile.phone || "Not set";
+            document.getElementById("metaDept").textContent = profile.department || "Not set";
+            document.getElementById("metaJoined").textContent = profile.created_at
+                ? String(profile.created_at).slice(0, 10)
+                : "—";
+
+            if (stats) {
+                document.getElementById("statTotalExams").textContent = stats.total_exams ?? 0;
+                document.getElementById("statAvgScore").textContent = (stats.average_percentage ?? 0) + "%";
+                document.getElementById("statBestScore").textContent = (stats.highest_percentage ?? 0) + "%";
+            }
+
+            fillFormFromProfile(profile);
+        }
+
+        function fillFormFromProfile(profile) {
+            document.getElementById("fullNameInput").value = profile.name || "";
+            document.getElementById("emailInput").value = profile.email || "";
+            document.getElementById("phoneInput").value = profile.phone || "";
+            document.getElementById("studentIdInput").value = profile.student_id_number || "";
+            document.getElementById("departmentInput").value = profile.department || "";
+            document.getElementById("dobInput").value = profile.date_of_birth || "";
+            document.getElementById("genderInput").value = profile.gender || "";
+            document.getElementById("cityInput").value = profile.city || "";
+            document.getElementById("addressInput").value = profile.address || "";
+            document.getElementById("bioInput").value = profile.bio || "";
+            updateBioCounter();
+        }
+
+        function resetToLoadedProfile() {
+            if (loadedProfile) {
+                fillFormFromProfile(loadedProfile);
+                clearToast("profileStatusMsg");
+            }
+        }
+
+        async function loadProfile() {
+            try {
+                const response = await fetch("/student/profile");
+                if (response.status === 401) {
+                    window.location.href = "/login-page";
+                    return;
+                }
+                const data = await response.json();
+                if (!response.ok) {
+                    showToast("profileStatusMsg", data.message || "Unable to load profile.", "error");
+                    return;
+                }
+                populateUI(data.profile, data.statistics);
+            } catch (error) {
+                showToast("profileStatusMsg", "Failed to connect to the server.", "error");
+            }
+        }
+
+        async function saveProfile(event) {
+            event.preventDefault();
+            clearToast("profileStatusMsg");
+            const btn = document.getElementById("saveProfileBtn");
+            btn.disabled = true;
+            btn.textContent = "Saving...";
+
+            const payload = {
+                name: document.getElementById("fullNameInput").value.trim(),
+                phone: document.getElementById("phoneInput").value.trim(),
+                student_id_number: document.getElementById("studentIdInput").value.trim(),
+                department: document.getElementById("departmentInput").value.trim(),
+                date_of_birth: document.getElementById("dobInput").value,
+                gender: document.getElementById("genderInput").value,
+                city: document.getElementById("cityInput").value.trim(),
+                address: document.getElementById("addressInput").value.trim(),
+                bio: document.getElementById("bioInput").value.trim()
+            };
+
+            try {
+                const response = await fetch("/student/profile", {
+                    method: "PUT",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify(payload)
+                });
+                const data = await response.json();
+                if (!response.ok) {
+                    showToast("profileStatusMsg", data.message || "Unable to update profile.", "error");
+                    return;
+                }
+                populateUI(data.profile, null);
+                showToast("profileStatusMsg", data.message || "Profile updated successfully!", "success");
+            } catch (error) {
+                showToast("profileStatusMsg", "Network error while saving profile.", "error");
+            } finally {
+                btn.disabled = false;
+                btn.textContent = "Save Profile Changes";
+            }
+        }
+
+        function triggerAvatarPicker() {
+            document.getElementById("avatarFileInput").click();
+        }
+
+        async function handleAvatarUpload(event) {
+            const file = event.target.files && event.target.files[0];
+            if (!file) return;
+
+            clearToast("photoStatusMsg");
+            if (file.size > 5 * 1024 * 1024) {
+                showToast("photoStatusMsg", "Image must be 5 MB or smaller.", "error");
+                event.target.value = "";
+                return;
+            }
+
+            const uploadBtn = document.getElementById("uploadPhotoBtn");
+            uploadBtn.disabled = true;
+            uploadBtn.textContent = "Uploading...";
+
+            const formData = new FormData();
+            formData.append("profile_picture", file);
+
+            try {
+                const response = await fetch("/student/profile/picture", {
+                    method: "POST",
+                    body: formData
+                });
+                const data = await response.json();
+                if (!response.ok) {
+                    showToast("photoStatusMsg", data.message || "Unable to upload photo.", "error");
+                    return;
+                }
+                populateUI(data.profile, null);
+                showToast("photoStatusMsg", data.message || "Photo updated!", "success");
+            } catch (error) {
+                showToast("photoStatusMsg", "Failed to upload photo. Please try again.", "error");
+            } finally {
+                uploadBtn.disabled = false;
+                uploadBtn.textContent = "Upload Photo";
+                event.target.value = "";
+            }
+        }
+
+        async function removeProfilePicture() {
+            if (!confirm("Remove your profile picture?")) return;
+            clearToast("photoStatusMsg");
+
+            try {
+                const response = await fetch("/student/profile/picture", {
+                    method: "DELETE"
+                });
+                const data = await response.json();
+                if (!response.ok) {
+                    showToast("photoStatusMsg", data.message || "Unable to remove photo.", "error");
+                    return;
+                }
+                populateUI(data.profile, null);
+                showToast("photoStatusMsg", "Profile picture removed.", "success");
+            } catch (error) {
+                showToast("photoStatusMsg", "Failed to remove photo.", "error");
+            }
+        }
+
+        async function logout() {
+            await fetch("/logout", { method: "POST" });
+            window.location.href = "/login-page";
+        }
+
+        loadProfile();
+    </script>
+    {% include "_chatbot_widget.html" %}
+</body>
+</html>

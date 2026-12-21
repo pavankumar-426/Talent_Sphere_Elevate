@@ -1,4 +1,6 @@
 import os
+import re
+import secrets
 from dotenv import load_dotenv
 from pathlib import Path
 from flask import Flask, request, jsonify, session, render_template, redirect, url_for, send_from_directory
@@ -32,6 +34,7 @@ from src.database import (
     get_admin_exam_attempt_detail,
     get_student_available_exams,
     get_student_exam_detail,
+    get_student_active_exam_questions,
     start_or_resume_admin_exam_attempt,
     save_admin_exam_answer,
     submit_admin_exam_attempt,
@@ -44,12 +47,22 @@ from src.database import (
     get_all_courses,
     get_course_by_id,
     toggle_course_published,
-    delete_course
+    delete_course,
+    create_login_otps_table,
+    mark_user_otp_verified,
+    create_user_login_activity_table,
+    record_user_login_activity,
+    get_user_login_activity,
+    get_student_performance_summary,
+    get_user_profile,
+    update_user_profile,
+    update_user_profile_picture
 )
 
 from src.authentication import (
     register_user,
     login_user,
+    get_user_by_id_for_session,
     is_admin,
     get_all_users,
     deactivate_user,
@@ -72,6 +85,13 @@ from src.authentication import (
 from src.question_generator import (
     generate_questions,
     prepare_questions_for_student
+)
+
+from src.chatbot import chat_with_documents
+
+from src.otp_service import (
+    issue_login_otp,
+    verify_login_otp
 )
 
 
@@ -213,8 +233,18 @@ def register():
 
 
 # ---------------------------------
-# 5. User Login API
+# 5. User Login API (Two-Step Email OTP)
 # ---------------------------------
+
+def _complete_login_session(user_payload):
+    session.clear()
+    session["user_id"] = user_payload["id"]
+    session["name"] = user_payload["name"]
+    session["role"] = user_payload["role"]
+    if user_payload.get("admin_role"):
+        session["admin_role"] = user_payload["admin_role"]
+    record_user_login_activity(user_payload["id"])
+
 
 @app.route("/login", methods=["POST"])
 def login():
@@ -232,23 +262,153 @@ def login():
     result = login_user(email, password)
 
     if isinstance(result, dict):
+        user_payload = result["user"]
+
+        # Skip Email OTP for returning users who already verified once
+        if user_payload.get("otp_verified"):
+            _complete_login_session(user_payload)
+            return jsonify({
+                "otp_required": False,
+                "message": "Login successful!",
+                "user": user_payload
+            }), 200
+
+        otp_result = issue_login_otp(
+            user_id=user_payload["id"],
+            email=user_payload["email"],
+            name=user_payload["name"],
+            enforce_cooldown=False
+        )
+        if "error" in otp_result:
+            return jsonify({
+                "message": otp_result["error"]
+            }), otp_result.get("status_code", 502)
 
         session.clear()
+        session["pending_otp_user_id"] = user_payload["id"]
+        session["pending_otp_id"] = otp_result["otp_id"]
+        session["pending_otp_email"] = user_payload["email"]
+        session["pending_otp_name"] = user_payload["name"]
 
-        session["user_id"] = result["user"]["id"]
-        session["name"] = result["user"]["name"]
-        session["role"] = result["user"]["role"]
-        if result["user"].get("admin_role"):
-            session["admin_role"] = result["user"]["admin_role"]
+        response_body = {
+            "otp_required": True,
+            "message": (
+                f"First-time login verification: a 6-digit code has been sent to {otp_result['masked_email']}."
+                if otp_result["delivery_mode"] == "email"
+                else f"SMTP is not configured. Use the development OTP code for {otp_result['masked_email']}."
+            ),
+            "email": otp_result["masked_email"],
+            "expires_in_seconds": otp_result["expires_in_seconds"],
+            "resend_cooldown_seconds": otp_result["resend_cooldown_seconds"],
+            "delivery_mode": otp_result["delivery_mode"]
+        }
+        if otp_result.get("dev_otp"):
+            response_body["dev_otp"] = otp_result["dev_otp"]
 
-        return jsonify({
-            "message": "Login successful!",
-            "user": result["user"]
-        }), 200
+        return jsonify(response_body), 200
 
     return jsonify({
         "message": result
     }), 401
+
+
+@app.route("/login/verify-otp", methods=["POST"])
+def login_verify_otp():
+
+    pending_user_id = session.get("pending_otp_user_id")
+    pending_otp_id = session.get("pending_otp_id")
+
+    if not pending_user_id or not pending_otp_id:
+        return jsonify({
+            "message": "Your login session has expired. Please enter your email and password again."
+        }), 401
+
+    data = request.get_json(silent=True) or {}
+    otp_code = data.get("otp")
+
+    if not isinstance(otp_code, str) or not otp_code.strip():
+        return jsonify({
+            "message": "Please enter the 6-digit OTP code!"
+        }), 400
+
+    verification = verify_login_otp(pending_otp_id, pending_user_id, otp_code)
+    if "error" in verification:
+        return jsonify({
+            "message": verification["error"]
+        }), verification.get("status_code", 401)
+
+    user_payload = get_user_by_id_for_session(pending_user_id)
+    if user_payload is None:
+        session.clear()
+        return jsonify({
+            "message": "Account not found or has been deactivated!"
+        }), 401
+
+    mark_user_otp_verified(pending_user_id)
+    user_payload["otp_verified"] = True
+
+    _complete_login_session(user_payload)
+
+    return jsonify({
+        "message": "Login successful!",
+        "user": user_payload
+    }), 200
+
+
+@app.route("/login/resend-otp", methods=["POST"])
+def login_resend_otp():
+
+    pending_user_id = session.get("pending_otp_user_id")
+    pending_email = session.get("pending_otp_email")
+    pending_name = session.get("pending_otp_name")
+
+    if not pending_user_id or not pending_email:
+        return jsonify({
+            "message": "No pending login session found. Please sign in again."
+        }), 401
+
+    if not is_user_active(pending_user_id):
+        session.clear()
+        return jsonify({
+            "message": "Account has been deactivated!"
+        }), 401
+
+    otp_result = issue_login_otp(
+        user_id=pending_user_id,
+        email=pending_email,
+        name=pending_name,
+        enforce_cooldown=True
+    )
+    if "error" in otp_result:
+        payload = {"message": otp_result["error"]}
+        if otp_result.get("retry_after") is not None:
+            payload["retry_after"] = otp_result["retry_after"]
+        return jsonify(payload), otp_result.get("status_code", 429)
+
+    session["pending_otp_id"] = otp_result["otp_id"]
+
+    response_body = {
+        "message": (
+            f"A new 6-digit verification code has been sent to {otp_result['masked_email']}."
+            if otp_result["delivery_mode"] == "email"
+            else f"A new development OTP code has been generated for {otp_result['masked_email']}."
+        ),
+        "email": otp_result["masked_email"],
+        "expires_in_seconds": otp_result["expires_in_seconds"],
+        "resend_cooldown_seconds": otp_result["resend_cooldown_seconds"],
+        "delivery_mode": otp_result["delivery_mode"]
+    }
+    if otp_result.get("dev_otp"):
+        response_body["dev_otp"] = otp_result["dev_otp"]
+
+    return jsonify(response_body), 200
+
+
+@app.route("/login/cancel-otp", methods=["POST"])
+def login_cancel_otp():
+    for key in ("pending_otp_user_id", "pending_otp_id", "pending_otp_email", "pending_otp_name"):
+        session.pop(key, None)
+    return jsonify({"message": "OTP verification canceled."}), 200
 
 
 # ---------------------------------
@@ -558,14 +718,22 @@ def student_dashboard():
     user_id = session["user_id"]
 
     # Get student information
+    profile = get_user_profile(user_id) or {}
     user = {
         "id": user_id,
-        "name": session["name"],
-        "role": session["role"]
+        "name": profile.get("name") or session["name"],
+        "email": profile.get("email", ""),
+        "role": session["role"],
+        "phone": profile.get("phone", ""),
+        "student_id_number": profile.get("student_id_number", ""),
+        "department": profile.get("department", ""),
+        "profile_picture_url": profile.get("profile_picture_url")
     }
 
-    # Get exam statistics
+    # Get exam statistics, combined performance summary, and daily login activity
     stats = get_student_dashboard_stats(user_id)
+    performance_summary = get_student_performance_summary(user_id)
+    login_activity = get_user_login_activity(user_id, days=365)
 
     # Get previous exam results
     recent_results = get_quiz_results(user_id)
@@ -574,7 +742,29 @@ def student_dashboard():
         "message": "Student dashboard retrieved successfully!",
         "student": user,
         "statistics": stats,
+        "performance_summary": performance_summary,
+        "login_activity": login_activity,
         "recent_exams": recent_results[:5]
+    }), 200
+
+
+@app.route("/student/login-activity", methods=["GET"])
+def student_login_activity():
+    if not validate_session():
+        return jsonify({
+            "message": "Please login first!"
+        }), 401
+
+    raw_days = request.args.get("days", "365")
+    try:
+        days = max(7, min(366, int(raw_days)))
+    except ValueError:
+        days = 365
+
+    activity = get_user_login_activity(session["user_id"], days=days)
+    return jsonify({
+        "message": "Login activity retrieved successfully!",
+        "login_activity": activity
     }), 200
 
 
@@ -642,6 +832,9 @@ def admin_student_performance(student_id):
         return jsonify({
             "message": "Student not found!"
         }), 404
+
+    pic = (details["student"].get("profile_picture") or "").strip()
+    details["student"]["profile_picture_url"] = f"/profile-pictures/{pic}" if pic else None
 
     return jsonify({
         "message": "Student performance retrieved successfully!",
@@ -753,6 +946,28 @@ def admin_create_exam():
             "message": "Invalid examination date or time!"
         }), 400
 
+    # 7b. Validate optional inline custom questions sent during exam creation
+    raw_questions = data.get("questions", [])
+    parsed_questions = []
+    if raw_questions is not None:
+        if not isinstance(raw_questions, list):
+            return jsonify({
+                "message": "Questions must be a list!"
+            }), 400
+        for idx, q_item in enumerate(raw_questions, start=1):
+            if not isinstance(q_item, dict):
+                return jsonify({
+                    "message": f"Custom question {idx} is invalid!"
+                }), 400
+            parsed_q, q_err = _parse_question_payload(q_item)
+            if q_err:
+                err_resp, err_code = q_err
+                err_msg = (err_resp.get_json() or {}).get("message", "Invalid question!")
+                return jsonify({
+                    "message": f"Custom question {idx}: {err_msg}"
+                }), err_code
+            parsed_questions.append(parsed_q)
+
     # 8. Create examination in database
     try:
 
@@ -767,8 +982,18 @@ def admin_create_exam():
             created_by=session["user_id"]
         )
 
+        questions_added = 0
+        for parsed_q in parsed_questions:
+            add_res = add_admin_exam_question(exam_id=exam_id, **parsed_q)
+            if "error" not in add_res:
+                questions_added += 1
+
         return jsonify({
-            "message": "Examination created successfully!",
+            "message": (
+                f"Examination created successfully with {questions_added} custom question(s)!"
+                if questions_added > 0
+                else "Examination created successfully!"
+            ),
             "exam_id": exam_id,
             "exam_title": exam_title.strip(),
             "subject": subject.strip(),
@@ -777,6 +1002,7 @@ def admin_create_exam():
             "start_time": start_time,
             "end_time": end_time,
             "status": "Draft",
+            "questions_added": questions_added,
             "description": description.strip() if isinstance(description, str) else ""
         }), 201
 
@@ -1039,9 +1265,17 @@ def admin_add_question(exam_id):
     if "error" in result:
         return jsonify({"message": result["error"]}), result.get("status_code", 400)
 
+    active_updated = result.get("active_attempts_updated", 0)
+    message = (
+        f"Custom question added live! {active_updated} active student attempt(s) updated."
+        if active_updated > 0
+        else "Question added successfully!"
+    )
     return jsonify({
-        "message": "Question added successfully!",
-        "question": result["question"]
+        "message": message,
+        "question": result["question"],
+        "added_during_active_exam": bool(result.get("added_during_active_exam")),
+        "active_attempts_updated": active_updated
     }), 201
 
 
@@ -1167,6 +1401,22 @@ def student_start_scheduled_exam(exam_id):
 
     return jsonify({
         "message": "Examination ready!",
+        **result
+    }), 200
+
+
+@app.route("/student/exams/<int:exam_id>/questions", methods=["GET"])
+def student_active_exam_questions(exam_id):
+    auth_error = _require_student()
+    if auth_error:
+        return auth_error
+
+    result = get_student_active_exam_questions(exam_id, session["user_id"])
+    if "error" in result:
+        return jsonify({"message": result["error"]}), result.get("status_code", 400)
+
+    return jsonify({
+        "message": "Active examination questions retrieved!",
         **result
     }), 200
 
@@ -1608,6 +1858,249 @@ def download_course_material(course_id):
     )
 
 
+# ---------------------------------
+# STUDENT PROFILE & AVATAR APIs
+# ---------------------------------
+
+PROFILE_UPLOAD_FOLDER = Path(__file__).resolve().parent / "uploads" / "profiles"
+ALLOWED_PROFILE_IMAGE_EXTENSIONS = {"png", "jpg", "jpeg", "webp", "gif"}
+MAX_PROFILE_IMAGE_BYTES = 5 * 1024 * 1024
+
+
+def _allowed_profile_image(filename):
+    return (
+        "." in filename
+        and filename.rsplit(".", 1)[1].lower() in ALLOWED_PROFILE_IMAGE_EXTENSIONS
+    )
+
+
+@app.route("/student-profile-page")
+def student_profile_page():
+    if not validate_session():
+        return redirect(url_for("login_page"))
+    return render_template("student_profile.html")
+
+
+@app.route("/student/profile", methods=["GET"])
+def get_student_profile_api():
+    if not validate_session():
+        return jsonify({"message": "Please login first!"}), 401
+
+    user_id = session["user_id"]
+    profile = get_user_profile(user_id)
+    if profile is None:
+        return jsonify({"message": "User not found!"}), 404
+
+    stats = get_student_dashboard_stats(user_id)
+    return jsonify({
+        "message": "Profile retrieved successfully!",
+        "profile": profile,
+        "statistics": stats
+    }), 200
+
+
+@app.route("/student/profile", methods=["PUT"])
+def update_student_profile_api():
+    if not validate_session():
+        return jsonify({"message": "Please login first!"}), 401
+
+    data = request.get_json(silent=True) or {}
+    name = (data.get("name") or "").strip() if isinstance(data.get("name"), str) else ""
+    phone = (data.get("phone") or "").strip() if isinstance(data.get("phone"), str) else ""
+    student_id_number = (
+        (data.get("student_id_number") or "").strip()
+        if isinstance(data.get("student_id_number"), str) else ""
+    )
+    department = (
+        (data.get("department") or "").strip()
+        if isinstance(data.get("department"), str) else ""
+    )
+    date_of_birth = (
+        (data.get("date_of_birth") or "").strip()
+        if isinstance(data.get("date_of_birth"), str) else ""
+    )
+    gender = (data.get("gender") or "").strip() if isinstance(data.get("gender"), str) else ""
+    city = (data.get("city") or "").strip() if isinstance(data.get("city"), str) else ""
+    address = (data.get("address") or "").strip() if isinstance(data.get("address"), str) else ""
+    bio = (data.get("bio") or "").strip() if isinstance(data.get("bio"), str) else ""
+
+    if not name or len(name) < 2 or len(name) > 100:
+        return jsonify({"message": "Full name must be between 2 and 100 characters!"}), 400
+
+    if phone and not re.match(r"^[0-9+\-\s()]{7,20}$", phone):
+        return jsonify({"message": "Please enter a valid phone number!"}), 400
+
+    if date_of_birth:
+        try:
+            datetime.strptime(date_of_birth, "%Y-%m-%d")
+        except ValueError:
+            return jsonify({"message": "Date of birth must be in YYYY-MM-DD format!"}), 400
+
+    allowed_genders = {"", "Male", "Female", "Other", "Prefer not to say"}
+    if gender not in allowed_genders:
+        return jsonify({"message": "Invalid gender selection!"}), 400
+
+    if len(bio) > 500:
+        return jsonify({"message": "Bio must be 500 characters or fewer!"}), 400
+
+    updated = update_user_profile(
+        user_id=session["user_id"],
+        name=name,
+        phone=phone,
+        student_id_number=student_id_number[:50],
+        department=department[:80],
+        date_of_birth=date_of_birth,
+        gender=gender,
+        city=city[:80],
+        address=address[:250],
+        bio=bio
+    )
+    if updated is None:
+        return jsonify({"message": "User not found!"}), 404
+
+    session["name"] = updated["name"]
+    return jsonify({
+        "message": "Profile updated successfully!",
+        "profile": updated
+    }), 200
+
+
+@app.route("/student/profile/picture", methods=["POST"])
+def upload_profile_picture_api():
+    if not validate_session():
+        return jsonify({"message": "Please login first!"}), 401
+
+    uploaded_file = request.files.get("profile_picture") or request.files.get("file")
+    if not uploaded_file or not uploaded_file.filename:
+        return jsonify({"message": "Please select an image file to upload!"}), 400
+
+    if not _allowed_profile_image(uploaded_file.filename):
+        return jsonify({
+            "message": "Unsupported image format! Allowed: PNG, JPG, JPEG, WEBP, GIF."
+        }), 400
+
+    # Check file size without trusting Content-Length header alone
+    uploaded_file.stream.seek(0, os.SEEK_END)
+    file_size = uploaded_file.stream.tell()
+    uploaded_file.stream.seek(0)
+    if file_size == 0:
+        return jsonify({"message": "The selected image file is empty!"}), 400
+    if file_size > MAX_PROFILE_IMAGE_BYTES:
+        return jsonify({"message": "Profile picture must be 5 MB or smaller!"}), 400
+
+    PROFILE_UPLOAD_FOLDER.mkdir(parents=True, exist_ok=True)
+    ext = uploaded_file.filename.rsplit(".", 1)[1].lower()
+    timestamp = datetime.now().strftime("%Y%m%d%H%M%S")
+    token = secrets.token_hex(4)
+    stored_filename = secure_filename(f"user_{session['user_id']}_{timestamp}_{token}.{ext}")
+    uploaded_file.save(str(PROFILE_UPLOAD_FOLDER / stored_filename))
+
+    result = update_user_profile_picture(session["user_id"], stored_filename)
+    if "error" in result:
+        saved_path = PROFILE_UPLOAD_FOLDER / stored_filename
+        if saved_path.exists():
+            saved_path.unlink()
+        return jsonify({"message": result["error"]}), 404
+
+    old_filename = result.get("old_filename")
+    if old_filename and old_filename != stored_filename:
+        old_path = PROFILE_UPLOAD_FOLDER / secure_filename(old_filename)
+        if old_path.exists():
+            old_path.unlink()
+
+    profile = get_user_profile(session["user_id"])
+    return jsonify({
+        "message": "Profile picture updated successfully!",
+        "profile_picture_url": profile["profile_picture_url"],
+        "profile": profile
+    }), 200
+
+
+@app.route("/student/profile/picture", methods=["DELETE"])
+def delete_profile_picture_api():
+    if not validate_session():
+        return jsonify({"message": "Please login first!"}), 401
+
+    result = update_user_profile_picture(session["user_id"], "")
+    if "error" in result:
+        return jsonify({"message": result["error"]}), 404
+
+    old_filename = result.get("old_filename")
+    if old_filename:
+        old_path = PROFILE_UPLOAD_FOLDER / secure_filename(old_filename)
+        if old_path.exists():
+            old_path.unlink()
+
+    return jsonify({
+        "message": "Profile picture removed!",
+        "profile": get_user_profile(session["user_id"])
+    }), 200
+
+
+@app.route("/profile-pictures/<filename>", methods=["GET"])
+def serve_profile_picture(filename):
+    if not validate_session():
+        return jsonify({"message": "Please login first!"}), 401
+
+    safe_name = secure_filename(filename)
+    if not safe_name or not _allowed_profile_image(safe_name):
+        return "Not found!", 404
+
+    file_path = PROFILE_UPLOAD_FOLDER / safe_name
+    if not file_path.exists():
+        return "Not found!", 404
+
+    return send_from_directory(str(PROFILE_UPLOAD_FOLDER), safe_name)
+
+
+# ---------------------------------
+# AI STUDY ASSISTANT CHATBOT API
+# ---------------------------------
+
+@app.route("/api/chat", methods=["POST"])
+def ai_chatbot_api():
+    if not validate_session():
+        return jsonify({"message": "Please login first!"}), 401
+
+    data = request.get_json(silent=True) or {}
+    message = data.get("message")
+    raw_history = data.get("history", [])
+
+    if not isinstance(message, str) or not message.strip():
+        return jsonify({"message": "Please enter a question for the AI assistant!"}), 400
+
+    clean_message = message.strip()
+    if len(clean_message) > 1000:
+        return jsonify({"message": "Message is too long (maximum 1000 characters)."}), 400
+
+    # Sanitize chat history (keep last 6 turns, only user/assistant string content)
+    sanitized_history = []
+    if isinstance(raw_history, list):
+        for entry in raw_history[-6:]:
+            if not isinstance(entry, dict):
+                continue
+            role = entry.get("role")
+            content = entry.get("content")
+            if role in ("user", "assistant") and isinstance(content, str) and content.strip():
+                sanitized_history.append({
+                    "role": role,
+                    "content": content.strip()[:1200]
+                })
+
+    try:
+        result = chat_with_documents(clean_message, chat_history=sanitized_history)
+        return jsonify({
+            "message": "Response generated successfully!",
+            "answer": result.get("answer") or "I could not generate a response right now.",
+            "sources": result.get("sources") or []
+        }), 200
+    except Exception as exc:
+        print("AI Chatbot Error:", exc)
+        return jsonify({
+            "message": "AI Study Assistant is temporarily unavailable. Please verify your GROQ_API_KEY and try again."
+        }), 503
+
+
 def initialize_database():
     create_users_table()
     create_quiz_sessions_table()
@@ -1615,6 +2108,8 @@ def initialize_database():
     create_admin_exam_tables()
     create_admin_audit_logs_table()
     create_courses_table()
+    create_login_otps_table()
+    create_user_login_activity_table()
     ensure_initial_super_admin()
 
 
@@ -1628,6 +2123,8 @@ if __name__ == "__main__":
     create_admin_exam_tables()
     create_admin_audit_logs_table()
     create_courses_table()
+    create_login_otps_table()
+    create_user_login_activity_table()
     ensure_initial_super_admin()
 
 

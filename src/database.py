@@ -72,6 +72,31 @@ def create_users_table():
         finally:
             migration_conn.close()
 
+    # Add student profile columns only if missing
+    profile_columns = {
+        "phone": "TEXT NOT NULL DEFAULT ''",
+        "student_id_number": "TEXT NOT NULL DEFAULT ''",
+        "department": "TEXT NOT NULL DEFAULT ''",
+        "date_of_birth": "TEXT NOT NULL DEFAULT ''",
+        "gender": "TEXT NOT NULL DEFAULT ''",
+        "city": "TEXT NOT NULL DEFAULT ''",
+        "address": "TEXT NOT NULL DEFAULT ''",
+        "bio": "TEXT NOT NULL DEFAULT ''",
+        "profile_picture": "TEXT NOT NULL DEFAULT ''",
+        "otp_verified": "INTEGER NOT NULL DEFAULT 0"
+    }
+    missing_profile_cols = [col for col in profile_columns if col not in column_names]
+    if missing_profile_cols:
+        migration_conn = get_connection()
+        try:
+            for col in missing_profile_cols:
+                migration_conn.execute(
+                    f"ALTER TABLE users ADD COLUMN {col} {profile_columns[col]}"
+                )
+            migration_conn.commit()
+        finally:
+            migration_conn.close()
+
     print("Users table initialized successfully!")
 
 
@@ -429,7 +454,16 @@ def get_student_performance_details(student_id):
                 email,
                 role,
                 created_at,
-                is_active
+                is_active,
+                phone,
+                student_id_number,
+                department,
+                date_of_birth,
+                gender,
+                city,
+                address,
+                bio,
+                profile_picture
             FROM users
             WHERE id = ? AND role = 'user'
         """, (student_id,)).fetchone()
@@ -1263,7 +1297,7 @@ def set_admin_exam_results_published(exam_id, published):
         connection.close()
 
 
-def _ensure_questions_editable(connection, exam_id):
+def _ensure_questions_editable(connection, exam_id, allow_add_during_active=False):
     """Verify whether an exam's questions may be added, edited, or removed."""
     exam_row = connection.execute(
         "SELECT * FROM admin_exams WHERE id = ?",
@@ -1277,6 +1311,9 @@ def _ensure_questions_editable(connection, exam_id):
             "error": "Cannot modify questions of a closed examination.",
             "status_code": 400
         }
+
+    if allow_add_during_active:
+        return None
 
     attempt_count = connection.execute(
         "SELECT COUNT(*) FROM admin_exam_attempts WHERE exam_id = ?",
@@ -1302,10 +1339,14 @@ def add_admin_exam_question(
     marks=1,
     explanation=""
 ):
-    """Add an MCQ question to an admin examination."""
+    """Add an MCQ question to an admin examination (allowed while exam is Draft or Published)."""
     connection = get_connection()
     try:
-        guard_error = _ensure_questions_editable(connection, exam_id)
+        guard_error = _ensure_questions_editable(
+            connection,
+            exam_id,
+            allow_add_during_active=True
+        )
         if guard_error:
             return guard_error
 
@@ -1327,13 +1368,35 @@ def add_admin_exam_question(
             marks
         ))
         question_id = cursor.lastrowid
+
+        # Keep in-progress attempts aligned with the newly added question
+        totals = connection.execute("""
+            SELECT COUNT(*) AS question_count, COALESCE(SUM(marks), 0) AS total_marks
+            FROM admin_exam_questions
+            WHERE exam_id = ?
+        """, (exam_id,)).fetchone()
+        in_progress_cursor = connection.execute("""
+            UPDATE admin_exam_attempts
+            SET total_questions = ?, total_marks = ?
+            WHERE exam_id = ? AND status = 'in_progress'
+        """, (
+            totals["question_count"] or 0,
+            round(float(totals["total_marks"] or 0), 2),
+            exam_id
+        ))
+        active_attempts_updated = in_progress_cursor.rowcount
+
         connection.commit()
 
         row = connection.execute(
             "SELECT * FROM admin_exam_questions WHERE id = ?",
             (question_id,)
         ).fetchone()
-        return {"question": _format_question_row(row, include_answers=True)}
+        return {
+            "question": _format_question_row(row, include_answers=True),
+            "added_during_active_exam": active_attempts_updated > 0,
+            "active_attempts_updated": active_attempts_updated
+        }
     except Exception:
         connection.rollback()
         raise
@@ -2241,6 +2304,546 @@ def delete_course(course_id):
         connection.close()
 
 
+def get_student_active_exam_questions(exam_id, user_id):
+    """Return latest questions for a student's active in-progress exam attempt (no answers)."""
+    connection = get_connection()
+    try:
+        _expire_stale_attempts(connection, exam_id=exam_id, user_id=user_id)
+        attempt = connection.execute(
+            "SELECT * FROM admin_exam_attempts WHERE exam_id = ? AND user_id = ?",
+            (exam_id, user_id)
+        ).fetchone()
+        if attempt is None:
+            return {"error": "Active exam attempt not found!", "status_code": 404}
+        if attempt["status"] != "in_progress":
+            return {"error": "Examination has already been submitted!", "status_code": 409}
+
+        questions = connection.execute(
+            "SELECT * FROM admin_exam_questions WHERE exam_id = ? ORDER BY id ASC",
+            (exam_id,)
+        ).fetchall()
+        saved_rows = connection.execute(
+            "SELECT question_id, selected_answer FROM admin_exam_answers WHERE attempt_id = ?",
+            (attempt["id"],)
+        ).fetchall()
+        saved_answers = {
+            str(r["question_id"]): r["selected_answer"]
+            for r in saved_rows
+            if r["selected_answer"] is not None
+        }
+        now = datetime.now()
+        expires_dt = datetime.fromisoformat(attempt["expires_at"])
+        remaining_seconds = max(0, int((expires_dt - now).total_seconds()))
+        return {
+            "attempt_id": attempt["id"],
+            "remaining_seconds": remaining_seconds,
+            "total_questions": len(questions),
+            "total_marks": round(sum(float(q["marks"]) for q in questions), 2),
+            "questions": [_format_question_row(q, include_answers=False) for q in questions],
+            "saved_answers": saved_answers
+        }
+    finally:
+        connection.close()
+
+
+# ---------------------------------
+# LOGIN EMAIL OTP DATABASE HELPERS
+# ---------------------------------
+
+def create_login_otps_table():
+    """Create the login_otps table for two-step email OTP verification."""
+    connection = get_connection()
+    try:
+        connection.execute("""
+            CREATE TABLE IF NOT EXISTS login_otps (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                user_id INTEGER NOT NULL,
+                email TEXT NOT NULL,
+                otp_hash TEXT NOT NULL,
+                attempts INTEGER NOT NULL DEFAULT 0,
+                used INTEGER NOT NULL DEFAULT 0,
+                created_at TEXT NOT NULL,
+                expires_at TEXT NOT NULL,
+                FOREIGN KEY (user_id)
+                    REFERENCES users(id)
+                    ON DELETE CASCADE
+            )
+        """)
+        connection.execute("""
+            CREATE INDEX IF NOT EXISTS idx_login_otps_user
+            ON login_otps(user_id)
+        """)
+        connection.commit()
+        print("Login OTPs table initialized successfully!")
+    finally:
+        connection.close()
+
+
+def create_login_otp_record(user_id, email, otp_hash, created_at, expires_at):
+    """Insert a new hashed login OTP record and return its ID."""
+    connection = get_connection()
+    try:
+        cursor = connection.execute("""
+            INSERT INTO login_otps (user_id, email, otp_hash, attempts, used, created_at, expires_at)
+            VALUES (?, ?, ?, 0, 0, ?, ?)
+        """, (user_id, email, otp_hash, created_at, expires_at))
+        otp_id = cursor.lastrowid
+        connection.commit()
+        return otp_id
+    finally:
+        connection.close()
+
+
+def get_login_otp_by_id(otp_id):
+    """Fetch a login OTP record by ID."""
+    connection = get_connection()
+    try:
+        row = connection.execute(
+            "SELECT * FROM login_otps WHERE id = ?",
+            (otp_id,)
+        ).fetchone()
+        return dict(row) if row else None
+    finally:
+        connection.close()
+
+
+def get_latest_login_otp(user_id):
+    """Fetch the most recent login OTP record for a user."""
+    connection = get_connection()
+    try:
+        row = connection.execute(
+            "SELECT * FROM login_otps WHERE user_id = ? ORDER BY id DESC LIMIT 1",
+            (user_id,)
+        ).fetchone()
+        return dict(row) if row else None
+    finally:
+        connection.close()
+
+
+def increment_login_otp_attempts(otp_id):
+    """Increment failed verification attempts and return the updated count."""
+    connection = get_connection()
+    try:
+        connection.execute(
+            "UPDATE login_otps SET attempts = attempts + 1 WHERE id = ?",
+            (otp_id,)
+        )
+        connection.commit()
+        row = connection.execute(
+            "SELECT attempts FROM login_otps WHERE id = ?",
+            (otp_id,)
+        ).fetchone()
+        return row["attempts"] if row else 0
+    finally:
+        connection.close()
+
+
+def invalidate_user_login_otps(user_id):
+    """Mark all existing unused OTPs for a user as used."""
+    connection = get_connection()
+    try:
+        connection.execute(
+            "UPDATE login_otps SET used = 1 WHERE user_id = ? AND used = 0",
+            (user_id,)
+        )
+        connection.commit()
+    finally:
+        connection.close()
+
+
+def mark_user_otp_verified(user_id):
+    """Mark a user as having completed their first-time Email OTP verification."""
+    connection = get_connection()
+    try:
+        connection.execute(
+            "UPDATE users SET otp_verified = 1 WHERE id = ?",
+            (user_id,)
+        )
+        connection.commit()
+    finally:
+        connection.close()
+
+
+def mark_login_otp_used(otp_id):
+    """Atomically mark a login OTP as used; returns True if it was previously unused."""
+    connection = get_connection()
+    try:
+        cursor = connection.execute(
+            "UPDATE login_otps SET used = 1 WHERE id = ? AND used = 0",
+            (otp_id,)
+        )
+        connection.commit()
+        return cursor.rowcount == 1
+    finally:
+        connection.close()
+
+
+def get_user_profile(user_id):
+    """Fetch profile details for any user by ID (excluding password)."""
+    connection = get_connection()
+    try:
+        row = connection.execute("""
+            SELECT
+                id, name, email, role, admin_role, is_active, created_at,
+                phone, student_id_number, department, date_of_birth,
+                gender, city, address, bio, profile_picture
+            FROM users
+            WHERE id = ?
+        """, (user_id,)).fetchone()
+        if row is None:
+            return None
+        profile = dict(row)
+        pic = (profile.get("profile_picture") or "").strip()
+        profile["profile_picture_url"] = f"/profile-pictures/{pic}" if pic else None
+        return profile
+    finally:
+        connection.close()
+
+
+def update_user_profile(
+    user_id,
+    name,
+    phone="",
+    student_id_number="",
+    department="",
+    date_of_birth="",
+    gender="",
+    city="",
+    address="",
+    bio=""
+):
+    """Update editable profile fields for a user and return the updated profile."""
+    connection = get_connection()
+    try:
+        cursor = connection.execute("""
+            UPDATE users
+            SET
+                name = ?,
+                phone = ?,
+                student_id_number = ?,
+                department = ?,
+                date_of_birth = ?,
+                gender = ?,
+                city = ?,
+                address = ?,
+                bio = ?
+            WHERE id = ?
+        """, (
+            name,
+            phone,
+            student_id_number,
+            department,
+            date_of_birth,
+            gender,
+            city,
+            address,
+            bio,
+            user_id
+        ))
+        connection.commit()
+        if cursor.rowcount == 0:
+            return None
+    finally:
+        connection.close()
+    return get_user_profile(user_id)
+
+
+def update_user_profile_picture(user_id, filename):
+    """Set or clear a user's stored profile picture filename, returning the previous filename."""
+    connection = get_connection()
+    try:
+        row = connection.execute(
+            "SELECT profile_picture FROM users WHERE id = ?",
+            (user_id,)
+        ).fetchone()
+        if row is None:
+            return {"error": "User not found!"}
+        old_filename = (row["profile_picture"] or "").strip()
+        connection.execute(
+            "UPDATE users SET profile_picture = ? WHERE id = ?",
+            (filename or "", user_id)
+        )
+        connection.commit()
+        return {"old_filename": old_filename, "new_filename": filename or ""}
+    finally:
+        connection.close()
+
+
+def create_user_login_activity_table():
+    """Create the user_login_activity table for daily login heatmap tracking."""
+    connection = get_connection()
+    try:
+        connection.execute("""
+            CREATE TABLE IF NOT EXISTS user_login_activity (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                user_id INTEGER NOT NULL,
+                login_date TEXT NOT NULL,
+                login_count INTEGER NOT NULL DEFAULT 1,
+                last_login_at TEXT NOT NULL,
+                UNIQUE(user_id, login_date),
+                FOREIGN KEY (user_id)
+                    REFERENCES users(id)
+                    ON DELETE CASCADE
+            )
+        """)
+        connection.execute("""
+            CREATE INDEX IF NOT EXISTS idx_login_activity_user_date
+            ON user_login_activity(user_id, login_date)
+        """)
+        connection.commit()
+        print("User login activity table initialized successfully!")
+    finally:
+        connection.close()
+
+
+def record_user_login_activity(user_id, now=None):
+    """Increment the daily login count for a user."""
+    now = now or datetime.now()
+    today_str = now.strftime("%Y-%m-%d")
+    now_iso = now.isoformat(timespec="seconds")
+    connection = get_connection()
+    try:
+        connection.execute("""
+            INSERT INTO user_login_activity (user_id, login_date, login_count, last_login_at)
+            VALUES (?, ?, 1, ?)
+            ON CONFLICT(user_id, login_date) DO UPDATE SET
+                login_count = login_count + 1,
+                last_login_at = excluded.last_login_at
+        """, (user_id, today_str, now_iso))
+        connection.commit()
+    finally:
+        connection.close()
+
+
+def get_user_login_activity(user_id, days=365):
+    """Return GitHub-style daily login activity heatmap data and streak metrics."""
+    days = max(7, min(366, int(days)))
+    today = datetime.now().date()
+    start_date = today - timedelta(days=days - 1)
+    start_str = start_date.isoformat()
+    today_str = today.isoformat()
+
+    connection = get_connection()
+    try:
+        rows = connection.execute("""
+            SELECT login_date, login_count, last_login_at
+            FROM user_login_activity
+            WHERE user_id = ? AND login_date >= ? AND login_date <= ?
+            ORDER BY login_date ASC
+        """, (user_id, start_str, today_str)).fetchall()
+    finally:
+        connection.close()
+
+    count_map = {row["login_date"]: int(row["login_count"] or 0) for row in rows}
+
+    # Build continuous day list from start_date to today
+    max_count = max(count_map.values(), default=0)
+    day_entries = []
+    total_logins = 0
+    active_days = 0
+    longest_streak = 0
+    running_streak = 0
+
+    for offset in range(days):
+        d = start_date + timedelta(days=offset)
+        d_str = d.isoformat()
+        count = count_map.get(d_str, 0)
+        total_logins += count
+        if count > 0:
+            active_days += 1
+            running_streak += 1
+            if running_streak > longest_streak:
+                longest_streak = running_streak
+        else:
+            running_streak = 0
+
+        if count == 0:
+            level = 0
+        elif count == 1:
+            level = 1
+        elif count == 2:
+            level = 2
+        elif count <= 4 or (max_count > 4 and count < max_count):
+            level = 3
+        else:
+            level = 4
+
+        day_entries.append({
+            "date": d_str,
+            "count": count,
+            "level": level
+        })
+
+    # Compute current streak ending today (or yesterday if today hasn't been logged yet)
+    current_streak = 0
+    cursor_date = today if count_map.get(today_str, 0) > 0 else (today - timedelta(days=1))
+    while count_map.get(cursor_date.isoformat(), 0) > 0:
+        current_streak += 1
+        cursor_date -= timedelta(days=1)
+
+    return {
+        "range_days": days,
+        "start_date": start_str,
+        "end_date": today_str,
+        "total_logins": total_logins,
+        "active_days": active_days,
+        "today_logins": count_map.get(today_str, 0),
+        "current_streak": current_streak,
+        "longest_streak": longest_streak,
+        "days": day_entries
+    }
+
+
+def _classify_performance_grade(avg_score, total_count):
+    """Map an average percentage score to a readable performance rating."""
+    if total_count == 0:
+        return "No Exams Yet"
+    if avg_score >= 85:
+        return "Excellent"
+    if avg_score >= 75:
+        return "Very Good"
+    if avg_score >= 60:
+        return "Good"
+    if avg_score >= 40:
+        return "Average"
+    return "Needs Improvement"
+
+
+def get_student_performance_summary(user_id):
+    """Return combined AI practice + published scheduled exam performance and platform average."""
+    connection = get_connection()
+    try:
+        # AI practice quizzes for this student
+        ai_rows = connection.execute("""
+            SELECT topic, percentage, status, created_at
+            FROM quiz_results
+            WHERE user_id = ?
+            ORDER BY id ASC
+        """, (user_id,)).fetchall()
+
+        # Published scheduled exam attempts for this student (unpublished scores stay hidden)
+        sched_rows = connection.execute("""
+            SELECT
+                e.subject AS topic,
+                e.exam_title AS label,
+                a.percentage,
+                a.result_status AS status,
+                COALESCE(a.submitted_at, a.started_at) AS created_at
+            FROM admin_exam_attempts a
+            JOIN admin_exams e ON a.exam_id = e.id
+            WHERE a.user_id = ?
+              AND a.status != 'in_progress'
+              AND e.results_published = 1
+            ORDER BY a.id ASC
+        """, (user_id,)).fetchall()
+
+        # Total submitted scheduled exams (including pending results) for attempt count display
+        total_sched_submitted = connection.execute("""
+            SELECT COUNT(*)
+            FROM admin_exam_attempts
+            WHERE user_id = ? AND status != 'in_progress'
+        """, (user_id,)).fetchone()[0]
+
+        # Platform-wide average (aggregate only — no other student's data leaked)
+        platform_ai = connection.execute("""
+            SELECT COUNT(*) AS cnt, COALESCE(SUM(percentage), 0) AS total
+            FROM quiz_results
+        """).fetchone()
+        platform_sched = connection.execute("""
+            SELECT COUNT(*) AS cnt, COALESCE(SUM(a.percentage), 0) AS total
+            FROM admin_exam_attempts a
+            JOIN admin_exams e ON a.exam_id = e.id
+            WHERE a.status != 'in_progress' AND e.results_published = 1
+        """).fetchone()
+
+        platform_count = (platform_ai["cnt"] or 0) + (platform_sched["cnt"] or 0)
+        platform_sum = float(platform_ai["total"] or 0) + float(platform_sched["total"] or 0)
+        class_average = round(platform_sum / platform_count, 2) if platform_count > 0 else 0.0
+
+        ai_scores = [float(r["percentage"] or 0) for r in ai_rows]
+        sched_scores = [float(r["percentage"] or 0) for r in sched_rows]
+        all_scores = ai_scores + sched_scores
+
+        ai_avg = round(sum(ai_scores) / len(ai_scores), 2) if ai_scores else 0.0
+        sched_avg = round(sum(sched_scores) / len(sched_scores), 2) if sched_scores else 0.0
+        overall_avg = round(sum(all_scores) / len(all_scores), 2) if all_scores else 0.0
+        highest_score = round(max(all_scores), 2) if all_scores else 0.0
+        lowest_score = round(min(all_scores), 2) if all_scores else 0.0
+
+        # Build recent trend (up to last 8 scored exams combined chronologically)
+        combined = []
+        for r in ai_rows:
+            combined.append({
+                "label": r["topic"],
+                "type": "AI Practice",
+                "percentage": round(float(r["percentage"] or 0), 2),
+                "status": r["status"],
+                "date": r["created_at"] or ""
+            })
+        for r in sched_rows:
+            combined.append({
+                "label": r["label"] or r["topic"],
+                "type": "Scheduled",
+                "percentage": round(float(r["percentage"] or 0), 2),
+                "status": r["status"],
+                "date": r["created_at"] or ""
+            })
+        combined.sort(key=lambda item: item["date"])
+        recent_trend = combined[-8:]
+
+        # Topic/subject breakdown
+        topic_buckets = {}
+        for r in ai_rows:
+            t = (r["topic"] or "General").strip()
+            topic_buckets.setdefault(t, []).append(float(r["percentage"] or 0))
+        for r in sched_rows:
+            t = (r["topic"] or "General").strip()
+            topic_buckets.setdefault(t, []).append(float(r["percentage"] or 0))
+
+        topic_breakdown = sorted(
+            [
+                {
+                    "topic": topic,
+                    "attempts": len(scores),
+                    "average": round(sum(scores) / len(scores), 2)
+                }
+                for topic, scores in topic_buckets.items()
+            ],
+            key=lambda x: x["average"],
+            reverse=True
+        )[:6]
+
+        passed_count = sum(
+            1 for r in list(ai_rows) + list(sched_rows)
+            if (r["status"] or "") == "Pass"
+        )
+        pass_rate = round((passed_count / len(all_scores)) * 100, 1) if all_scores else 0.0
+        delta_vs_class = round(overall_avg - class_average, 2) if all_scores and platform_count > 0 else 0.0
+
+        return {
+            "overall_average": overall_avg,
+            "highest_score": highest_score,
+            "lowest_score": lowest_score,
+            "total_scored": len(all_scores),
+            "total_attempted": len(ai_rows) + int(total_sched_submitted),
+            "ai_count": len(ai_rows),
+            "ai_average": ai_avg,
+            "scheduled_count": len(sched_rows),
+            "scheduled_submitted_count": int(total_sched_submitted),
+            "scheduled_average": sched_avg,
+            "pass_rate": pass_rate,
+            "performance_grade": _classify_performance_grade(overall_avg, len(all_scores)),
+            "class_average": class_average,
+            "delta_vs_class": delta_vs_class,
+            "strongest_topic": topic_breakdown[0] if topic_breakdown else None,
+            "weakest_topic": topic_breakdown[-1] if topic_breakdown else None,
+            "topic_breakdown": topic_breakdown,
+            "recent_trend": recent_trend
+        }
+    finally:
+        connection.close()
+
+
 if __name__ == "__main__":
     create_users_table()
     create_quiz_results_table()
@@ -2248,3 +2851,5 @@ if __name__ == "__main__":
     create_admin_exam_tables()
     create_admin_audit_logs_table()
     create_courses_table()
+    create_login_otps_table()
+    create_user_login_activity_table()

@@ -196,7 +196,8 @@ def login_user(email, password):
                 "id": user["id"],
                 "name": user["name"],
                 "email": user["email"],
-                "role": user["role"]
+                "role": user["role"],
+                "otp_verified": bool(user["otp_verified"]) if "otp_verified" in user.keys() else False
             }
 
             if user["role"] == "admin":
@@ -216,6 +217,36 @@ def login_user(email, password):
         connection.close()
 
 
+def get_user_by_id_for_session(user_id):
+    """Fetch an active user's session payload by ID, or None if missing/inactive."""
+    connection = get_connection()
+    try:
+        user = connection.execute(
+            "SELECT * FROM users WHERE id = ?",
+            (user_id,)
+        ).fetchone()
+        if user is None or user["is_active"] == 0:
+            return None
+
+        user_payload = {
+            "id": user["id"],
+            "name": user["name"],
+            "email": user["email"],
+            "role": user["role"],
+            "otp_verified": bool(user["otp_verified"]) if "otp_verified" in user.keys() else False
+        }
+        pic = (user["profile_picture"] or "").strip() if "profile_picture" in user.keys() else ""
+        if pic:
+            user_payload["profile_picture_url"] = f"/profile-pictures/{pic}"
+        if user["role"] == "admin":
+            admin_role, perms = _resolve_admin_metadata(user)
+            user_payload["admin_role"] = admin_role
+            user_payload["permissions"] = perms
+        return user_payload
+    finally:
+        connection.close()
+
+
 # ---------------------------------
 # 5. Get All Registered Users
 # ---------------------------------
@@ -228,13 +259,20 @@ def get_all_users():
 
         users = connection.execute(
             """
-            SELECT id, name, email, role, admin_role, is_active, created_at
+            SELECT id, name, email, role, admin_role, is_active, created_at,
+                   phone, student_id_number, department, profile_picture
             FROM users
             ORDER BY id
             """
         ).fetchall()
 
-        return [dict(user) for user in users]
+        result = []
+        for user in users:
+            item = dict(user)
+            pic = (item.get("profile_picture") or "").strip()
+            item["profile_picture_url"] = f"/profile-pictures/{pic}" if pic else None
+            result.append(item)
+        return result
 
     finally:
 

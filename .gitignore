@@ -5,3 +5,12 @@ __pycache__/
 .env
 uploads/
 .pytest_cache/
+# Local databases
+*.db
+*.sqlite3
+
+# ChromaDB local storage
+chroma_db/
+
+# Environment and secret files
+.env
