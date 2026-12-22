@@ -1,5 +1,6 @@
+
 from src.embeddings import generate_embeddings
-from src.vector_store import collection
+from src.vector_store import get_collection
 
 
 def search_documents(question, results_count=8):
@@ -7,7 +8,10 @@ def search_documents(question, results_count=8):
     if results_count <= 0:
         return []
 
+    collection = get_collection()
+
     total_records = collection.count()
+
     if total_records == 0:
         return []
 
@@ -30,7 +34,6 @@ def search_documents(question, results_count=8):
         results["distances"][0]
     ):
 
-        # Handle records without metadata
         if metadata is None:
             metadata = {}
 

@@ -1,20 +1,34 @@
+
 from pathlib import Path
-import chromadb
 
 CHROMA_DB_PATH = Path(__file__).resolve().parent.parent / "chroma_db"
 
-# Create a persistent ChromaDB client
-client = chromadb.PersistentClient(path=str(CHROMA_DB_PATH))
+_client = None
+_collection = None
 
-# Get the existing collection or create it if it doesn't exist
-collection = client.get_or_create_collection(
-    name="talent_sphere_documents"
-)
+
+def get_collection():
+    """Lazily initialize and cache the ChromaDB collection."""
+    global _client, _collection
+
+    if _collection is None:
+        import chromadb
+
+        _client = chromadb.PersistentClient(
+            path=str(CHROMA_DB_PATH)
+        )
+
+        _collection = _client.get_or_create_collection(
+            name="talent_sphere_documents"
+        )
+
+    return _collection
 
 
 def store_embeddings(chunks, embeddings, document_name="document"):
 
-    # Remove stale chunks if the same document is re-indexed with fewer chunks
+    collection = get_collection()
+
     collection.delete(where={"source": document_name})
 
     if not chunks:
@@ -23,9 +37,13 @@ def store_embeddings(chunks, embeddings, document_name="document"):
 
     for i, (chunk, embedding) in enumerate(zip(chunks, embeddings)):
 
-        # Create a unique ID for each document chunk
         document_id = f"{document_name}_chunk_{i}"
-        vector = embedding.tolist() if hasattr(embedding, "tolist") else list(embedding)
+
+        vector = (
+            embedding.tolist()
+            if hasattr(embedding, "tolist")
+            else list(embedding)
+        )
 
         collection.upsert(
             ids=[document_id],
@@ -38,6 +56,8 @@ def store_embeddings(chunks, embeddings, document_name="document"):
 
 
 def inspect_documents():
+
+    collection = get_collection()
 
     results = collection.get(
         include=["metadatas", "documents"]

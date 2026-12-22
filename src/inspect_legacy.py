@@ -1,4 +1,8 @@
-from src.vector_store import collection
+
+from src.vector_store import get_collection
+
+# Initialize ChromaDB only when this script runs
+collection = get_collection()
 
 # Old resume record IDs
 old_ids = [

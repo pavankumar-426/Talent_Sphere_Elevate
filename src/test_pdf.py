@@ -1,7 +1,6 @@
 from src.document_processor import process_pdf
 from src.embeddings import generate_embeddings
-from src.vector_store import store_embeddings
-from src.vector_store import store_embeddings, collection
+from src.vector_store import store_embeddings, get_collection
 
 # Step 1: Process PDF
 pdf_path = "documents/sample.pdf"
@@ -15,7 +14,7 @@ store_embeddings(result["chunks"], embeddings)
 
 # Step 4: Display database information
 print("Total chunks:", result["total_chunks"])
-print("Database records:", collection.count())
+print("Database records:", get_collection().count())
 from src.search_engine import search_documents
 
 # Step 5: Test semantic search

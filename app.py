@@ -2116,19 +2116,6 @@ def initialize_database():
 initialize_database()
 
 if __name__ == "__main__":
-
-    create_users_table()
-    create_quiz_sessions_table()
-    create_quiz_results_table()
-    create_admin_exam_tables()
-    create_admin_audit_logs_table()
-    create_courses_table()
-    create_login_otps_table()
-    create_user_login_activity_table()
-    ensure_initial_super_admin()
-
-
-
     print("All database tables initialized successfully!")
 
     app.run(debug=True)
