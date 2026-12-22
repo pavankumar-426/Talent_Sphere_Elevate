@@ -48,8 +48,6 @@ from src.database import (
     get_course_by_id,
     toggle_course_published,
     delete_course,
-    create_login_otps_table,
-    mark_user_otp_verified,
     create_user_login_activity_table,
     record_user_login_activity,
     get_user_login_activity,
@@ -88,11 +86,6 @@ from src.question_generator import (
 )
 
 from src.chatbot import chat_with_documents
-
-from src.otp_service import (
-    issue_login_otp,
-    verify_login_otp
-)
 
 
 # ---------------------------------
@@ -227,13 +220,18 @@ def register():
             "message": result
         }), 201
 
+    if "valid email" in result.lower() or "required" in result.lower():
+        return jsonify({
+            "message": result
+        }), 400
+
     return jsonify({
         "message": result
     }), 409
 
 
 # ---------------------------------
-# 5. User Login API (Two-Step Email OTP)
+# 5. User Login API
 # ---------------------------------
 
 def _complete_login_session(user_payload):
@@ -263,152 +261,16 @@ def login():
 
     if isinstance(result, dict):
         user_payload = result["user"]
+        _complete_login_session(user_payload)
 
-        # Skip Email OTP for returning users who already verified once
-        if user_payload.get("otp_verified"):
-            _complete_login_session(user_payload)
-            return jsonify({
-                "otp_required": False,
-                "message": "Login successful!",
-                "user": user_payload
-            }), 200
-
-        otp_result = issue_login_otp(
-            user_id=user_payload["id"],
-            email=user_payload["email"],
-            name=user_payload["name"],
-            enforce_cooldown=False
-        )
-        if "error" in otp_result:
-            return jsonify({
-                "message": otp_result["error"]
-            }), otp_result.get("status_code", 502)
-
-        session.clear()
-        session["pending_otp_user_id"] = user_payload["id"]
-        session["pending_otp_id"] = otp_result["otp_id"]
-        session["pending_otp_email"] = user_payload["email"]
-        session["pending_otp_name"] = user_payload["name"]
-
-        response_body = {
-            "otp_required": True,
-            "message": (
-                f"First-time login verification: a 6-digit code has been sent to {otp_result['masked_email']}."
-                if otp_result["delivery_mode"] == "email"
-                else f"SMTP is not configured. Use the development OTP code for {otp_result['masked_email']}."
-            ),
-            "email": otp_result["masked_email"],
-            "expires_in_seconds": otp_result["expires_in_seconds"],
-            "resend_cooldown_seconds": otp_result["resend_cooldown_seconds"],
-            "delivery_mode": otp_result["delivery_mode"]
-        }
-        if otp_result.get("dev_otp"):
-            response_body["dev_otp"] = otp_result["dev_otp"]
-
-        return jsonify(response_body), 200
+        return jsonify({
+            "message": "Login successful!",
+            "user": user_payload
+        }), 200
 
     return jsonify({
         "message": result
     }), 401
-
-
-@app.route("/login/verify-otp", methods=["POST"])
-def login_verify_otp():
-
-    pending_user_id = session.get("pending_otp_user_id")
-    pending_otp_id = session.get("pending_otp_id")
-
-    if not pending_user_id or not pending_otp_id:
-        return jsonify({
-            "message": "Your login session has expired. Please enter your email and password again."
-        }), 401
-
-    data = request.get_json(silent=True) or {}
-    otp_code = data.get("otp")
-
-    if not isinstance(otp_code, str) or not otp_code.strip():
-        return jsonify({
-            "message": "Please enter the 6-digit OTP code!"
-        }), 400
-
-    verification = verify_login_otp(pending_otp_id, pending_user_id, otp_code)
-    if "error" in verification:
-        return jsonify({
-            "message": verification["error"]
-        }), verification.get("status_code", 401)
-
-    user_payload = get_user_by_id_for_session(pending_user_id)
-    if user_payload is None:
-        session.clear()
-        return jsonify({
-            "message": "Account not found or has been deactivated!"
-        }), 401
-
-    mark_user_otp_verified(pending_user_id)
-    user_payload["otp_verified"] = True
-
-    _complete_login_session(user_payload)
-
-    return jsonify({
-        "message": "Login successful!",
-        "user": user_payload
-    }), 200
-
-
-@app.route("/login/resend-otp", methods=["POST"])
-def login_resend_otp():
-
-    pending_user_id = session.get("pending_otp_user_id")
-    pending_email = session.get("pending_otp_email")
-    pending_name = session.get("pending_otp_name")
-
-    if not pending_user_id or not pending_email:
-        return jsonify({
-            "message": "No pending login session found. Please sign in again."
-        }), 401
-
-    if not is_user_active(pending_user_id):
-        session.clear()
-        return jsonify({
-            "message": "Account has been deactivated!"
-        }), 401
-
-    otp_result = issue_login_otp(
-        user_id=pending_user_id,
-        email=pending_email,
-        name=pending_name,
-        enforce_cooldown=True
-    )
-    if "error" in otp_result:
-        payload = {"message": otp_result["error"]}
-        if otp_result.get("retry_after") is not None:
-            payload["retry_after"] = otp_result["retry_after"]
-        return jsonify(payload), otp_result.get("status_code", 429)
-
-    session["pending_otp_id"] = otp_result["otp_id"]
-
-    response_body = {
-        "message": (
-            f"A new 6-digit verification code has been sent to {otp_result['masked_email']}."
-            if otp_result["delivery_mode"] == "email"
-            else f"A new development OTP code has been generated for {otp_result['masked_email']}."
-        ),
-        "email": otp_result["masked_email"],
-        "expires_in_seconds": otp_result["expires_in_seconds"],
-        "resend_cooldown_seconds": otp_result["resend_cooldown_seconds"],
-        "delivery_mode": otp_result["delivery_mode"]
-    }
-    if otp_result.get("dev_otp"):
-        response_body["dev_otp"] = otp_result["dev_otp"]
-
-    return jsonify(response_body), 200
-
-
-@app.route("/login/cancel-otp", methods=["POST"])
-def login_cancel_otp():
-    for key in ("pending_otp_user_id", "pending_otp_id", "pending_otp_email", "pending_otp_name"):
-        session.pop(key, None)
-    return jsonify({"message": "OTP verification canceled."}), 200
 
 
 # ---------------------------------
@@ -924,26 +786,11 @@ def admin_create_exam():
             "message": "Duration must be between 1 and 600 minutes!"
         }), 400
 
-    # 7. Validate examination schedule
-    try:
-
-        if isinstance(exam_date, str) and exam_date.strip():
-            if isinstance(start_time, str) and "T" not in start_time:
-                start_time = f"{exam_date.strip()}T{start_time.strip()}"
-            if isinstance(end_time, str) and "T" not in end_time:
-                end_time = f"{exam_date.strip()}T{end_time.strip()}"
-
-        start_datetime = datetime.fromisoformat(start_time)
-        end_datetime = datetime.fromisoformat(end_time)
-
-        if start_datetime >= end_datetime:
-            return jsonify({
-                "message": "End time must be after start time!"
-            }), 400
-
-    except (ValueError, TypeError):
+    # 7. Validate examination schedule (supports ISO, 24-hour HH:MM, and 12-hour AM/PM)
+    start_time, end_time, schedule_err = _normalize_exam_schedule(start_time, end_time, exam_date)
+    if schedule_err:
         return jsonify({
-            "message": "Invalid examination date or time!"
+            "message": schedule_err
         }), 400
 
     # 7b. Validate optional inline custom questions sent during exam creation
@@ -1047,6 +894,64 @@ def _require_student():
     return None
 
 
+def _parse_time_string(raw_time):
+    """Parse flexible time strings like '10:30 AM', '2pm', '14:30', or '09:15:00' into 'HH:MM:SS'."""
+    cleaned = raw_time.strip().upper()
+    cleaned = re.sub(r"\s+", " ", cleaned)
+    # Handle compact forms like '9AM' -> '9:00 AM', '10:30PM' -> '10:30 PM', '14.30' -> '14:30'
+    cleaned = cleaned.replace(".", ":")
+    m_ampm = re.match(r"^(\d{1,2})(?::(\d{2}))?(?::(\d{2}))?\s*(AM|PM)$", cleaned)
+    if m_ampm:
+        hour = int(m_ampm.group(1))
+        minute = int(m_ampm.group(2) or 0)
+        second = int(m_ampm.group(3) or 0)
+        meridiem = m_ampm.group(4)
+        if not (1 <= hour <= 12 and 0 <= minute <= 59 and 0 <= second <= 59):
+            raise ValueError("Invalid 12-hour time")
+        if meridiem == "AM":
+            hour = 0 if hour == 12 else hour
+        else:
+            hour = 12 if hour == 12 else hour + 12
+        return f"{hour:02d}:{minute:02d}:{second:02d}"
+
+    m_24 = re.match(r"^(\d{1,2}):(\d{2})(?::(\d{2}))?$", cleaned)
+    if m_24:
+        hour = int(m_24.group(1))
+        minute = int(m_24.group(2))
+        second = int(m_24.group(3) or 0)
+        if not (0 <= hour <= 23 and 0 <= minute <= 59 and 0 <= second <= 59):
+            raise ValueError("Invalid 24-hour time")
+        return f"{hour:02d}:{minute:02d}:{second:02d}"
+
+    raise ValueError("Unrecognized time format")
+
+
+def _normalize_exam_schedule(start_time, end_time, exam_date=None):
+    """Normalize start/end times with optional date into ISO strings and validate order."""
+    try:
+        date_str = exam_date.strip() if isinstance(exam_date, str) and exam_date.strip() else ""
+        results = []
+        for raw in (start_time, end_time):
+            if not isinstance(raw, str) or not raw.strip():
+                return None, None, "Invalid examination date or time!"
+            val = raw.strip()
+            if "T" in val:
+                dt = datetime.fromisoformat(val)
+            else:
+                if not date_str:
+                    return None, None, "Please provide an examination date!"
+                hhmmss = _parse_time_string(val)
+                dt = datetime.fromisoformat(f"{date_str}T{hhmmss}")
+            results.append(dt)
+
+        start_dt, end_dt = results
+        if start_dt >= end_dt:
+            return None, None, "End time must be after start time!"
+        return start_dt.isoformat(timespec="minutes"), end_dt.isoformat(timespec="minutes"), None
+    except (ValueError, TypeError):
+        return None, None, "Invalid time format! Use e.g. 10:30 AM or 14:30."
+
+
 def _parse_exam_payload(data):
     exam_title = data.get("exam_title")
     subject = data.get("subject")
@@ -1076,22 +981,9 @@ def _parse_exam_payload(data):
     ):
         return None, (jsonify({"message": "Duration must be between 1 and 600 minutes!"}), 400)
 
-    start_str = start_time.strip()
-    end_str = end_time.strip()
-    if isinstance(exam_date, str) and exam_date.strip():
-        date_str = exam_date.strip()
-        if "T" not in start_str:
-            start_str = f"{date_str}T{start_str}"
-        if "T" not in end_str:
-            end_str = f"{date_str}T{end_str}"
-
-    try:
-        start_dt = datetime.fromisoformat(start_str)
-        end_dt = datetime.fromisoformat(end_str)
-        if start_dt >= end_dt:
-            return None, (jsonify({"message": "End time must be after start time!"}), 400)
-    except (ValueError, TypeError):
-        return None, (jsonify({"message": "Invalid examination date or time!"}), 400)
+    start_str, end_str, schedule_err = _normalize_exam_schedule(start_time, end_time, exam_date)
+    if schedule_err:
+        return None, (jsonify({"message": schedule_err}), 400)
 
     return {
         "exam_title": exam_title.strip(),
@@ -2108,7 +2000,6 @@ def initialize_database():
     create_admin_exam_tables()
     create_admin_audit_logs_table()
     create_courses_table()
-    create_login_otps_table()
     create_user_login_activity_table()
     ensure_initial_super_admin()
 

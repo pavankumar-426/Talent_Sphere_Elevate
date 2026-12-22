@@ -82,8 +82,7 @@ def create_users_table():
         "city": "TEXT NOT NULL DEFAULT ''",
         "address": "TEXT NOT NULL DEFAULT ''",
         "bio": "TEXT NOT NULL DEFAULT ''",
-        "profile_picture": "TEXT NOT NULL DEFAULT ''",
-        "otp_verified": "INTEGER NOT NULL DEFAULT 0"
+        "profile_picture": "TEXT NOT NULL DEFAULT ''"
     }
     missing_profile_cols = [col for col in profile_columns if col not in column_names]
     if missing_profile_cols:
@@ -96,6 +95,19 @@ def create_users_table():
             migration_conn.commit()
         finally:
             migration_conn.close()
+
+    # Enforce case-insensitive email uniqueness at the database level
+    index_conn = get_connection()
+    try:
+        index_conn.execute("""
+            CREATE UNIQUE INDEX IF NOT EXISTS idx_users_email_nocase
+            ON users(email COLLATE NOCASE)
+        """)
+        index_conn.commit()
+    except sqlite3.IntegrityError:
+        print("Warning: Duplicate case-insensitive emails exist; skipping unique index creation.")
+    finally:
+        index_conn.close()
 
     print("Users table initialized successfully!")
 
@@ -2346,138 +2358,6 @@ def get_student_active_exam_questions(exam_id, user_id):
         connection.close()
 
 
-# ---------------------------------
-# LOGIN EMAIL OTP DATABASE HELPERS
-# ---------------------------------
-
-def create_login_otps_table():
-    """Create the login_otps table for two-step email OTP verification."""
-    connection = get_connection()
-    try:
-        connection.execute("""
-            CREATE TABLE IF NOT EXISTS login_otps (
-                id INTEGER PRIMARY KEY AUTOINCREMENT,
-                user_id INTEGER NOT NULL,
-                email TEXT NOT NULL,
-                otp_hash TEXT NOT NULL,
-                attempts INTEGER NOT NULL DEFAULT 0,
-                used INTEGER NOT NULL DEFAULT 0,
-                created_at TEXT NOT NULL,
-                expires_at TEXT NOT NULL,
-                FOREIGN KEY (user_id)
-                    REFERENCES users(id)
-                    ON DELETE CASCADE
-            )
-        """)
-        connection.execute("""
-            CREATE INDEX IF NOT EXISTS idx_login_otps_user
-            ON login_otps(user_id)
-        """)
-        connection.commit()
-        print("Login OTPs table initialized successfully!")
-    finally:
-        connection.close()
-
-
-def create_login_otp_record(user_id, email, otp_hash, created_at, expires_at):
-    """Insert a new hashed login OTP record and return its ID."""
-    connection = get_connection()
-    try:
-        cursor = connection.execute("""
-            INSERT INTO login_otps (user_id, email, otp_hash, attempts, used, created_at, expires_at)
-            VALUES (?, ?, ?, 0, 0, ?, ?)
-        """, (user_id, email, otp_hash, created_at, expires_at))
-        otp_id = cursor.lastrowid
-        connection.commit()
-        return otp_id
-    finally:
-        connection.close()
-
-
-def get_login_otp_by_id(otp_id):
-    """Fetch a login OTP record by ID."""
-    connection = get_connection()
-    try:
-        row = connection.execute(
-            "SELECT * FROM login_otps WHERE id = ?",
-            (otp_id,)
-        ).fetchone()
-        return dict(row) if row else None
-    finally:
-        connection.close()
-
-
-def get_latest_login_otp(user_id):
-    """Fetch the most recent login OTP record for a user."""
-    connection = get_connection()
-    try:
-        row = connection.execute(
-            "SELECT * FROM login_otps WHERE user_id = ? ORDER BY id DESC LIMIT 1",
-            (user_id,)
-        ).fetchone()
-        return dict(row) if row else None
-    finally:
-        connection.close()
-
-
-def increment_login_otp_attempts(otp_id):
-    """Increment failed verification attempts and return the updated count."""
-    connection = get_connection()
-    try:
-        connection.execute(
-            "UPDATE login_otps SET attempts = attempts + 1 WHERE id = ?",
-            (otp_id,)
-        )
-        connection.commit()
-        row = connection.execute(
-            "SELECT attempts FROM login_otps WHERE id = ?",
-            (otp_id,)
-        ).fetchone()
-        return row["attempts"] if row else 0
-    finally:
-        connection.close()
-
-
-def invalidate_user_login_otps(user_id):
-    """Mark all existing unused OTPs for a user as used."""
-    connection = get_connection()
-    try:
-        connection.execute(
-            "UPDATE login_otps SET used = 1 WHERE user_id = ? AND used = 0",
-            (user_id,)
-        )
-        connection.commit()
-    finally:
-        connection.close()
-
-
-def mark_user_otp_verified(user_id):
-    """Mark a user as having completed their first-time Email OTP verification."""
-    connection = get_connection()
-    try:
-        connection.execute(
-            "UPDATE users SET otp_verified = 1 WHERE id = ?",
-            (user_id,)
-        )
-        connection.commit()
-    finally:
-        connection.close()
-
-
-def mark_login_otp_used(otp_id):
-    """Atomically mark a login OTP as used; returns True if it was previously unused."""
-    connection = get_connection()
-    try:
-        cursor = connection.execute(
-            "UPDATE login_otps SET used = 1 WHERE id = ? AND used = 0",
-            (otp_id,)
-        )
-        connection.commit()
-        return cursor.rowcount == 1
-    finally:
-        connection.close()
-
-
 def get_user_profile(user_id):
     """Fetch profile details for any user by ID (excluding password)."""
     connection = get_connection()
@@ -2851,5 +2731,4 @@ if __name__ == "__main__":
     create_admin_exam_tables()
     create_admin_audit_logs_table()
     create_courses_table()
-    create_login_otps_table()
     create_user_login_activity_table()

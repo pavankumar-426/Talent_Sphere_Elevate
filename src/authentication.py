@@ -1,5 +1,6 @@
 import json
 import os
+import re
 import sqlite3
 from getpass import getpass
 
@@ -131,15 +132,56 @@ def _count_active_super_admins(connection, exclude_user_id=None):
     return row[0] if row else 0
 
 
+_EMAIL_PATTERN = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
+
+
+def _normalize_email(email):
+    """Strip and lowercase an email address, returning empty string if invalid type."""
+    if not isinstance(email, str):
+        return ""
+    return email.strip().lower()
+
+
+def _is_valid_email(email):
+    """Validate basic email syntax and reject consecutive dots."""
+    return bool(email and ".." not in email and _EMAIL_PATTERN.match(email))
+
+
+def _email_exists(connection, clean_email, exclude_user_id=None):
+    """Check case-insensitively whether an email is already registered to any user/admin."""
+    if exclude_user_id is None:
+        row = connection.execute(
+            "SELECT id FROM users WHERE LOWER(email) = LOWER(?) LIMIT 1",
+            (clean_email,)
+        ).fetchone()
+    else:
+        row = connection.execute(
+            "SELECT id FROM users WHERE LOWER(email) = LOWER(?) AND id != ? LIMIT 1",
+            (clean_email, exclude_user_id)
+        ).fetchone()
+    return row is not None
+
+
 # ---------------------------------
 # 3. User Registration (Students Only)
 # ---------------------------------
 
 def register_user(name, email, password):
 
+    clean_name = name.strip() if isinstance(name, str) else ""
+    clean_email = _normalize_email(email)
+
+    if not clean_name or not clean_email or not password:
+        return "All fields are required!"
+
+    if not _is_valid_email(clean_email):
+        return "Registration failed: Please enter a valid email address!"
+
     connection = get_connection()
 
     try:
+        if _email_exists(connection, clean_email):
+            return "Registration failed: Email already exists!"
 
         hashed_password = hash_password(password)
 
@@ -148,7 +190,7 @@ def register_user(name, email, password):
             INSERT INTO users (name, email, password)
             VALUES (?, ?, ?)
             """,
-            (name, email, hashed_password)
+            (clean_name, clean_email, hashed_password)
         )
 
         connection.commit()
@@ -196,8 +238,7 @@ def login_user(email, password):
                 "id": user["id"],
                 "name": user["name"],
                 "email": user["email"],
-                "role": user["role"],
-                "otp_verified": bool(user["otp_verified"]) if "otp_verified" in user.keys() else False
+                "role": user["role"]
             }
 
             if user["role"] == "admin":
@@ -232,8 +273,7 @@ def get_user_by_id_for_session(user_id):
             "id": user["id"],
             "name": user["name"],
             "email": user["email"],
-            "role": user["role"],
-            "otp_verified": bool(user["otp_verified"]) if "otp_verified" in user.keys() else False
+            "role": user["role"]
         }
         pic = (user["profile_picture"] or "").strip() if "profile_picture" in user.keys() else ""
         if pic:
@@ -587,15 +627,23 @@ def create_admin_account(actor_id, name, email, password, admin_role, permission
     if normalized_perms is None:
         return {"error": "Invalid permissions specified for role!", "status_code": 400}
 
+    clean_name = name.strip() if isinstance(name, str) else ""
+    clean_email = _normalize_email(email)
+    if not clean_name or not _is_valid_email(clean_email):
+        return {"error": "Please provide a valid name and email address!", "status_code": 400}
+
     connection = get_connection()
     try:
+        if _email_exists(connection, clean_email):
+            return {"error": "An account with this email already exists!", "status_code": 409}
+
         hashed_password = hash_password(password)
         cursor = connection.execute("""
             INSERT INTO users (name, email, password, role, admin_role, permissions, is_active)
             VALUES (?, ?, ?, 'admin', ?, ?, 1)
         """, (
-            name,
-            email,
+            clean_name,
+            clean_email,
             hashed_password,
             admin_role,
             json.dumps(normalized_perms)
@@ -607,7 +655,7 @@ def create_admin_account(actor_id, name, email, password, admin_role, permission
             actor_id=actor_id,
             action="ADMIN_CREATED",
             target_user_id=new_id,
-            target_email=email,
+            target_email=clean_email,
             details=f"Role: {admin_role}; Permissions: {', '.join(normalized_perms)}"
         )
 
@@ -631,6 +679,11 @@ def update_admin_account(actor_id, target_admin_id, name, email, admin_role, per
     if normalized_perms is None:
         return {"error": "Invalid permissions specified for role!", "status_code": 400}
 
+    clean_name = name.strip() if isinstance(name, str) else ""
+    clean_email = _normalize_email(email)
+    if not clean_name or not _is_valid_email(clean_email):
+        return {"error": "Please provide a valid name and email address!", "status_code": 400}
+
     connection = get_connection()
     try:
         target = connection.execute(
@@ -639,6 +692,9 @@ def update_admin_account(actor_id, target_admin_id, name, email, admin_role, per
         ).fetchone()
         if target is None:
             return {"error": "Admin account not found!", "status_code": 404}
+
+        if _email_exists(connection, clean_email, exclude_user_id=target_admin_id):
+            return {"error": "An account with this email already exists!", "status_code": 409}
 
         old_role, old_perms = _resolve_admin_metadata(target)
 
@@ -660,8 +716,8 @@ def update_admin_account(actor_id, target_admin_id, name, email, admin_role, per
             SET name = ?, email = ?, admin_role = ?, permissions = ?
             WHERE id = ? AND role = 'admin'
         """, (
-            name,
-            email,
+            clean_name,
+            clean_email,
             admin_role,
             json.dumps(normalized_perms),
             target_admin_id
@@ -677,8 +733,8 @@ def update_admin_account(actor_id, target_admin_id, name, email, admin_role, per
             actor_id=actor_id,
             action=action,
             target_user_id=target_admin_id,
-            target_email=email,
-            details=f"Name: {name}; Role: {old_role} -> {admin_role}; Permissions: {', '.join(normalized_perms)}"
+            target_email=clean_email,
+            details=f"Name: {clean_name}; Role: {old_role} -> {admin_role}; Permissions: {', '.join(normalized_perms)}"
         )
 
         return {"admin": get_admin_profile(target_admin_id)}

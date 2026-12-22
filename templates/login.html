@@ -394,136 +394,6 @@
             border: 1px solid #a7f3d0;
         }
 
-        .status-msg.info {
-            display: block;
-            background: #eff6ff;
-            color: #1d4ed8;
-            border: 1px solid #bfdbfe;
-        }
-
-        /* OTP Verification Step */
-        .otp-section {
-            display: none;
-            animation: fadeUp 0.45s ease both;
-        }
-
-        .otp-meta {
-            background: #f8fafc;
-            border: 1px solid #e2e8f0;
-            border-radius: 11px;
-            padding: 12px 14px;
-            font-size: 13px;
-            color: #334155;
-            margin-bottom: 18px;
-            line-height: 1.5;
-        }
-
-        .otp-meta strong {
-            color: #1d4ed8;
-        }
-
-        .dev-otp-banner {
-            display: none;
-            background: #fffbeb;
-            border: 1px solid #fcd34d;
-            color: #92400e;
-            border-radius: 10px;
-            padding: 11px 13px;
-            font-size: 12.5px;
-            margin-bottom: 16px;
-            line-height: 1.5;
-        }
-
-        .dev-otp-banner strong.code-pill {
-            display: inline-block;
-            background: #fef3c7;
-            border: 1px solid #f59e0b;
-            border-radius: 6px;
-            padding: 1px 8px;
-            font-family: monospace;
-            font-size: 15px;
-            letter-spacing: 3px;
-            margin-left: 4px;
-            color: #78350f;
-        }
-
-        .otp-digits {
-            display: grid;
-            grid-template-columns: repeat(6, 1fr);
-            gap: 8px;
-            margin-bottom: 14px;
-        }
-
-        .otp-digit {
-            width: 100%;
-            height: 52px;
-            text-align: center;
-            font-size: 22px;
-            font-weight: 700;
-            font-family: monospace;
-            border: 1.5px solid #cbd5e1;
-            border-radius: 11px;
-            background: #f8fafc;
-            color: #0f172a;
-            outline: none;
-            transition: border-color 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
-        }
-
-        .otp-digit:focus {
-            border-color: #2563eb;
-            background: #ffffff;
-            box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.14);
-        }
-
-        .otp-timer-row {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            font-size: 12.5px;
-            color: #64748b;
-            margin-bottom: 14px;
-            gap: 8px;
-            flex-wrap: wrap;
-        }
-
-        .otp-link-btn {
-            background: none;
-            border: none;
-            color: #2563eb;
-            font-weight: 700;
-            font-size: 12.5px;
-            cursor: pointer;
-            padding: 2px 4px;
-        }
-
-        .otp-link-btn:disabled {
-            color: #94a3b8;
-            cursor: not-allowed;
-        }
-
-        .otp-link-btn:not(:disabled):hover {
-            text-decoration: underline;
-        }
-
-        .otp-back-btn {
-            width: 100%;
-            margin-top: 10px;
-            padding: 11px;
-            border: 1.5px solid #e2e8f0;
-            border-radius: 10px;
-            background: #ffffff;
-            color: #475569;
-            font-size: 13.5px;
-            font-weight: 600;
-            cursor: pointer;
-            transition: background 0.2s ease, border-color 0.2s ease;
-        }
-
-        .otp-back-btn:hover {
-            background: #f8fafc;
-            border-color: #cbd5e1;
-        }
-
         .auth-links {
             margin-top: 22px;
             text-align: center;
@@ -600,8 +470,8 @@
 
         <main class="form-panel">
             <div class="form-header">
-                <h1 id="formTitle">Welcome Back!</h1>
-                <p id="formSubtitle">Students &amp; Administrators (Email OTP on first-time login only)</p>
+                <h1>Welcome Back!</h1>
+                <p>Students &amp; Administrators sign in here</p>
             </div>
 
             <form id="loginForm">
@@ -635,43 +505,6 @@
                 <button type="submit" class="submit-btn" id="loginSubmitBtn">
                     <span class="spinner" id="loginSpinner"></span>
                     <span id="loginBtnLabel">Sign In</span>
-                </button>
-            </form>
-
-            <!-- STEP 2: EMAIL OTP VERIFICATION -->
-            <form id="otpForm" class="otp-section">
-                <div class="otp-meta">
-                    Enter the 6-digit verification code sent to <strong id="otpMaskedEmail">your email</strong>.
-                </div>
-
-                <div id="devOtpBanner" class="dev-otp-banner">
-                    <strong>Dev Mode:</strong> SMTP is not configured in <code>.env</code> yet. Your test OTP is
-                    <strong class="code-pill" id="devOtpCode">------</strong>
-                </div>
-
-                <div class="otp-digits" id="otpDigitsContainer">
-                    <input type="text" inputmode="numeric" maxlength="1" class="otp-digit" aria-label="OTP digit 1" autocomplete="one-time-code">
-                    <input type="text" inputmode="numeric" maxlength="1" class="otp-digit" aria-label="OTP digit 2">
-                    <input type="text" inputmode="numeric" maxlength="1" class="otp-digit" aria-label="OTP digit 3">
-                    <input type="text" inputmode="numeric" maxlength="1" class="otp-digit" aria-label="OTP digit 4">
-                    <input type="text" inputmode="numeric" maxlength="1" class="otp-digit" aria-label="OTP digit 5">
-                    <input type="text" inputmode="numeric" maxlength="1" class="otp-digit" aria-label="OTP digit 6">
-                </div>
-
-                <div class="otp-timer-row">
-                    <span id="otpExpiryText">Code expires in 05:00</span>
-                    <button type="button" class="otp-link-btn" id="resendOtpBtn" onclick="resendOtp()" disabled>
-                        Resend OTP (30s)
-                    </button>
-                </div>
-
-                <button type="submit" class="submit-btn" id="otpSubmitBtn">
-                    <span class="spinner" id="otpSpinner"></span>
-                    <span id="otpBtnLabel">Verify OTP &amp; Sign In</span>
-                </button>
-
-                <button type="button" class="otp-back-btn" onclick="cancelOtpStep()">
-                    ← Use a Different Account
                 </button>
             </form>
 
@@ -717,178 +550,6 @@
             shell.classList.add("shake");
         }
 
-        let otpExpiryTimer = null;
-        let otpCooldownTimer = null;
-        const otpDigitInputs = Array.from(document.querySelectorAll(".otp-digit"));
-
-        otpDigitInputs.forEach((input, idx) => {
-            input.addEventListener("input", (e) => {
-                const digits = e.target.value.replace(/\D/g, "");
-                if (digits.length > 1) {
-                    fillOtpDigits(digits);
-                    return;
-                }
-                e.target.value = digits;
-                if (digits && idx < otpDigitInputs.length - 1) {
-                    otpDigitInputs[idx + 1].focus();
-                }
-            });
-
-            input.addEventListener("keydown", (e) => {
-                if (e.key === "Backspace" && !input.value && idx > 0) {
-                    otpDigitInputs[idx - 1].focus();
-                }
-            });
-
-            input.addEventListener("paste", (e) => {
-                const pasted = (e.clipboardData || window.clipboardData).getData("text").replace(/\D/g, "");
-                if (pasted) {
-                    e.preventDefault();
-                    fillOtpDigits(pasted);
-                }
-            });
-        });
-
-        function fillOtpDigits(digits) {
-            const clean = digits.slice(0, 6);
-            otpDigitInputs.forEach((el, i) => {
-                el.value = clean[i] || "";
-            });
-            const focusIdx = Math.min(clean.length, otpDigitInputs.length - 1);
-            otpDigitInputs[focusIdx].focus();
-        }
-
-        function getOtpValue() {
-            return otpDigitInputs.map(el => el.value.trim()).join("");
-        }
-
-        function clearOtpDigits() {
-            otpDigitInputs.forEach(el => { el.value = ""; });
-        }
-
-        function startOtpTimers(expirySeconds, cooldownSeconds) {
-            if (otpExpiryTimer) clearInterval(otpExpiryTimer);
-            if (otpCooldownTimer) clearInterval(otpCooldownTimer);
-
-            let remainingExpiry = Math.max(0, Number(expirySeconds || 300));
-            const expiryEl = document.getElementById("otpExpiryText");
-            const renderExpiry = () => {
-                if (remainingExpiry <= 0) {
-                    expiryEl.textContent = "Code expired. Please resend OTP.";
-                    expiryEl.style.color = "#b91c1c";
-                    clearInterval(otpExpiryTimer);
-                    otpExpiryTimer = null;
-                    return;
-                }
-                const mm = String(Math.floor(remainingExpiry / 60)).padStart(2, "0");
-                const ss = String(remainingExpiry % 60).padStart(2, "0");
-                expiryEl.style.color = remainingExpiry <= 30 ? "#b91c1c" : "#64748b";
-                expiryEl.textContent = `Code expires in ${mm}:${ss}`;
-            };
-            renderExpiry();
-            otpExpiryTimer = setInterval(() => {
-                remainingExpiry--;
-                renderExpiry();
-            }, 1000);
-
-            let remainingCooldown = Math.max(0, Number(cooldownSeconds || 30));
-            const resendBtn = document.getElementById("resendOtpBtn");
-            const renderCooldown = () => {
-                if (remainingCooldown <= 0) {
-                    resendBtn.disabled = false;
-                    resendBtn.textContent = "Resend OTP";
-                    clearInterval(otpCooldownTimer);
-                    otpCooldownTimer = null;
-                    return;
-                }
-                resendBtn.disabled = true;
-                resendBtn.textContent = `Resend OTP (${remainingCooldown}s)`;
-            };
-            renderCooldown();
-            otpCooldownTimer = setInterval(() => {
-                remainingCooldown--;
-                renderCooldown();
-            }, 1000);
-        }
-
-        function showOtpStep(data) {
-            document.getElementById("loginForm").style.display = "none";
-            document.getElementById("otpForm").style.display = "block";
-            document.getElementById("formTitle").textContent = "Verify Your Email";
-            document.getElementById("formSubtitle").textContent = "Two-step login protection is enabled";
-            document.getElementById("otpMaskedEmail").textContent = data.email || "your email";
-
-            const devBanner = document.getElementById("devOtpBanner");
-            if (data.delivery_mode === "dev_console" && data.dev_otp) {
-                devBanner.style.display = "block";
-                document.getElementById("devOtpCode").textContent = data.dev_otp;
-            } else {
-                devBanner.style.display = "none";
-            }
-
-            clearOtpDigits();
-            startOtpTimers(data.expires_in_seconds, data.resend_cooldown_seconds);
-            setTimeout(() => otpDigitInputs[0].focus(), 60);
-        }
-
-        async function cancelOtpStep() {
-            if (otpExpiryTimer) clearInterval(otpExpiryTimer);
-            if (otpCooldownTimer) clearInterval(otpCooldownTimer);
-            await fetch("/login/cancel-otp", { method: "POST" }).catch(() => {});
-
-            document.getElementById("otpForm").style.display = "none";
-            document.getElementById("devOtpBanner").style.display = "none";
-            document.getElementById("loginForm").style.display = "block";
-            document.getElementById("formTitle").textContent = "Welcome Back!";
-            document.getElementById("formSubtitle").textContent = "Students & Administrators (Email OTP on first-time login only)";
-
-            const submitBtn = document.getElementById("loginSubmitBtn");
-            submitBtn.disabled = false;
-            document.getElementById("loginSpinner").style.display = "none";
-            document.getElementById("loginBtnLabel").textContent = "Sign In";
-
-            const message = document.getElementById("message");
-            message.className = "status-msg";
-            message.textContent = "";
-        }
-
-        async function resendOtp() {
-            const resendBtn = document.getElementById("resendOtpBtn");
-            const message = document.getElementById("message");
-            resendBtn.disabled = true;
-            message.className = "status-msg";
-            message.textContent = "";
-
-            try {
-                const response = await fetch("/login/resend-otp", { method: "POST" });
-                const data = await response.json();
-
-                if (response.ok) {
-                    message.className = "status-msg info";
-                    message.textContent = data.message || "A new OTP has been sent.";
-                    if (data.delivery_mode === "dev_console" && data.dev_otp) {
-                        document.getElementById("devOtpBanner").style.display = "block";
-                        document.getElementById("devOtpCode").textContent = data.dev_otp;
-                    }
-                    clearOtpDigits();
-                    startOtpTimers(data.expires_in_seconds, data.resend_cooldown_seconds);
-                    otpDigitInputs[0].focus();
-                } else {
-                    message.className = "status-msg error";
-                    message.textContent = data.message || "Unable to resend OTP.";
-                    if (response.status === 429 && data.retry_after) {
-                        startOtpTimers(0, data.retry_after);
-                    } else {
-                        resendBtn.disabled = false;
-                    }
-                }
-            } catch (error) {
-                message.className = "status-msg error";
-                message.textContent = "Unable to resend OTP right now.";
-                resendBtn.disabled = false;
-            }
-        }
-
         document.getElementById("loginForm").addEventListener(
             "submit",
             async function(event) {
@@ -921,13 +582,12 @@
 
                     const data = await response.json();
 
-                    if (response.ok && data.otp_required) {
-                        message.className = "status-msg info";
-                        message.textContent = data.message || "Verification code sent!";
-                        showOtpStep(data);
-                    } else if (response.ok && data.user) {
+                    if (response.ok && data.user) {
                         message.className = "status-msg success";
                         message.textContent = data.message || "Login successful! Redirecting...";
+                        spinner.style.display = "none";
+                        btnLabel.textContent = "Success!";
+
                         const role = data.user.role;
                         setTimeout(() => {
                             window.location.href = role === "admin"
@@ -950,76 +610,6 @@
                     spinner.style.display = "none";
                     btnLabel.textContent = "Sign In";
                     console.error("Login Error:", error);
-                }
-            }
-        );
-
-        document.getElementById("otpForm").addEventListener(
-            "submit",
-            async function(event) {
-                event.preventDefault();
-
-                const otp = getOtpValue();
-                const message = document.getElementById("message");
-                const submitBtn = document.getElementById("otpSubmitBtn");
-                const spinner = document.getElementById("otpSpinner");
-                const btnLabel = document.getElementById("otpBtnLabel");
-
-                if (otp.length !== 6) {
-                    message.className = "status-msg error";
-                    message.textContent = "Please enter all 6 digits of your OTP code.";
-                    triggerErrorShake();
-                    return;
-                }
-
-                message.className = "status-msg";
-                message.textContent = "";
-                submitBtn.disabled = true;
-                spinner.style.display = "inline-block";
-                btnLabel.textContent = "Verifying...";
-
-                try {
-                    const response = await fetch("/login/verify-otp", {
-                        method: "POST",
-                        headers: {
-                            "Content-Type": "application/json"
-                        },
-                        body: JSON.stringify({ otp: otp })
-                    });
-
-                    const data = await response.json();
-
-                    if (response.ok) {
-                        if (otpExpiryTimer) clearInterval(otpExpiryTimer);
-                        if (otpCooldownTimer) clearInterval(otpCooldownTimer);
-                        message.className = "status-msg success";
-                        message.textContent = data.message || "Login successful! Redirecting...";
-                        spinner.style.display = "none";
-                        btnLabel.textContent = "Verified!";
-
-                        const role = data.user.role;
-                        setTimeout(() => {
-                            if (role === "admin") {
-                                window.location.href = "/admin-dashboard-page";
-                            } else {
-                                window.location.href = "/student-dashboard-page";
-                            }
-                        }, 450);
-                    } else {
-                        message.className = "status-msg error";
-                        message.textContent = data.message || "Invalid OTP code!";
-                        triggerErrorShake();
-                        submitBtn.disabled = false;
-                        spinner.style.display = "none";
-                        btnLabel.textContent = "Verify OTP & Sign In";
-                    }
-                } catch (error) {
-                    message.className = "status-msg error";
-                    message.textContent = "Unable to verify OTP. Please try again.";
-                    triggerErrorShake();
-                    submitBtn.disabled = false;
-                    spinner.style.display = "none";
-                    btnLabel.textContent = "Verify OTP & Sign In";
                 }
             }
         );

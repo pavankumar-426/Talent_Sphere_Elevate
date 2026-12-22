@@ -1001,17 +1001,73 @@
                                     <option value="Hard">Hard</option>
                                 </select>
                             </div>
-                            <div>
-                                <label class="field-label" for="examDateInput">Exam Date</label>
-                                <input id="examDateInput" class="exam-input" type="date" required>
-                            </div>
-                            <div>
-                                <label class="field-label" for="examStartTimeInput">Start Time</label>
-                                <input id="examStartTimeInput" class="exam-input" type="time" required>
-                            </div>
-                            <div>
-                                <label class="field-label" for="examEndTimeInput">End Time</label>
-                                <input id="examEndTimeInput" class="exam-input" type="time" required>
+                            <div class="full-span" style="background:#ffffff;border:1px solid #e2e8f0;border-radius:11px;padding:14px 16px;">
+                                <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px;">
+                                    <div>
+                                        <span class="field-label" style="margin:0;font-size:13px;color:#20243a;">Examination Schedule &amp; Timings</span>
+                                        <span style="font-size:11.5px;color:#777e94;">Type manually (e.g. <code>10:30 AM</code> or <code>14:30</code>) or use dropdowns</span>
+                                    </div>
+                                    <div style="display:inline-flex;background:#f1f5f9;border:1px solid #e2e8f0;border-radius:999px;padding:3px;gap:2px;">
+                                        <button type="button" id="timeModeManualBtn" class="action-btn primary" style="padding:5px 12px;font-size:11.5px;box-shadow:none;" onclick="setTimeInputMode('manual')">Type Manually</button>
+                                        <button type="button" id="timeModeSelectBtn" class="action-btn neutral" style="padding:5px 12px;font-size:11.5px;border-color:transparent;background:transparent;" onclick="setTimeInputMode('select')">Dropdowns</button>
+                                    </div>
+                                </div>
+
+                                <div class="exam-form-grid" style="margin-bottom:10px;">
+                                    <div>
+                                        <label class="field-label" for="examDateInput">Exam Date</label>
+                                        <input id="examDateInput" class="exam-input" type="date" required oninput="updateSchedulePreview()">
+                                    </div>
+
+                                    <div>
+                                        <label class="field-label" for="examStartTimeInput">Start Time (AM / PM)</label>
+                                        <div id="startTimeManualWrap" style="display:flex;gap:6px;align-items:center;">
+                                            <input id="examStartTimeInput" class="exam-input" type="text" placeholder="e.g. 10:00 AM" required oninput="syncTimeInputToDropdowns('start'); updateSchedulePreview()" style="flex:1;">
+                                            <div style="display:inline-flex;border:1px solid #d9dce8;border-radius:8px;overflow:hidden;flex-shrink:0;background:#f8fafc;">
+                                                <button type="button" id="startAmBtn" onclick="setMeridiem('start', 'AM')" style="border:none;padding:9px 10px;font-size:11.5px;font-weight:700;cursor:pointer;background:#4f46e5;color:#ffffff;">AM</button>
+                                                <button type="button" id="startPmBtn" onclick="setMeridiem('start', 'PM')" style="border:none;padding:9px 10px;font-size:11.5px;font-weight:700;cursor:pointer;background:transparent;color:#475569;">PM</button>
+                                            </div>
+                                        </div>
+                                        <div id="startTimeDropdownWrap" style="display:none;gap:6px;margin-top:0;">
+                                            <select id="startHourSel" class="exam-select" style="flex:1;" onchange="syncDropdownsToTimeInput('start')"></select>
+                                            <select id="startMinSel" class="exam-select" style="flex:1;" onchange="syncDropdownsToTimeInput('start')"></select>
+                                            <select id="startAmpmSel" class="exam-select" style="flex:1;" onchange="syncDropdownsToTimeInput('start')">
+                                                <option value="AM">AM</option>
+                                                <option value="PM">PM</option>
+                                            </select>
+                                        </div>
+                                    </div>
+
+                                    <div>
+                                        <label class="field-label" for="examEndTimeInput">End Time (AM / PM)</label>
+                                        <div id="endTimeManualWrap" style="display:flex;gap:6px;align-items:center;">
+                                            <input id="examEndTimeInput" class="exam-input" type="text" placeholder="e.g. 11:30 AM" required oninput="syncTimeInputToDropdowns('end'); updateSchedulePreview()" style="flex:1;">
+                                            <div style="display:inline-flex;border:1px solid #d9dce8;border-radius:8px;overflow:hidden;flex-shrink:0;background:#f8fafc;">
+                                                <button type="button" id="endAmBtn" onclick="setMeridiem('end', 'AM')" style="border:none;padding:9px 10px;font-size:11.5px;font-weight:700;cursor:pointer;background:#4f46e5;color:#ffffff;">AM</button>
+                                                <button type="button" id="endPmBtn" onclick="setMeridiem('end', 'PM')" style="border:none;padding:9px 10px;font-size:11.5px;font-weight:700;cursor:pointer;background:transparent;color:#475569;">PM</button>
+                                            </div>
+                                        </div>
+                                        <div id="endTimeDropdownWrap" style="display:none;gap:6px;margin-top:0;">
+                                            <select id="endHourSel" class="exam-select" style="flex:1;" onchange="syncDropdownsToTimeInput('end')"></select>
+                                            <select id="endMinSel" class="exam-select" style="flex:1;" onchange="syncDropdownsToTimeInput('end')"></select>
+                                            <select id="endAmpmSel" class="exam-select" style="flex:1;" onchange="syncDropdownsToTimeInput('end')">
+                                                <option value="AM">AM</option>
+                                                <option value="PM">PM</option>
+                                            </select>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
+                                    <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
+                                        <span style="font-size:11.5px;color:#64748b;font-weight:600;">Quick fill:</span>
+                                        <button type="button" class="action-btn neutral" style="padding:4px 10px;font-size:11px;" onclick="applySchedulePreset('now_1h')">Start Now (1 hr)</button>
+                                        <button type="button" class="action-btn neutral" style="padding:4px 10px;font-size:11px;" onclick="applySchedulePreset('plus_30m')">End +30m</button>
+                                        <button type="button" class="action-btn neutral" style="padding:4px 10px;font-size:11px;" onclick="applySchedulePreset('plus_1h')">End +1h</button>
+                                        <button type="button" class="action-btn neutral" style="padding:4px 10px;font-size:11px;" onclick="applySchedulePreset('plus_2h')">End +2h</button>
+                                    </div>
+                                    <span id="scheduleLivePreview" style="font-size:12px;font-weight:600;color:#4f46e5;"></span>
+                                </div>
                             </div>
                             <div>
                                 <label class="field-label" for="examDurationInput">Duration (Minutes)</label>
@@ -2188,8 +2244,8 @@ function renderStudentPerformance(students) {
         exams.forEach(exam => {
             const row = document.createElement("tr");
 
-            const startDisplay = exam.start_time ? exam.start_time.replace("T", " ") : "";
-            const endDisplay = exam.end_time ? exam.end_time.replace("T", " ") : "";
+            const startDisplay = formatSchedule12h(exam.start_time);
+            const endDisplay = formatSchedule12h(exam.end_time);
 
             const statusBadgeClass =
                 exam.status === "Published"
@@ -2269,18 +2325,229 @@ function renderStudentPerformance(students) {
         });
     }
 
+    function parseFlexibleTime(raw) {
+        if (!raw || typeof raw !== "string") return null;
+        let s = raw.trim().toUpperCase().replace(/\s+/g, " ").replace(/\./g, ":");
+        let m = s.match(/^(\d{1,2})(?::(\d{2}))?(?::(\d{2}))?\s*(AM|PM)$/);
+        if (m) {
+            let h = parseInt(m[1], 10);
+            const min = parseInt(m[2] || "0", 10);
+            if (h < 1 || h > 12 || min < 0 || min > 59) return null;
+            if (m[4] === "AM") h = h === 12 ? 0 : h;
+            else h = h === 12 ? 12 : h + 12;
+            return { h24: h, min };
+        }
+        m = s.match(/^(\d{1,2}):(\d{2})(?::(\d{2}))?$/);
+        if (m) {
+            const h = parseInt(m[1], 10);
+            const min = parseInt(m[2], 10);
+            if (h < 0 || h > 23 || min < 0 || min > 59) return null;
+            return { h24: h, min };
+        }
+        return null;
+    }
+
+    function to12hParts(h24, min) {
+        const ampm = h24 >= 12 ? "PM" : "AM";
+        const h12 = h24 % 12 === 0 ? 12 : h24 % 12;
+        return { h12, min, ampm };
+    }
+
+    function format12h(h24, min) {
+        const p = to12hParts(h24, min);
+        return `${String(p.h12).padStart(2, "0")}:${String(p.min).padStart(2, "0")} ${p.ampm}`;
+    }
+
+    function format24h(h24, min) {
+        return `${String(h24).padStart(2, "0")}:${String(min).padStart(2, "0")}`;
+    }
+
+    function formatSchedule12h(isoStr) {
+        if (!isoStr) return "";
+        if (!isoStr.includes("T")) return isoStr;
+        const [d, t] = isoStr.split("T");
+        const parsed = parseFlexibleTime(t.slice(0, 5));
+        return parsed ? `${d} · ${format12h(parsed.h24, parsed.min)}` : `${d} ${t}`;
+    }
+
+    let currentTimeInputMode = "manual";
+
+    function initTimeDropdowns() {
+        const hourOpts = Array.from({ length: 12 }, (_, i) => {
+            const val = String(i + 1).padStart(2, "0");
+            return `<option value="${val}">${val}</option>`;
+        }).join("");
+        const minOpts = Array.from({ length: 60 }, (_, i) => {
+            const val = String(i).padStart(2, "0");
+            return `<option value="${val}">${val}</option>`;
+        }).join("");
+        ["startHourSel", "endHourSel"].forEach(id => {
+            const el = document.getElementById(id);
+            if (el) el.innerHTML = hourOpts;
+        });
+        ["startMinSel", "endMinSel"].forEach(id => {
+            const el = document.getElementById(id);
+            if (el) el.innerHTML = minOpts;
+        });
+    }
+
+    function setTimeInputMode(mode) {
+        currentTimeInputMode = mode === "select" ? "select" : "manual";
+        const isManual = currentTimeInputMode === "manual";
+        const manualBtn = document.getElementById("timeModeManualBtn");
+        const selectBtn = document.getElementById("timeModeSelectBtn");
+        if (manualBtn && selectBtn) {
+            manualBtn.className = isManual ? "action-btn primary" : "action-btn neutral";
+            manualBtn.style.background = isManual ? "" : "transparent";
+            manualBtn.style.borderColor = "transparent";
+            selectBtn.className = !isManual ? "action-btn primary" : "action-btn neutral";
+            selectBtn.style.background = !isManual ? "" : "transparent";
+            selectBtn.style.borderColor = "transparent";
+        }
+
+        document.getElementById("startTimeManualWrap").style.display = isManual ? "flex" : "none";
+        document.getElementById("endTimeManualWrap").style.display = isManual ? "flex" : "none";
+        document.getElementById("startTimeDropdownWrap").style.display = isManual ? "none" : "flex";
+        document.getElementById("endTimeDropdownWrap").style.display = isManual ? "none" : "flex";
+
+        if (!isManual) {
+            syncTimeInputToDropdowns("start");
+            syncTimeInputToDropdowns("end");
+        }
+        updateSchedulePreview();
+    }
+
+    function updateMeridiemButtons(which, ampm) {
+        const amBtn = document.getElementById(which + "AmBtn");
+        const pmBtn = document.getElementById(which + "PmBtn");
+        if (!amBtn || !pmBtn) return;
+        const isAm = ampm !== "PM";
+        amBtn.style.background = isAm ? "#4f46e5" : "transparent";
+        amBtn.style.color = isAm ? "#ffffff" : "#475569";
+        pmBtn.style.background = !isAm ? "#4f46e5" : "transparent";
+        pmBtn.style.color = !isAm ? "#ffffff" : "#475569";
+    }
+
+    function setMeridiem(which, ampm) {
+        const input = document.getElementById(which === "start" ? "examStartTimeInput" : "examEndTimeInput");
+        const raw = input.value.trim();
+        updateMeridiemButtons(which, ampm);
+        document.getElementById(which + "AmpmSel").value = ampm;
+
+        if (!raw) {
+            input.value = `09:00 ${ampm}`;
+        } else {
+            const cleaned = raw.toUpperCase().replace(/\s*(AM|PM)\s*$/, "").trim();
+            const parsed = parseFlexibleTime(cleaned);
+            if (parsed) {
+                const p = to12hParts(parsed.h24, parsed.min);
+                input.value = `${String(p.h12).padStart(2, "0")}:${String(p.min).padStart(2, "0")} ${ampm}`;
+            } else {
+                input.value = `${cleaned} ${ampm}`;
+            }
+        }
+        syncTimeInputToDropdowns(which);
+        updateSchedulePreview();
+    }
+
+    function syncTimeInputToDropdowns(which) {
+        const input = document.getElementById(which === "start" ? "examStartTimeInput" : "examEndTimeInput");
+        const parsed = parseFlexibleTime(input.value);
+        if (!parsed) return;
+        const p = to12hParts(parsed.h24, parsed.min);
+        document.getElementById(which + "HourSel").value = String(p.h12).padStart(2, "0");
+        document.getElementById(which + "MinSel").value = String(p.min).padStart(2, "0");
+        document.getElementById(which + "AmpmSel").value = p.ampm;
+        updateMeridiemButtons(which, p.ampm);
+    }
+
+    function syncDropdownsToTimeInput(which) {
+        const h = document.getElementById(which + "HourSel").value;
+        const m = document.getElementById(which + "MinSel").value;
+        const ap = document.getElementById(which + "AmpmSel").value;
+        const input = document.getElementById(which === "start" ? "examStartTimeInput" : "examEndTimeInput");
+        input.value = `${h}:${m} ${ap}`;
+        updateMeridiemButtons(which, ap);
+        updateSchedulePreview();
+    }
+
+    function applySchedulePreset(kind) {
+        const dateEl = document.getElementById("examDateInput");
+        const startEl = document.getElementById("examStartTimeInput");
+        const endEl = document.getElementById("examEndTimeInput");
+        const now = new Date();
+        const pad = n => String(n).padStart(2, "0");
+
+        if (kind === "now_1h") {
+            dateEl.value = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
+            const endDt = new Date(now.getTime() + 60 * 60000);
+            startEl.value = format12h(now.getHours(), now.getMinutes());
+            endEl.value = format12h(endDt.getHours(), endDt.getMinutes());
+        } else {
+            const parsedStart = parseFlexibleTime(startEl.value) || { h24: now.getHours(), min: now.getMinutes() };
+            if (!startEl.value) startEl.value = format12h(parsedStart.h24, parsedStart.min);
+            if (!dateEl.value) dateEl.value = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
+            const addMins = kind === "plus_30m" ? 30 : kind === "plus_2h" ? 120 : 60;
+            const totalMins = (parsedStart.h24 * 60 + parsedStart.min + addMins) % 1440;
+            endEl.value = format12h(Math.floor(totalMins / 60), totalMins % 60);
+        }
+        syncTimeInputToDropdowns("start");
+        syncTimeInputToDropdowns("end");
+        updateSchedulePreview();
+    }
+
+    function updateSchedulePreview() {
+        const preview = document.getElementById("scheduleLivePreview");
+        if (!preview) return;
+        const d = document.getElementById("examDateInput").value;
+        const sVal = document.getElementById("examStartTimeInput").value;
+        const eVal = document.getElementById("examEndTimeInput").value;
+
+        if (!sVal && !eVal) {
+            preview.textContent = "";
+            return;
+        }
+        const ps = parseFlexibleTime(sVal);
+        const pe = parseFlexibleTime(eVal);
+        if (!ps || !pe) {
+            preview.style.color = "#d34343";
+            preview.textContent = "Enter valid time (e.g. 10:30 AM or 14:30)";
+            return;
+        }
+        const diff = (pe.h24 * 60 + pe.min) - (ps.h24 * 60 + ps.min);
+        if (diff <= 0) {
+            preview.style.color = "#d34343";
+            preview.textContent = "End time must be after start time";
+            return;
+        }
+        preview.style.color = "#047857";
+        preview.textContent = `✓ ${d ? d + " · " : ""}${format12h(ps.h24, ps.min)} – ${format12h(pe.h24, pe.min)} (${diff} min window)`;
+    }
+
+    initTimeDropdowns();
+
     async function saveAdminExam(event) {
         event.preventDefault();
         const msgEl = document.getElementById("adminExamMessage");
         msgEl.textContent = "";
+
+        const rawStart = document.getElementById("examStartTimeInput").value.trim();
+        const rawEnd = document.getElementById("examEndTimeInput").value.trim();
+        const parsedStart = parseFlexibleTime(rawStart);
+        const parsedEnd = parseFlexibleTime(rawEnd);
+        if (!parsedStart || !parsedEnd) {
+            msgEl.style.color = "#d34343";
+            msgEl.textContent = "Please enter valid Start and End times (e.g. 10:30 AM or 14:30).";
+            return;
+        }
 
         const payload = {
             exam_title: document.getElementById("examTitleInput").value.trim(),
             subject: document.getElementById("examSubjectInput").value.trim(),
             difficulty: document.getElementById("examDifficultyInput").value,
             exam_date: document.getElementById("examDateInput").value,
-            start_time: document.getElementById("examStartTimeInput").value,
-            end_time: document.getElementById("examEndTimeInput").value,
+            start_time: format24h(parsedStart.h24, parsedStart.min),
+            end_time: format24h(parsedEnd.h24, parsedEnd.min),
             duration_minutes: Number(document.getElementById("examDurationInput").value),
             description: document.getElementById("examDescInput").value.trim()
         };
@@ -2334,12 +2601,17 @@ function renderStudentPerformance(students) {
         if (exam.start_time && exam.start_time.includes("T")) {
             const [d, t] = exam.start_time.split("T");
             document.getElementById("examDateInput").value = d;
-            document.getElementById("examStartTimeInput").value = t.slice(0, 5);
+            const ps = parseFlexibleTime(t.slice(0, 5));
+            document.getElementById("examStartTimeInput").value = ps ? format12h(ps.h24, ps.min) : t.slice(0, 5);
+            syncTimeInputToDropdowns("start");
         }
         if (exam.end_time && exam.end_time.includes("T")) {
             const [, tEnd] = exam.end_time.split("T");
-            document.getElementById("examEndTimeInput").value = tEnd.slice(0, 5);
+            const pe = parseFlexibleTime(tEnd.slice(0, 5));
+            document.getElementById("examEndTimeInput").value = pe ? format12h(pe.h24, pe.min) : tEnd.slice(0, 5);
+            syncTimeInputToDropdowns("end");
         }
+        updateSchedulePreview();
 
         scrollToSection("adminExamsSection");
     }
@@ -2354,6 +2626,7 @@ function renderStudentPerformance(students) {
         document.getElementById("cancelExamEditBtn").style.display = "none";
         document.getElementById("inlineCustomQuestionsWrap").style.display = "block";
         document.getElementById("inlineCustomQuestionsList").innerHTML = "";
+        updateSchedulePreview();
         if (!keepMessage) {
             document.getElementById("adminExamMessage").textContent = "";
         }
@@ -2626,7 +2899,7 @@ function renderStudentPerformance(students) {
                     <div class="user-email">${escapeHTML(sub.student_email)}</div>
                 </td>
                 <td>${escapeHTML(sub.status)}</td>
-                <td>${escapeHTML(sub.submitted_at ? sub.submitted_at.replace("T", " ") : "In Progress")}</td>
+                <td>${escapeHTML(sub.submitted_at ? formatSchedule12h(sub.submitted_at) : "In Progress")}</td>
                 <td>${escapeHTML(sub.obtained_marks)} / ${escapeHTML(sub.total_marks)}</td>
                 <td class="score">${escapeHTML(sub.percentage)}%</td>
                 <td>${escapeHTML(sub.result_status)}</td>

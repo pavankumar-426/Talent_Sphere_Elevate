@@ -33,32 +33,10 @@ def run_tests():
         student_client = flask_app.test_client()
         student2_client = flask_app.test_client()
 
-        def login_with_otp(client, email, password):
-            step1 = client.post("/login", json={"email": email, "password": password})
-            assert step1.status_code == 200, step1.get_json()
-            step1_data = step1.get_json()
-            assert step1_data["otp_required"] is True
-            assert "dev_otp" in step1_data, "Expected dev_otp in test environment without SMTP"
-            # Before OTP verification, protected routes must remain unauthorized
-            assert client.get("/dashboard").status_code == 401
-            otp_code = step1_data["dev_otp"]
-            step2 = client.post("/login/verify-otp", json={"otp": otp_code})
-            assert step2.status_code == 200, step2.get_json()
-            return otp_code
-
-        # Verify wrong OTP is rejected and valid OTP completes login
-        s1 = admin_client.post("/login", json={"email": "admin_test@example.com", "password": "Admin@123"})
-        assert s1.status_code == 200
-        assert admin_client.get("/admin/dashboard").status_code == 401
-        real_admin_otp = s1.get_json()["dev_otp"]
-        wrong_otp = "000000" if real_admin_otp != "000000" else "999999"
-        assert admin_client.post("/login/verify-otp", json={"otp": wrong_otp}).status_code == 401
-        assert admin_client.post("/login/verify-otp", json={"otp": real_admin_otp}).status_code == 200
-        # Replay of used OTP must fail
-        assert admin_client.post("/login/verify-otp", json={"otp": real_admin_otp}).status_code == 401
-
-        login_with_otp(student_client, "student1@example.com", "Student@123")
-        login_with_otp(student2_client, "student2@example.com", "Student@123")
+        # Login admin and students directly
+        assert admin_client.post("/login", json={"email": "admin_test@example.com", "password": "Admin@123"}).status_code == 200
+        assert student_client.post("/login", json={"email": "student1@example.com", "password": "Student@123"}).status_code == 200
+        assert student2_client.post("/login", json={"email": "student2@example.com", "password": "Student@123"}).status_code == 200
 
         # RBAC checks: student cannot create/list admin exams
         assert student_client.get("/admin/exams").status_code == 403
