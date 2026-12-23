@@ -29,48 +29,124 @@
     }
 
     .sidebar {
-        width: 245px;
+        width: 255px;
         background: linear-gradient(180deg, #0f172a 0%, #1e1b4b 100%);
         position: sticky;
         top: 0;
         height: 100vh;
         overflow-y: auto;
         color: white;
-        padding: 28px 18px;
+        padding: 24px 16px;
         flex-shrink: 0;
+        display: flex;
+        flex-direction: column;
+        z-index: 60;
+        transition: transform 0.25s ease;
+    }
+
+    .sidebar-top-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 24px;
+        padding: 0 6px;
     }
 
     .logo {
-        font-size: 21px;
-        font-weight: bold;
-        margin-bottom: 45px;
-        line-height: 1.5;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        font-size: 16px;
+        font-weight: 800;
+        line-height: 1.25;
+        color: #ffffff;
     }
 
     .logo span {
         color: #a99aff;
     }
 
+    .sidebar-close-btn {
+        display: none;
+        background: rgba(255, 255, 255, 0.12);
+        color: #ffffff;
+        border: none;
+        width: 32px;
+        height: 32px;
+        border-radius: 9px;
+        cursor: pointer;
+        font-size: 16px;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .sidebar-backdrop {
+        display: none;
+        position: fixed;
+        inset: 0;
+        background: rgba(15, 23, 42, 0.52);
+        z-index: 50;
+    }
+
+    .sidebar-backdrop.open {
+        display: block;
+    }
+
     .menu-title {
         color: #929ab5;
-        font-size: 11px;
-        letter-spacing: 1px;
-        margin: 25px 12px 12px;
+        font-size: 10.5px;
+        font-weight: 700;
+        letter-spacing: 1.2px;
+        margin: 18px 12px 10px;
+        text-transform: uppercase;
     }
 
     .menu-item {
+        width: 100%;
         display: flex;
         align-items: center;
-        gap: 6px;
-        padding: 12px 14px;
-        margin-bottom: 6px;
+        justify-content: space-between;
+        gap: 8px;
+        padding: 11px 13px;
+        margin-bottom: 5px;
         border-radius: 11px;
         color: #cbd5e1;
         cursor: pointer;
         font-size: 13.5px;
         font-weight: 600;
+        background: transparent;
         border: 1px solid transparent;
+        text-align: left;
         transition: all 0.2s ease;
+    }
+
+    .menu-item .menu-label {
+        display: flex;
+        align-items: center;
+        gap: 9px;
+        min-width: 0;
+    }
+
+    .menu-item .menu-icon {
+        width: 20px;
+        text-align: center;
+        font-size: 15px;
+        flex-shrink: 0;
+    }
+
+    .menu-badge {
+        font-size: 11px;
+        font-weight: 700;
+        padding: 2px 8px;
+        border-radius: 999px;
+        background: rgba(255, 255, 255, 0.12);
+        color: #e0e7ff;
+        flex-shrink: 0;
+    }
+
+    .menu-item.active .menu-badge {
+        background: rgba(255, 255, 255, 0.24);
+        color: #ffffff;
     }
 
     .menu-item:hover {
@@ -86,22 +162,204 @@
         box-shadow: 0 8px 18px rgba(79, 70, 229, 0.35);
     }
 
+    .sidebar-footer {
+        margin-top: auto;
+        padding-top: 16px;
+        border-top: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .side-logout-btn {
+        width: 100%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        padding: 10px 14px;
+        border-radius: 999px;
+        background: rgba(244, 63, 94, 0.14);
+        border: 1.5px solid rgba(251, 113, 133, 0.35);
+        color: #fecdd3;
+        font-size: 13px;
+        font-weight: 700;
+        cursor: pointer;
+        transition: all 0.18s ease;
+    }
+
+    .side-logout-btn:hover {
+        background: linear-gradient(135deg, #e11d48, #dc2626);
+        border-color: transparent;
+        color: #ffffff;
+        transform: translateY(-1px);
+    }
+
     .main {
         flex: 1;
         min-width: 0;
+        display: flex;
+        flex-direction: column;
     }
 
     .topbar {
-        background: white;
-        padding: 20px 30px;
+        position: sticky;
+        top: 0;
+        z-index: 40;
+        background: rgba(255, 255, 255, 0.94);
+        backdrop-filter: blur(10px);
+        padding: 15px 30px;
         display: flex;
         justify-content: space-between;
         align-items: center;
+        gap: 12px;
         border-bottom: 1px solid #ececf3;
     }
 
+    .topbar-left {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        min-width: 0;
+    }
+
+    .mobile-menu-btn {
+        display: none;
+        width: 38px;
+        height: 38px;
+        border-radius: 10px;
+        border: 1.5px solid #e2e8f0;
+        background: #f8fafc;
+        color: #1e293b;
+        font-size: 18px;
+        cursor: pointer;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+    }
+
     .topbar h2 {
-        font-size: 21px;
+        font-size: 19px;
+        color: #0f172a;
+        line-height: 1.2;
+    }
+
+    .topbar-subtitle {
+        font-size: 12px;
+        color: #777e94;
+        margin-top: 2px;
+    }
+
+    .admin-toast {
+        display: none;
+        margin-bottom: 16px;
+        padding: 11px 15px;
+        border-radius: 11px;
+        font-size: 13px;
+        font-weight: 600;
+        background: #ecfdf5;
+        color: #047857;
+        border: 1px solid #a7f3d0;
+    }
+
+    .admin-view {
+        animation: viewFadeIn 0.22s ease both;
+    }
+
+    @keyframes viewFadeIn {
+        from { opacity: 0; transform: translateY(8px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* OVERVIEW QUICK-ACCESS HUB */
+    .quick-hub-header {
+        margin: 8px 0 16px;
+    }
+
+    .quick-hub-header h2 {
+        font-size: 17px;
+        font-weight: 800;
+        color: #1e2438;
+    }
+
+    .quick-hub-header p {
+        font-size: 13px;
+        color: #7b8299;
+        margin-top: 3px;
+    }
+
+    .quick-hub-grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 18px;
+        margin-bottom: 24px;
+    }
+
+    .hub-card {
+        background: #ffffff;
+        border: 1px solid #e7eaf3;
+        border-radius: 14px;
+        padding: 20px;
+        text-align: left;
+        cursor: pointer;
+        box-shadow: 0 6px 20px rgba(15, 23, 42, 0.04);
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        gap: 14px;
+        transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+    }
+
+    .hub-card:hover {
+        transform: translateY(-3px);
+        border-color: #a5b4fc;
+        box-shadow: 0 14px 28px rgba(79, 70, 229, 0.1);
+    }
+
+    .hub-card-top {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        gap: 10px;
+    }
+
+    .hub-card-icon {
+        width: 42px;
+        height: 42px;
+        border-radius: 11px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 19px;
+        flex-shrink: 0;
+    }
+
+    .hub-card-pill {
+        font-size: 11px;
+        font-weight: 700;
+        padding: 4px 10px;
+        border-radius: 999px;
+        background: #f1f5f9;
+        color: #475569;
+    }
+
+    .hub-card h3 {
+        font-size: 15.5px;
+        font-weight: 800;
+        color: #1e2438;
+        margin-bottom: 5px;
+    }
+
+    .hub-card p {
+        font-size: 12.5px;
+        color: #6b7280;
+        line-height: 1.5;
+    }
+
+    .hub-card-action {
+        font-size: 12.5px;
+        font-weight: 700;
+        color: #4f46e5;
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
     }
 
     .admin-label {
@@ -491,25 +749,46 @@
             grid-template-columns: repeat(2, 1fr);
         }
 
+        .quick-hub-grid {
+            grid-template-columns: repeat(2, 1fr);
+        }
+
         .analytics-grid {
             grid-template-columns: 1fr;
         }
     }
 
-    @media(max-width: 650px) {
+    @media(max-width: 850px) {
         .sidebar {
-            display: none;
+            position: fixed;
+            left: 0;
+            top: 0;
+            bottom: 0;
+            transform: translateX(-100%);
+            box-shadow: 12px 0 36px rgba(15, 23, 42, 0.38);
         }
 
+        .sidebar.open {
+            transform: translateX(0);
+        }
+
+        .sidebar-close-btn,
+        .mobile-menu-btn {
+            display: inline-flex;
+        }
+    }
+
+    @media(max-width: 650px) {
         .content {
             padding: 18px;
         }
 
         .topbar {
-            padding: 17px;
+            padding: 14px 16px;
         }
 
-        .stats-grid {
+        .stats-grid,
+        .quick-hub-grid {
             grid-template-columns: 1fr;
         }
 
@@ -667,61 +946,72 @@
 
     <body>
 
+    <div class="sidebar-backdrop" id="adminSidebarBackdrop" onclick="closeAdminMobileSidebar()"></div>
+
     <div class="layout">
 
         <!-- SIDEBAR -->
-        <aside class="sidebar">
+        <aside class="sidebar" id="adminSidebar">
 
-            <div class="logo">
-                Talent Sphere<br>
-                <span>Elevate.</span>
+            <div class="sidebar-top-row">
+                <div class="logo">
+                    <img src="{{ url_for('static', filename='favicon.svg') }}" alt="Talent Sphere Elevate" width="34" height="34" style="border-radius:10px;display:block;flex-shrink:0;">
+                    <div>Talent Sphere<br><span>Elevate.</span></div>
+                </div>
+                <button type="button" class="sidebar-close-btn" aria-label="Close menu" onclick="closeAdminMobileSidebar()">✕</button>
             </div>
 
             <p class="menu-title">MAIN MENU</p>
 
-            <div class="menu-item active" onclick="window.scrollTo({ top: 0, behavior: 'smooth' })">
-                ◫ &nbsp; Dashboard
-            </div>
+            <button type="button" class="menu-item active" data-tab="overview" onclick="switchAdminTab('overview')">
+                <span class="menu-label"><span class="menu-icon">◫</span><span>Dashboard</span></span>
+            </button>
 
-            <div class="menu-item"
-                onclick="scrollToSection('analyticsSection')">
-                ◷ &nbsp; Performance Analytics
-            </div>
+            <button type="button" class="menu-item" data-tab="analytics" onclick="switchAdminTab('analytics')">
+                <span class="menu-label"><span class="menu-icon">◷</span><span>Performance Analytics</span></span>
+            </button>
 
-            <div class="menu-item"
-                onclick="scrollToSection('studentPerformanceSection')">
-                ♙ &nbsp; Student Performance
-            </div>
+            <button type="button" class="menu-item" data-tab="student-performance" onclick="switchAdminTab('student-performance')">
+                <span class="menu-label"><span class="menu-icon">🎓</span><span>Student Performance</span></span>
+            </button>
 
-            <div class="menu-item"
-                onclick="scrollToSection('usersSection')">
-                ♙ &nbsp; User Management
-            </div>
+            <button type="button" id="usersMenu" class="menu-item" data-tab="users" onclick="switchAdminTab('users')">
+                <span class="menu-label"><span class="menu-icon">♙</span><span>User Management</span></span>
+                <span class="menu-badge" id="menuUsersCount">--</span>
+            </button>
 
-            <div class="menu-item"
-                onclick="scrollToSection('examsSection')">
-                ▤ &nbsp; Exam Activity
-            </div>
+            <button type="button" class="menu-item" data-tab="exam-activity" onclick="switchAdminTab('exam-activity')">
+                <span class="menu-label"><span class="menu-icon">▤</span><span>Exam Activity</span></span>
+                <span class="menu-badge" id="menuExamsCount">--</span>
+            </button>
 
-            <div class="menu-item"
-                onclick="scrollToSection('adminExamsSection')">
-                ✎ &nbsp; Online Examinations
-            </div>
+            <button type="button" id="onlineExamsMenu" class="menu-item" data-tab="online-exams" onclick="switchAdminTab('online-exams')">
+                <span class="menu-label"><span class="menu-icon">✎</span><span>Online Examinations</span></span>
+                <span class="menu-badge" id="menuScheduledCount">--</span>
+            </button>
 
-            <div id="adminManagementMenu" class="menu-item" style="display:none;"
-                onclick="scrollToSection('adminManagementSection')">
-                🛡 &nbsp; Admin Management
-            </div>
+            <button type="button" id="adminManagementMenu" class="menu-item" data-tab="admin-management" style="display:none;"
+                onclick="switchAdminTab('admin-management')">
+                <span class="menu-label"><span class="menu-icon">🛡</span><span>Admin Management</span></span>
+                <span class="menu-badge" id="menuAdminsCount">--</span>
+            </button>
 
-            <div id="adminCoursesMenu" class="menu-item"
-                onclick="scrollToSection('adminCoursesSection')">
-                📚 &nbsp; Courses Upload
-            </div>
+            <button type="button" id="adminCoursesMenu" class="menu-item" data-tab="courses"
+                onclick="switchAdminTab('courses')">
+                <span class="menu-label"><span class="menu-icon">📚</span><span>Courses Upload</span></span>
+                <span class="menu-badge" id="menuCoursesCount">--</span>
+            </button>
 
             <p class="menu-title">SYSTEM</p>
 
-            <div class="menu-item" onclick="loadDashboard()">
-                ↻ &nbsp; Refresh Data
+            <button type="button" class="menu-item" onclick="refreshAdminDashboard(this)">
+                <span class="menu-label"><span class="menu-icon">↻</span><span>Refresh Data</span></span>
+            </button>
+
+            <div class="sidebar-footer">
+                <button type="button" class="side-logout-btn" onclick="logout()">
+                    ⎋ &nbsp; Logout
+                </button>
             </div>
 
         </aside>
@@ -730,7 +1020,13 @@
         <main class="main">
 
             <header class="topbar">
-                <h2>Admin Dashboard</h2>
+                <div class="topbar-left">
+                    <button type="button" class="mobile-menu-btn" aria-label="Open menu" onclick="openAdminMobileSidebar()">☰</button>
+                    <div>
+                        <h2 id="adminActiveViewTitle">Admin Dashboard</h2>
+                        <div class="topbar-subtitle" id="adminActiveViewSubtitle">Overview of platform metrics &amp; quick access</div>
+                    </div>
+                </div>
                 <div style="display:flex;align-items:center;gap:12px;">
                     <span id="adminRoleBadge" class="admin-label">● Administrator</span>
                     <button class="action-btn deactivate" onclick="logout()">Logout</button>
@@ -739,54 +1035,154 @@
 
             <div class="content">
 
-                <div class="welcome">
-                    <h1>Welcome back, <span id="adminName">Admin</span> 👋</h1>
-                    <p>Here's what's happening on your platform today.</p>
-                </div>
+                <div id="adminRefreshToast" class="admin-toast"></div>
 
-                <!-- STATISTICS -->
-                <div class="stats-grid">
+                <!-- OVERVIEW / DASHBOARD HOME VIEW -->
+                <section id="adminOverviewSection" class="admin-view">
 
-                    <div class="stat-card">
-                        <div class="stat-top">
-                            <p>Total Users</p>
-                            <div class="stat-icon purple">♙</div>
-                        </div>
-                        <h2 id="totalUsers">--</h2>
-                        <div class="stat-note">All registered accounts</div>
+                    <div class="welcome">
+                        <h1>Welcome back, <span id="adminName">Admin</span> 👋</h1>
+                        <p>Select any feature from the left menu or jump straight in from the quick access cards below.</p>
                     </div>
 
-                    <div class="stat-card">
-                        <div class="stat-top">
-                            <p>Total Students</p>
-                            <div class="stat-icon blue">🎓</div>
+                    <!-- STATISTICS -->
+                    <div class="stats-grid">
+
+                        <div class="stat-card">
+                            <div class="stat-top">
+                                <p>Total Users</p>
+                                <div class="stat-icon purple">♙</div>
+                            </div>
+                            <h2 id="totalUsers">--</h2>
+                            <div class="stat-note">All registered accounts</div>
                         </div>
-                        <h2 id="totalStudents">--</h2>
-                        <div class="stat-note">Student accounts</div>
+
+                        <div class="stat-card">
+                            <div class="stat-top">
+                                <p>Total Students</p>
+                                <div class="stat-icon blue">🎓</div>
+                            </div>
+                            <h2 id="totalStudents">--</h2>
+                            <div class="stat-note">Student accounts</div>
+                        </div>
+
+                        <div class="stat-card">
+                            <div class="stat-top">
+                                <p>Total Exams</p>
+                                <div class="stat-icon green">📝</div>
+                            </div>
+                            <h2 id="totalExams">--</h2>
+                            <div class="stat-note">Submitted examinations</div>
+                        </div>
+
+                        <div class="stat-card">
+                            <div class="stat-top">
+                                <p>Average Score</p>
+                                <div class="stat-icon orange">📊</div>
+                            </div>
+                            <h2 id="averageScore">--</h2>
+                            <div class="stat-note">Average examination score</div>
+                        </div>
+
                     </div>
 
-                    <div class="stat-card">
-                        <div class="stat-top">
-                            <p>Total Exams</p>
-                            <div class="stat-icon green">📝</div>
-                        </div>
-                        <h2 id="totalExams">--</h2>
-                        <div class="stat-note">Submitted examinations</div>
+                    <div class="quick-hub-header">
+                        <h2>Quick Access</h2>
+                        <p>Click any module below to open its dedicated management view.</p>
                     </div>
 
-                    <div class="stat-card">
-                        <div class="stat-top">
-                            <p>Average Score</p>
-                            <div class="stat-icon orange">📊</div>
-                        </div>
-                        <h2 id="averageScore">--</h2>
-                        <div class="stat-note">Average examination score</div>
+                    <div class="quick-hub-grid">
+
+                        <button type="button" class="hub-card" onclick="switchAdminTab('analytics')">
+                            <div>
+                                <div class="hub-card-top">
+                                    <div class="hub-card-icon purple">◷</div>
+                                    <span class="hub-card-pill">Charts</span>
+                                </div>
+                                <h3 style="margin-top:14px;">Performance Analytics</h3>
+                                <p>Explore score trends and student performance distribution charts.</p>
+                            </div>
+                            <span class="hub-card-action">Open Analytics →</span>
+                        </button>
+
+                        <button type="button" class="hub-card" onclick="switchAdminTab('student-performance')">
+                            <div>
+                                <div class="hub-card-top">
+                                    <div class="hub-card-icon blue">🎓</div>
+                                    <span class="hub-card-pill" id="hubStudentsPill">-- students</span>
+                                </div>
+                                <h3 style="margin-top:14px;">Student Performance</h3>
+                                <p>Inspect individual averages, highest scores, and performance status.</p>
+                            </div>
+                            <span class="hub-card-action">View Students →</span>
+                        </button>
+
+                        <button type="button" class="hub-card" id="hubUsersCard" onclick="switchAdminTab('users')">
+                            <div>
+                                <div class="hub-card-top">
+                                    <div class="hub-card-icon purple">♙</div>
+                                    <span class="hub-card-pill" id="hubUsersPill">-- accounts</span>
+                                </div>
+                                <h3 style="margin-top:14px;">User Management</h3>
+                                <p>Search registered accounts and activate or deactivate users.</p>
+                            </div>
+                            <span class="hub-card-action">Manage Users →</span>
+                        </button>
+
+                        <button type="button" class="hub-card" onclick="switchAdminTab('exam-activity')">
+                            <div>
+                                <div class="hub-card-top">
+                                    <div class="hub-card-icon green">▤</div>
+                                    <span class="hub-card-pill" id="hubActivityPill">-- submitted</span>
+                                </div>
+                                <h3 style="margin-top:14px;">Exam Activity</h3>
+                                <p>Review the latest student examination submissions and scores.</p>
+                            </div>
+                            <span class="hub-card-action">View Activity →</span>
+                        </button>
+
+                        <button type="button" class="hub-card" id="hubOnlineExamsCard" onclick="switchAdminTab('online-exams')">
+                            <div>
+                                <div class="hub-card-top">
+                                    <div class="hub-card-icon orange">✎</div>
+                                    <span class="hub-card-pill" id="hubScheduledPill">-- exams</span>
+                                </div>
+                                <h3 style="margin-top:14px;">Online Examinations</h3>
+                                <p>Create scheduled exams, manage questions, and publish results.</p>
+                            </div>
+                            <span class="hub-card-action">Manage Exams →</span>
+                        </button>
+
+                        <button type="button" class="hub-card" id="hubAdminMgmtCard" style="display:none;" onclick="switchAdminTab('admin-management')">
+                            <div>
+                                <div class="hub-card-top">
+                                    <div class="hub-card-icon purple">🛡</div>
+                                    <span class="hub-card-pill" id="hubAdminsPill">-- admins</span>
+                                </div>
+                                <h3 style="margin-top:14px;">Admin Management</h3>
+                                <p>Create admin accounts, assign permissions, and inspect audit logs.</p>
+                            </div>
+                            <span class="hub-card-action">Manage Admins →</span>
+                        </button>
+
+                        <button type="button" class="hub-card" id="hubCoursesCard" onclick="switchAdminTab('courses')">
+                            <div>
+                                <div class="hub-card-top">
+                                    <div class="hub-card-icon blue">📚</div>
+                                    <span class="hub-card-pill" id="hubCoursesPill">-- courses</span>
+                                </div>
+                                <h3 style="margin-top:14px;">Courses Upload</h3>
+                                <p>Upload study materials, links, and publish courses to students.</p>
+                            </div>
+                            <span class="hub-card-action">Manage Courses →</span>
+                        </button>
+
                     </div>
 
-                </div>
+                </section>
 
                 <!-- PERFORMANCE ANALYTICS -->
-                <section id="analyticsSection">
+                <section id="analyticsSection" class="admin-view" style="display:none;">
 
                     <div class="panel-header">
                         <div>
@@ -846,7 +1242,7 @@
                 </section>
 
                 <!-- STUDENT PERFORMANCE OVERVIEW -->
-                <section class="panel" id="studentPerformanceSection">
+                <section class="panel admin-view" id="studentPerformanceSection" style="display:none;">
 
                     <div class="panel-header">
                         <div>
@@ -883,7 +1279,7 @@
                 </section>
 
                 <!-- USER MANAGEMENT -->
-                <section class="panel" id="usersSection">
+                <section class="panel admin-view" id="usersSection" style="display:none;">
 
                     <div class="panel-header">
 
@@ -934,7 +1330,7 @@
                 </section>
 
                 <!-- RECENT EXAM ACTIVITY -->
-                <section class="panel" id="examsSection">
+                <section class="panel admin-view" id="examsSection" style="display:none;">
 
                     <div class="panel-header">
                         <div>
@@ -972,7 +1368,7 @@
                 </section>
 
                 <!-- ADMIN: ONLINE EXAMINATION MANAGEMENT -->
-                <section class="panel" id="adminExamsSection">
+                <section class="panel admin-view" id="adminExamsSection" style="display:none;">
 
                     <div class="panel-header">
                         <div>
@@ -1225,7 +1621,7 @@
                 </div>
 
                 <!-- SUPER ADMIN: ADMIN ACCOUNT MANAGEMENT & AUDIT LOGS -->
-                <section class="panel" id="adminManagementSection" style="display:none;">
+                <section class="panel admin-view" id="adminManagementSection" style="display:none;">
 
                     <div class="panel-header">
                         <div>
@@ -1369,7 +1765,7 @@
                 </div>
 
                 <!-- ADMIN: COURSE UPLOAD & MANAGEMENT -->
-                <section class="panel" id="adminCoursesSection">
+                <section class="panel admin-view" id="adminCoursesSection" style="display:none;">
 
                     <div class="panel-header">
                         <div>
@@ -1473,14 +1869,138 @@
     let performanceDistributionChart = null;
 
 
-    // SCROLL NAVIGATION
+    // SIDEBAR TAB NAVIGATION
 
-    function scrollToSection(sectionId) {
+    const ADMIN_TAB_META = {
+        "overview": {
+            title: "Admin Dashboard",
+            subtitle: "Overview of platform metrics & quick access",
+            sectionId: "adminOverviewSection"
+        },
+        "analytics": {
+            title: "Performance Analytics",
+            subtitle: "Visual analysis of examination score trends & distribution",
+            sectionId: "analyticsSection"
+        },
+        "student-performance": {
+            title: "Student Performance",
+            subtitle: "Individual student examination performance overview",
+            sectionId: "studentPerformanceSection"
+        },
+        "users": {
+            title: "User Management",
+            subtitle: "Search registered users and manage account status",
+            sectionId: "usersSection"
+        },
+        "exam-activity": {
+            title: "Exam Activity",
+            subtitle: "Latest student examination submissions",
+            sectionId: "examsSection"
+        },
+        "online-exams": {
+            title: "Online Examinations",
+            subtitle: "Create, schedule, manage questions, and publish results",
+            sectionId: "adminExamsSection"
+        },
+        "admin-management": {
+            title: "Admin Management",
+            subtitle: "Super Admin control center & audit logs",
+            sectionId: "adminManagementSection"
+        },
+        "courses": {
+            title: "Courses Upload",
+            subtitle: "Upload courses, study materials, and external links",
+            sectionId: "adminCoursesSection"
+        }
+    };
 
-        document.getElementById(sectionId).scrollIntoView({
-            behavior: "smooth"
+    let activeAdminTab = "overview";
+
+    function openAdminMobileSidebar() {
+        document.getElementById("adminSidebar").classList.add("open");
+        document.getElementById("adminSidebarBackdrop").classList.add("open");
+    }
+
+    function closeAdminMobileSidebar() {
+        document.getElementById("adminSidebar").classList.remove("open");
+        document.getElementById("adminSidebarBackdrop").classList.remove("open");
+    }
+
+    function isAdminTabAllowed(tabKey) {
+        if (!ADMIN_TAB_META[tabKey]) return false;
+        if (!currentAdminRole) return true;
+        const isSuper = currentAdminRole === "super_admin";
+        if (tabKey === "admin-management") return isSuper;
+        if (tabKey === "users") return isSuper || currentAdminPermissions.includes("manage_users");
+        if (tabKey === "online-exams" || tabKey === "courses") return isSuper || currentAdminPermissions.includes("manage_exams");
+        return true;
+    }
+
+    function switchAdminTab(tabKey, updateHash = true) {
+        const targetTab = isAdminTabAllowed(tabKey) ? tabKey : "overview";
+        activeAdminTab = targetTab;
+
+        // Highlight active sidebar item
+        document.querySelectorAll(".sidebar .menu-item[data-tab]").forEach(item => {
+            item.classList.toggle("active", item.dataset.tab === targetTab);
         });
 
+        // Update topbar title & subtitle
+        const meta = ADMIN_TAB_META[targetTab];
+        const titleEl = document.getElementById("adminActiveViewTitle");
+        const subtitleEl = document.getElementById("adminActiveViewSubtitle");
+        if (titleEl) titleEl.textContent = meta.title;
+        if (subtitleEl) subtitleEl.textContent = meta.subtitle;
+
+        // Show ONLY the selected feature view
+        Object.values(ADMIN_TAB_META).forEach(entry => {
+            const el = document.getElementById(entry.sectionId);
+            if (el) el.style.display = entry.sectionId === meta.sectionId ? "block" : "none";
+        });
+
+        // Keep Chart.js responsive after revealing the analytics tab
+        if (targetTab === "analytics") {
+            requestAnimationFrame(() => {
+                if (scoreTrendChart) scoreTrendChart.resize();
+                if (performanceDistributionChart) performanceDistributionChart.resize();
+            });
+        }
+
+        if (updateHash && window.location.hash !== "#" + targetTab) {
+            history.replaceState(null, "", "#" + targetTab);
+        }
+
+        closeAdminMobileSidebar();
+        window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function scrollToSection(sectionId) {
+        const match = Object.entries(ADMIN_TAB_META).find(([, meta]) => meta.sectionId === sectionId);
+        if (match) {
+            switchAdminTab(match[0]);
+        }
+    }
+
+    function applyInitialAdminTabFromHash() {
+        const hash = window.location.hash.replace(/^#/, "");
+        if (hash && ADMIN_TAB_META[hash]) {
+            switchAdminTab(hash, false);
+        } else {
+            switchAdminTab("overview", false);
+        }
+    }
+
+    async function refreshAdminDashboard(btnEl) {
+        closeAdminMobileSidebar();
+        const toast = document.getElementById("adminRefreshToast");
+        if (btnEl) btnEl.disabled = true;
+        await loadDashboard();
+        if (btnEl) btnEl.disabled = false;
+        if (toast) {
+            toast.textContent = "Dashboard data refreshed successfully!";
+            toast.style.display = "block";
+            setTimeout(() => { toast.style.display = "none"; }, 2500);
+        }
     }
 
 
@@ -1565,6 +2085,17 @@
 
         document.getElementById("averageScore").textContent =
             (stats.average_score ?? 0) + "%";
+
+        const menuUsers = document.getElementById("menuUsersCount");
+        if (menuUsers) menuUsers.textContent = stats.total_users ?? 0;
+        const menuExams = document.getElementById("menuExamsCount");
+        if (menuExams) menuExams.textContent = stats.total_exams ?? 0;
+        const hubStudents = document.getElementById("hubStudentsPill");
+        if (hubStudents) hubStudents.textContent = `${stats.total_students ?? 0} students`;
+        const hubUsers = document.getElementById("hubUsersPill");
+        if (hubUsers) hubUsers.textContent = `${stats.total_users ?? 0} accounts`;
+        const hubActivity = document.getElementById("hubActivityPill");
+        if (hubActivity) hubActivity.textContent = `${stats.total_exams ?? 0} submitted`;
 
         loadRecentExams(stats.recent_exam_activity || []);
 
@@ -2226,6 +2757,10 @@ function renderStudentPerformance(students) {
             }
             const data = await response.json();
             adminExamsCache = data.exams || [];
+            const menuSched = document.getElementById("menuScheduledCount");
+            if (menuSched) menuSched.textContent = adminExamsCache.length;
+            const hubSched = document.getElementById("hubScheduledPill");
+            if (hubSched) hubSched.textContent = `${adminExamsCache.length} exams`;
             renderAdminExamsTable(adminExamsCache);
         } catch (error) {
             tbody.innerHTML = '<tr><td colspan="7" class="empty">Error loading examinations.</td></tr>';
@@ -2979,6 +3514,8 @@ function renderStudentPerformance(students) {
         currentAdminRole = adminData.admin_role || "exam_admin";
         currentAdminPermissions = adminData.permissions || [];
         const isSuper = currentAdminRole === "super_admin";
+        const canManageUsers = isSuper || currentAdminPermissions.includes("manage_users");
+        const canManageContent = isSuper || currentAdminPermissions.includes("manage_exams");
 
         const badge = document.getElementById("adminRoleBadge");
         if (badge) {
@@ -2986,33 +3523,27 @@ function renderStudentPerformance(students) {
         }
 
         const adminMenu = document.getElementById("adminManagementMenu");
-        const adminSection = document.getElementById("adminManagementSection");
-        if (adminMenu) adminMenu.style.display = isSuper ? "block" : "none";
-        if (adminSection) adminSection.style.display = isSuper ? "block" : "none";
+        const hubAdminCard = document.getElementById("hubAdminMgmtCard");
+        if (adminMenu) adminMenu.style.display = isSuper ? "flex" : "none";
+        if (hubAdminCard) hubAdminCard.style.display = isSuper ? "flex" : "none";
 
-        const usersSection = document.getElementById("usersSection");
-        if (usersSection) {
-            usersSection.style.display = (isSuper || currentAdminPermissions.includes("manage_users")) ? "block" : "none";
-        }
+        const usersMenu = document.getElementById("usersMenu");
+        const hubUsersCard = document.getElementById("hubUsersCard");
+        if (usersMenu) usersMenu.style.display = canManageUsers ? "flex" : "none";
+        if (hubUsersCard) hubUsersCard.style.display = canManageUsers ? "flex" : "none";
 
-        const examsSection = document.getElementById("adminExamsSection");
-        if (examsSection) {
-            examsSection.style.display = (isSuper || currentAdminPermissions.includes("manage_exams")) ? "block" : "none";
-        }
+        const onlineExamsMenu = document.getElementById("onlineExamsMenu");
+        const hubOnlineExamsCard = document.getElementById("hubOnlineExamsCard");
+        if (onlineExamsMenu) onlineExamsMenu.style.display = canManageContent ? "flex" : "none";
+        if (hubOnlineExamsCard) hubOnlineExamsCard.style.display = canManageContent ? "flex" : "none";
 
-
+        const coursesMenu = document.getElementById("adminCoursesMenu");
+        const hubCoursesCard = document.getElementById("hubCoursesCard");
+        if (coursesMenu) coursesMenu.style.display = canManageContent ? "flex" : "none";
+        if (hubCoursesCard) hubCoursesCard.style.display = canManageContent ? "flex" : "none";
 
         onAdminRoleSelectChange();
 
-        const coursesSection = document.getElementById("adminCoursesSection");
-        const coursesMenu = document.getElementById("adminCoursesMenu");
-        const canManageContent = isSuper || currentAdminPermissions.includes("manage_exams");
-        if (coursesSection) {
-            coursesSection.style.display = canManageContent ? "block" : "none";
-        }
-        if (coursesMenu) {
-            coursesMenu.style.display = canManageContent ? "block" : "none";
-        }
         if (canManageContent) {
             loadAdminCourses();
         }
@@ -3021,6 +3552,9 @@ function renderStudentPerformance(students) {
             loadAdminAccounts();
             loadAuditLogs();
         }
+
+        // Re-apply active tab while strictly hiding every non-active section
+        switchAdminTab(activeAdminTab, false);
     }
 
     function onAdminRoleSelectChange() {
@@ -3055,6 +3589,10 @@ function renderStudentPerformance(students) {
             }
             const data = await response.json();
             allAdminsCache = data.admins || [];
+            const menuAdmins = document.getElementById("menuAdminsCount");
+            if (menuAdmins) menuAdmins.textContent = allAdminsCache.length;
+            const hubAdmins = document.getElementById("hubAdminsPill");
+            if (hubAdmins) hubAdmins.textContent = `${allAdminsCache.length} admins`;
             if (data.role_default_permissions) {
                 roleDefaultsMap = data.role_default_permissions;
             }
@@ -3355,7 +3893,12 @@ function renderStudentPerformance(students) {
                 return;
             }
             const data = await response.json();
-            renderAdminCoursesTable(data.courses || []);
+            const coursesList = data.courses || [];
+            const menuCourses = document.getElementById("menuCoursesCount");
+            if (menuCourses) menuCourses.textContent = coursesList.length;
+            const hubCourses = document.getElementById("hubCoursesPill");
+            if (hubCourses) hubCourses.textContent = `${coursesList.length} courses`;
+            renderAdminCoursesTable(coursesList);
         } catch (error) {
             tbody.innerHTML = '<tr><td colspan="6" class="empty">Error loading courses.</td></tr>';
         }
@@ -3501,6 +4044,8 @@ function renderStudentPerformance(students) {
 
     // START DASHBOARD
 
+    applyInitialAdminTabFromHash();
+    window.addEventListener("hashchange", applyInitialAdminTabFromHash);
     loadDashboard();
 
     </script>
