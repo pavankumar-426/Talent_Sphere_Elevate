@@ -284,9 +284,138 @@
         }
 
         .topbar-view-title {
+            font-size: 18px;
+            font-weight: 800;
+            color: #0f172a;
+            line-height: 1.2;
+        }
+
+        .topbar-view-subtitle {
+            font-size: 12px;
+            color: #64748b;
+            margin-top: 2px;
+        }
+
+        .student-view {
+            animation: studentViewFade 0.22s ease both;
+        }
+
+        @keyframes studentViewFade {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .student-hub-header {
+            margin: 8px 0 16px;
+        }
+
+        .student-hub-header h2 {
             font-size: 17px;
             font-weight: 800;
             color: #0f172a;
+            margin: 0;
+        }
+
+        .student-hub-header p {
+            font-size: 13px;
+            color: #64748b;
+            margin-top: 3px;
+        }
+
+        .student-hub-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 18px;
+            margin-bottom: 12px;
+        }
+
+        .student-hub-card {
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            border-radius: 16px;
+            padding: 20px;
+            text-align: left;
+            cursor: pointer;
+            box-shadow: 0 6px 20px rgba(15, 23, 42, 0.04);
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            gap: 14px;
+            transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+        }
+
+        .student-hub-card:hover {
+            transform: translateY(-3px);
+            border-color: #a5b4fc;
+            box-shadow: 0 14px 28px rgba(79, 70, 229, 0.1);
+        }
+
+        .student-hub-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 10px;
+        }
+
+        .student-hub-icon {
+            width: 42px;
+            height: 42px;
+            border-radius: 11px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 19px;
+            flex-shrink: 0;
+        }
+
+        .sh-blue { background: #eff6ff; }
+        .sh-green { background: #ecfdf5; }
+        .sh-purple { background: #eef2ff; }
+        .sh-amber { background: #fffbeb; }
+        .sh-cyan { background: #ecfeff; }
+        .sh-rose { background: #fff1f2; }
+
+        .student-hub-pill {
+            font-size: 11px;
+            font-weight: 700;
+            padding: 4px 10px;
+            border-radius: 999px;
+            background: #f1f5f9;
+            color: #475569;
+        }
+
+        .student-hub-card h3 {
+            font-size: 15.5px;
+            font-weight: 800;
+            color: #0f172a;
+            margin: 14px 0 5px;
+        }
+
+        .student-hub-card p {
+            font-size: 12.5px;
+            color: #64748b;
+            line-height: 1.5;
+        }
+
+        .student-hub-cta {
+            font-size: 12.5px;
+            font-weight: 700;
+            color: #4f46e5;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        @media (max-width: 1050px) {
+            .student-hub-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media (max-width: 640px) {
+            .student-hub-grid {
+                grid-template-columns: 1fr;
+            }
         }
 
         .student-content {
@@ -1413,7 +1542,10 @@
             <nav class="student-topbar">
                 <div class="topbar-left">
                     <button type="button" class="mobile-menu-btn" aria-label="Open menu" onclick="openMobileSidebar()">☰</button>
-                    <span class="topbar-view-title" id="activeViewTitle">Dashboard</span>
+                    <div>
+                        <div class="topbar-view-title" id="activeViewTitle">Dashboard</div>
+                        <div class="topbar-view-subtitle" id="activeViewSubtitle">Your learning overview &amp; quick access</div>
+                    </div>
                 </div>
 
                 <div class="top-links">
@@ -1470,8 +1602,90 @@
             </div>
         </div>
 
+        <!-- STUDENT OVERVIEW QUICK-ACCESS HUB -->
+        <section id="studentOverviewHub" class="student-view">
+            <div class="student-hub-header">
+                <h2>Quick Access</h2>
+                <p>Choose a section from the left menu or click a card below to open that feature.</p>
+            </div>
+
+            <div class="student-hub-grid">
+                <button type="button" class="student-hub-card" onclick="switchStudentTab('courses')">
+                    <div>
+                        <div class="student-hub-top">
+                            <div class="student-hub-icon sh-blue">📚</div>
+                            <span class="student-hub-pill" id="hubCoursesPill">0 courses</span>
+                        </div>
+                        <h3>Available Courses</h3>
+                        <p>Browse structured study guides, download materials, and open resource links.</p>
+                    </div>
+                    <span class="student-hub-cta">Open Courses →</span>
+                </button>
+
+                <button type="button" class="student-hub-card" onclick="switchStudentTab('exams')">
+                    <div>
+                        <div class="student-hub-top">
+                            <div class="student-hub-icon sh-green">📝</div>
+                            <span class="student-hub-pill" id="hubExamsPill">0 exams</span>
+                        </div>
+                        <h3>Scheduled Exams</h3>
+                        <p>Attend live timed online examinations or check upcoming assessment schedules.</p>
+                    </div>
+                    <span class="student-hub-cta">Open Exams →</span>
+                </button>
+
+                <button type="button" class="student-hub-card" onclick="window.location.href='/exam-page'">
+                    <div>
+                        <div class="student-hub-top">
+                            <div class="student-hub-icon sh-purple">⚡</div>
+                            <span class="student-hub-pill">On-demand</span>
+                        </div>
+                        <h3>AI Practice Exam</h3>
+                        <p>Generate topic-based MCQ quizzes instantly to sharpen your preparation.</p>
+                    </div>
+                    <span class="student-hub-cta">Start Practice →</span>
+                </button>
+
+                <button type="button" class="student-hub-card" onclick="switchStudentTab('performance')">
+                    <div>
+                        <div class="student-hub-top">
+                            <div class="student-hub-icon sh-amber">📈</div>
+                            <span class="student-hub-pill" id="hubStreakPill">0d streak</span>
+                        </div>
+                        <h3>Performance &amp; Activity</h3>
+                        <p>Inspect your average score ring, topic breakdown, and daily login heatmap.</p>
+                    </div>
+                    <span class="student-hub-cta">View Analytics →</span>
+                </button>
+
+                <button type="button" class="student-hub-card" onclick="switchStudentTab('history')">
+                    <div>
+                        <div class="student-hub-top">
+                            <div class="student-hub-icon sh-cyan">📊</div>
+                            <span class="student-hub-pill" id="hubHistoryPill">0 taken</span>
+                        </div>
+                        <h3>Results &amp; History</h3>
+                        <p>Review published scheduled exam results and recent AI practice attempts.</p>
+                    </div>
+                    <span class="student-hub-cta">Open History →</span>
+                </button>
+
+                <button type="button" class="student-hub-card" onclick="if (window.toggleTseChat) toggleTseChat(true);">
+                    <div>
+                        <div class="student-hub-top">
+                            <div class="student-hub-icon sh-rose">💬</div>
+                            <span class="student-hub-pill">Assistant</span>
+                        </div>
+                        <h3>AI Study Chatbot</h3>
+                        <p>Ask questions directly from indexed course documents anytime you study.</p>
+                    </div>
+                    <span class="student-hub-cta">Open Chatbot →</span>
+                </button>
+            </div>
+        </section>
+
         <!-- PERFORMANCE & DAILY LOGIN ACTIVITY SECTION -->
-        <section id="performanceActivitySection">
+        <section id="performanceActivitySection" class="student-view" style="display:none;">
 
             <div class="perf-panel">
                 <div class="perf-grid">
@@ -1573,7 +1787,7 @@
         </section>
 
         <!-- COURSES SECTION -->
-        <section id="coursesSection">
+        <section id="coursesSection" class="student-view" style="display:none;">
             <div class="section-head">
                 <div>
                     <h2>Available Courses</h2>
@@ -1604,7 +1818,7 @@
         </section>
 
         <!-- SCHEDULED EXAMINATIONS SECTION -->
-        <section id="scheduledExamsSection">
+        <section id="scheduledExamsSection" class="student-view" style="display:none;">
             <div class="section-head">
                 <div>
                     <h2>Scheduled Online Examinations</h2>
@@ -1618,7 +1832,7 @@
         </section>
 
         <!-- SCHEDULED EXAM HISTORY -->
-        <section id="historySection">
+        <section id="historySection" class="student-view" style="display:none;">
             <h2>Scheduled Examination History &amp; Results</h2>
 
             <div class="dashboard-card">
@@ -1644,12 +1858,27 @@
         let allCourses = [];
         let activeLevelFilter = "All";
 
-        const STUDENT_TAB_TITLES = {
-            overview: "Dashboard",
-            performance: "Performance & Login Activity",
-            courses: "Available Courses",
-            exams: "Scheduled Online Examinations",
-            history: "Results & History"
+        const STUDENT_TAB_META = {
+            overview: {
+                title: "Dashboard",
+                subtitle: "Your learning overview & quick access"
+            },
+            performance: {
+                title: "Performance & Login Activity",
+                subtitle: "Score trends, topic averages, and daily activity heatmap"
+            },
+            courses: {
+                title: "Available Courses",
+                subtitle: "Curated study materials, guides, and resources"
+            },
+            exams: {
+                title: "Scheduled Online Examinations",
+                subtitle: "Attend live timed assessments or check upcoming schedules"
+            },
+            history: {
+                title: "Results & History",
+                subtitle: "Published scheduled exam results & AI practice activity"
+            }
         };
 
         function openMobileSidebar() {
@@ -1662,33 +1891,41 @@
             document.getElementById("sidebarBackdrop").classList.remove("open");
         }
 
-        function switchStudentTab(tabKey) {
-            const validTab = STUDENT_TAB_TITLES[tabKey] ? tabKey : "overview";
+        function switchStudentTab(tabKey, updateHash = true) {
+            const validTab = STUDENT_TAB_META[tabKey] ? tabKey : "overview";
 
             // Highlight active sidebar button
             document.querySelectorAll(".side-menu-item[data-tab]").forEach(btn => {
                 btn.classList.toggle("active", btn.dataset.tab === validTab);
             });
 
-            // Update topbar title
+            // Update topbar title & subtitle
             const titleEl = document.getElementById("activeViewTitle");
-            if (titleEl) titleEl.textContent = STUDENT_TAB_TITLES[validTab];
+            const subtitleEl = document.getElementById("activeViewSubtitle");
+            if (titleEl) titleEl.textContent = STUDENT_TAB_META[validTab].title;
+            if (subtitleEl) subtitleEl.textContent = STUDENT_TAB_META[validTab].subtitle;
 
-            // Show/hide dashboard sections according to selected menu item
+            // Show ONLY the selected feature view
             const hero = document.getElementById("heroSection");
             const stats = document.getElementById("statsCardsSection");
+            const overviewHub = document.getElementById("studentOverviewHub");
             const perf = document.getElementById("performanceActivitySection");
             const courses = document.getElementById("coursesSection");
             const exams = document.getElementById("scheduledExamsSection");
-            const history = document.getElementById("historySection");
+            const historySec = document.getElementById("historySection");
 
-            const showAll = validTab === "overview";
-            if (hero) hero.style.display = showAll ? "flex" : "none";
-            if (stats) stats.style.display = showAll ? "grid" : "none";
-            if (perf) perf.style.display = (showAll || validTab === "performance") ? "block" : "none";
-            if (courses) courses.style.display = (showAll || validTab === "courses") ? "block" : "none";
-            if (exams) exams.style.display = (showAll || validTab === "exams") ? "block" : "none";
-            if (history) history.style.display = (showAll || validTab === "history") ? "block" : "none";
+            const isOverview = validTab === "overview";
+            if (hero) hero.style.display = isOverview ? "flex" : "none";
+            if (stats) stats.style.display = isOverview ? "grid" : "none";
+            if (overviewHub) overviewHub.style.display = isOverview ? "block" : "none";
+            if (perf) perf.style.display = validTab === "performance" ? "block" : "none";
+            if (courses) courses.style.display = validTab === "courses" ? "block" : "none";
+            if (exams) exams.style.display = validTab === "exams" ? "block" : "none";
+            if (historySec) historySec.style.display = validTab === "history" ? "block" : "none";
+
+            if (updateHash && window.location.hash !== "#" + validTab) {
+                history.replaceState(null, "", "#" + validTab);
+            }
 
             closeMobileSidebar();
             window.scrollTo({ top: 0, behavior: "smooth" });
@@ -1696,16 +1933,16 @@
 
         function applyInitialTabFromHash() {
             const hash = window.location.hash;
-            if (hash === "#coursesSection") {
-                switchStudentTab("courses");
-            } else if (hash === "#scheduledExamsSection") {
-                switchStudentTab("exams");
-            } else if (hash === "#performanceActivitySection") {
-                switchStudentTab("performance");
-            } else if (hash === "#historySection") {
-                switchStudentTab("history");
+            if (hash === "#coursesSection" || hash === "#courses") {
+                switchStudentTab("courses", false);
+            } else if (hash === "#scheduledExamsSection" || hash === "#exams") {
+                switchStudentTab("exams", false);
+            } else if (hash === "#performanceActivitySection" || hash === "#performance") {
+                switchStudentTab("performance", false);
+            } else if (hash === "#historySection" || hash === "#history") {
+                switchStudentTab("history", false);
             } else {
-                switchStudentTab("overview");
+                switchStudentTab("overview", false);
             }
         }
 
@@ -1774,8 +2011,10 @@
                 const stats = data.statistics || data.stats || {};
                 const perf = data.performance_summary || null;
 
-                document.getElementById("totalExams").textContent =
-                    perf ? (perf.total_attempted ?? 0) : (stats.total_exams ?? 0);
+                const totalExamsTaken = perf ? (perf.total_attempted ?? 0) : (stats.total_exams ?? 0);
+                document.getElementById("totalExams").textContent = totalExamsTaken;
+                const hubHistoryPill = document.getElementById("hubHistoryPill");
+                if (hubHistoryPill) hubHistoryPill.textContent = `${totalExamsTaken} taken`;
 
                 document.getElementById("averageScore").textContent =
                     (perf ? (perf.overall_average ?? 0) : (stats.average_percentage ?? 0)) + "%";
@@ -1838,6 +2077,8 @@
                 document.getElementById("availableCoursesCount").textContent = allCourses.length;
                 const sideCourses = document.getElementById("sideCoursesCount");
                 if (sideCourses) sideCourses.textContent = allCourses.length;
+                const hubCourses = document.getElementById("hubCoursesPill");
+                if (hubCourses) hubCourses.textContent = `${allCourses.length} course${allCourses.length === 1 ? "" : "s"}`;
                 filterCourses();
             } catch (error) {
                 container.textContent = "Unable to load courses.";
@@ -1974,6 +2215,8 @@
                     : "Your daily platform login activity heatmap";
             document.getElementById("hmActiveDays").textContent = activity.active_days || 0;
             document.getElementById("hmCurrentStreak").textContent = `${activity.current_streak || 0}d`;
+            const hubStreak = document.getElementById("hubStreakPill");
+            if (hubStreak) hubStreak.textContent = `${activity.current_streak || 0}d streak`;
             document.getElementById("hmLongestStreak").textContent = `${activity.longest_streak || 0}d`;
 
             const days = activity.days || [];
@@ -2141,6 +2384,8 @@
                 document.getElementById("scheduledExamsCount").textContent = exams.length;
                 const sideExams = document.getElementById("sideExamsCount");
                 if (sideExams) sideExams.textContent = exams.length;
+                const hubExams = document.getElementById("hubExamsPill");
+                if (hubExams) hubExams.textContent = `${exams.length} exam${exams.length === 1 ? "" : "s"}`;
 
                 if (exams.length === 0) {
                     container.innerHTML = '<div class="clean-empty">No scheduled examinations available right now.</div>';

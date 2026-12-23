@@ -3,14 +3,29 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Talent Sphere Elevate | AI Learning &amp; Online Examinations</title>
+    <title>Talent Sphere Elevate | AI Learning &amp; Online Examination Platform</title>
     <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='favicon.svg') }}">
     <style>
+        :root {
+            --bg-deep: #090d1a;
+            --bg-navy: #0f172a;
+            --bg-indigo: #1e1b4b;
+            --brand-primary: #4f46e5;
+            --brand-secondary: #2563eb;
+            --brand-violet: #7c3aed;
+            --brand-cyan: #06b6d4;
+            --accent-emerald: #10b981;
+            --text-dark: #0f172a;
+            --text-muted: #64748b;
+            --surface: #f8fafc;
+            --border-light: #e2e8f0;
+        }
+
         * {
             margin: 0;
             padding: 0;
             box-sizing: border-box;
-            font-family: "Segoe UI", system-ui, -apple-system, Arial, sans-serif;
+            font-family: "Segoe UI", system-ui, -apple-system, BlinkMacSystemFont, Arial, sans-serif;
         }
 
         html {
@@ -18,138 +33,209 @@
         }
 
         body {
-            background: #f8fafc;
-            color: #0f172a;
+            background: var(--surface);
+            color: var(--text-dark);
             overflow-x: hidden;
+            line-height: 1.5;
         }
 
-        /* Navbar */
+        /* ================= NAVBAR ================= */
         .navbar {
-            position: sticky;
+            position: fixed;
             top: 0;
-            z-index: 50;
+            left: 0;
+            right: 0;
+            z-index: 100;
             display: flex;
             justify-content: space-between;
             align-items: center;
-            padding: 16px 7%;
-            background: rgba(255, 255, 255, 0.88);
-            backdrop-filter: blur(12px);
-            border-bottom: 1px solid #e2e8f0;
+            padding: 15px 6%;
+            background: rgba(9, 13, 26, 0.72);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+            transition: background 0.25s ease, box-shadow 0.25s ease;
+        }
+
+        .navbar.scrolled {
+            background: rgba(9, 13, 26, 0.94);
+            box-shadow: 0 10px 30px rgba(2, 6, 23, 0.35);
         }
 
         .logo {
             display: flex;
             align-items: center;
-            gap: 10px;
-            font-size: 20px;
+            gap: 11px;
+            text-decoration: none;
+            color: #ffffff;
+            font-size: 19px;
             font-weight: 800;
-            color: #1e3a8a;
             letter-spacing: -0.3px;
         }
 
-        .logo-mark {
-            width: 34px;
-            height: 34px;
+        .logo img {
+            width: 36px;
+            height: 36px;
             border-radius: 10px;
-            background: linear-gradient(135deg, #2563eb, #4f46e5);
-            color: white;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 16px;
-            font-weight: 800;
-            box-shadow: 0 6px 14px rgba(37, 99, 235, 0.25);
+            display: block;
+            box-shadow: 0 6px 18px rgba(79, 70, 229, 0.45);
         }
 
-        nav {
-            display: flex;
-            align-items: center;
-            gap: 26px;
+        .logo span.brand-accent {
+            color: #a5b4fc;
         }
 
-        nav a {
+        .nav-links {
+            display: flex;
+            align-items: center;
+            gap: 28px;
+        }
+
+        .nav-links a {
             text-decoration: none;
-            color: #334155;
-            font-weight: 600;
+            color: #cbd5e1;
             font-size: 14px;
+            font-weight: 600;
             transition: color 0.2s ease;
         }
 
-        nav a:hover {
-            color: #2563eb;
+        .nav-links a:hover {
+            color: #ffffff;
         }
 
-        .nav-button {
-            background: linear-gradient(135deg, #2563eb, #4f46e5);
-            color: #ffffff !important;
+        .nav-actions {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .btn-nav-ghost {
+            text-decoration: none;
+            color: #e2e8f0;
+            font-size: 13.5px;
+            font-weight: 700;
+            padding: 9px 18px;
+            border-radius: 10px;
+            border: 1px solid rgba(255, 255, 255, 0.16);
+            transition: all 0.2s ease;
+        }
+
+        .btn-nav-ghost:hover {
+            background: rgba(255, 255, 255, 0.08);
+            border-color: rgba(255, 255, 255, 0.34);
+            color: #ffffff;
+        }
+
+        .btn-nav-primary {
+            text-decoration: none;
+            color: #ffffff;
+            font-size: 13.5px;
+            font-weight: 700;
             padding: 10px 20px;
             border-radius: 10px;
-            box-shadow: 0 6px 16px rgba(37, 99, 235, 0.24);
+            background: linear-gradient(135deg, #4f46e5, #2563eb);
+            box-shadow: 0 8px 20px rgba(79, 70, 229, 0.4);
             transition: transform 0.2s ease, box-shadow 0.2s ease;
         }
 
-        .nav-button:hover {
+        .btn-nav-primary:hover {
             transform: translateY(-2px);
-            box-shadow: 0 10px 22px rgba(37, 99, 235, 0.34);
+            box-shadow: 0 12px 26px rgba(79, 70, 229, 0.52);
         }
 
-        /* Hero Section */
+        /* ================= HERO ================= */
         .hero {
             position: relative;
-            padding: 76px 7% 84px;
-            background: radial-gradient(circle at 12% 20%, #dbeafe 0%, #eff6ff 38%, #f8fafc 100%);
+            background: radial-gradient(circle at 18% 22%, rgba(59, 130, 246, 0.28) 0%, transparent 45%),
+                        radial-gradient(circle at 82% 28%, rgba(124, 58, 237, 0.26) 0%, transparent 42%),
+                        radial-gradient(circle at 50% 95%, rgba(6, 182, 212, 0.18) 0%, transparent 40%),
+                        linear-gradient(180deg, #090d1a 0%, #0f172a 58%, #1e1b4b 100%);
+            color: #ffffff;
+            padding: 132px 6% 86px;
             overflow: hidden;
         }
 
-        .hero-grid {
+        .hero::before {
+            content: "";
+            position: absolute;
+            inset: 0;
+            background-image:
+                linear-gradient(rgba(255, 255, 255, 0.04) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(255, 255, 255, 0.04) 1px, transparent 1px);
+            background-size: 56px 56px;
+            mask-image: radial-gradient(ellipse at 50% 40%, black 25%, transparent 78%);
+            -webkit-mask-image: radial-gradient(ellipse at 50% 40%, black 25%, transparent 78%);
+            pointer-events: none;
+        }
+
+        .hero-inner {
+            position: relative;
+            z-index: 2;
             max-width: 1220px;
             margin: 0 auto;
             display: grid;
-            grid-template-columns: 1.15fr 0.95fr;
-            gap: 44px;
+            grid-template-columns: 1.05fr 1.05fr;
+            gap: 54px;
             align-items: center;
         }
 
-        .hero-badge {
+        .hero-eyebrow {
             display: inline-flex;
             align-items: center;
-            gap: 8px;
-            background: #e0e7ff;
-            color: #3730a3;
-            padding: 7px 14px;
+            gap: 9px;
+            padding: 6px 14px;
             border-radius: 999px;
+            background: rgba(99, 102, 241, 0.16);
+            border: 1px solid rgba(165, 180, 252, 0.3);
+            color: #c7d2fe;
             font-size: 12px;
             font-weight: 700;
-            letter-spacing: 1px;
-            margin-bottom: 20px;
+            letter-spacing: 0.7px;
+            text-transform: uppercase;
+            margin-bottom: 22px;
             animation: fadeUp 0.6s ease both;
         }
 
+        .pulse-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #34d399;
+            box-shadow: 0 0 0 4px rgba(52, 211, 153, 0.2);
+            animation: pulseDot 2s ease-in-out infinite;
+        }
+
+        @keyframes pulseDot {
+            0%, 100% { transform: scale(1); opacity: 1; }
+            50% { transform: scale(1.2); opacity: 0.7; }
+        }
+
         .hero h1 {
-            font-size: 52px;
-            line-height: 1.12;
-            letter-spacing: -1px;
-            color: #0f172a;
+            font-size: clamp(38px, 4.8vw, 58px);
+            line-height: 1.08;
+            letter-spacing: -1.6px;
+            font-weight: 800;
             margin-bottom: 20px;
             animation: fadeUp 0.65s ease 0.08s both;
         }
 
-        .hero h1 span {
-            background: linear-gradient(135deg, #2563eb, #6366f1);
+        .hero h1 .gradient-text {
+            background: linear-gradient(120deg, #93c5fd 0%, #c4b5fd 50%, #67e8f9 100%);
             -webkit-background-clip: text;
+            background-clip: text;
             -webkit-text-fill-color: transparent;
         }
 
-        .description {
+        .hero-desc {
             font-size: 17px;
-            line-height: 1.7;
-            color: #475569;
+            line-height: 1.68;
+            color: #cbd5e1;
+            max-width: 540px;
             margin-bottom: 30px;
-            max-width: 560px;
             animation: fadeUp 0.7s ease 0.14s both;
         }
 
-        .hero-buttons {
+        .hero-cta-row {
             display: flex;
             gap: 14px;
             flex-wrap: wrap;
@@ -157,70 +243,168 @@
             animation: fadeUp 0.75s ease 0.2s both;
         }
 
-        .primary-button {
-            background: linear-gradient(135deg, #2563eb, #4f46e5);
-            color: white;
+        .cta-primary {
+            display: inline-flex;
+            align-items: center;
+            gap: 9px;
+            background: linear-gradient(135deg, #4f46e5, #2563eb);
+            color: #ffffff;
             text-decoration: none;
+            padding: 14px 28px;
+            border-radius: 12px;
+            font-size: 15px;
             font-weight: 700;
-            padding: 14px 26px;
-            border-radius: 11px;
-            box-shadow: 0 10px 24px rgba(37, 99, 235, 0.26);
+            box-shadow: 0 12px 30px rgba(79, 70, 229, 0.42);
             transition: transform 0.2s ease, box-shadow 0.2s ease;
         }
 
-        .primary-button:hover {
+        .cta-primary:hover {
             transform: translateY(-2px);
-            box-shadow: 0 14px 28px rgba(37, 99, 235, 0.35);
+            box-shadow: 0 18px 36px rgba(79, 70, 229, 0.55);
         }
 
-        .secondary-button {
-            background: white;
-            color: #1e3a8a;
-            border: 1.5px solid #cbd5e1;
+        .cta-secondary {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: rgba(255, 255, 255, 0.08);
+            color: #ffffff;
+            border: 1px solid rgba(255, 255, 255, 0.2);
             text-decoration: none;
-            font-weight: 700;
             padding: 14px 24px;
-            border-radius: 11px;
-            transition: border-color 0.2s ease, transform 0.2s ease;
+            border-radius: 12px;
+            font-size: 15px;
+            font-weight: 700;
+            transition: background 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
         }
 
-        .secondary-button:hover {
-            border-color: #2563eb;
+        .cta-secondary:hover {
+            background: rgba(255, 255, 255, 0.14);
+            border-color: rgba(255, 255, 255, 0.36);
             transform: translateY(-2px);
         }
 
-        .hero-stats {
+        .hero-trust {
             display: flex;
-            gap: 28px;
+            align-items: center;
+            gap: 22px;
             flex-wrap: wrap;
+            padding-top: 22px;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
             animation: fadeUp 0.8s ease 0.26s both;
         }
 
-        .hero-stat strong {
-            display: block;
-            font-size: 22px;
-            color: #1e3a8a;
-        }
-
-        .hero-stat span {
+        .trust-item {
+            display: flex;
+            align-items: center;
+            gap: 9px;
             font-size: 13px;
-            color: #64748b;
+            color: #cbd5e1;
+            font-weight: 600;
         }
 
-        /* Interactive Hero Preview Card */
-        .preview-card {
-            background: #0f172a;
-            color: #ffffff;
+        .trust-check {
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: rgba(16, 185, 129, 0.18);
+            color: #34d399;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 11px;
+            font-weight: 900;
+            flex-shrink: 0;
+        }
+
+        /* ================= INTERACTIVE PLATFORM SHOWCASE ================= */
+        .showcase-wrap {
+            animation: fadeUp 0.8s ease 0.18s both;
+        }
+
+        .showcase-window {
+            background: rgba(15, 23, 42, 0.88);
+            border: 1px solid rgba(148, 163, 184, 0.24);
             border-radius: 20px;
-            padding: 26px;
-            box-shadow: 0 26px 60px rgba(15, 23, 42, 0.24);
-            border: 1px solid rgba(255, 255, 255, 0.08);
-            animation: floatCard 6s ease-in-out infinite alternate;
+            overflow: hidden;
+            box-shadow: 0 32px 80px rgba(2, 6, 23, 0.65);
+            backdrop-filter: blur(16px);
         }
 
-        @keyframes floatCard {
-            0% { transform: translateY(0px); }
-            100% { transform: translateY(-10px); }
+        .showcase-chrome {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            padding: 12px 16px;
+            background: rgba(2, 6, 23, 0.55);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+            flex-wrap: wrap;
+        }
+
+        .chrome-dots {
+            display: flex;
+            gap: 6px;
+        }
+
+        .chrome-dots span {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.22);
+        }
+
+        .chrome-dots span:nth-child(1) { background: #fb7185; }
+        .chrome-dots span:nth-child(2) { background: #fbbf24; }
+        .chrome-dots span:nth-child(3) { background: #34d399; }
+
+        .showcase-tabs {
+            display: inline-flex;
+            gap: 4px;
+            background: rgba(255, 255, 255, 0.06);
+            padding: 4px;
+            border-radius: 10px;
+        }
+
+        .showcase-tab {
+            border: none;
+            background: transparent;
+            color: #94a3b8;
+            font-size: 11.5px;
+            font-weight: 700;
+            padding: 6px 11px;
+            border-radius: 7px;
+            cursor: pointer;
+            transition: all 0.18s ease;
+        }
+
+        .showcase-tab:hover {
+            color: #ffffff;
+        }
+
+        .showcase-tab.active {
+            background: linear-gradient(135deg, #4f46e5, #6366f1);
+            color: #ffffff;
+            box-shadow: 0 4px 12px rgba(79, 70, 229, 0.35);
+        }
+
+        .showcase-body {
+            padding: 20px;
+            min-height: 318px;
+        }
+
+        .showcase-pane {
+            display: none;
+            animation: paneFade 0.25s ease both;
+        }
+
+        .showcase-pane.active {
+            display: block;
+        }
+
+        @keyframes paneFade {
+            from { opacity: 0; transform: translateY(6px); }
+            to { opacity: 1; transform: translateY(0); }
         }
 
         @keyframes fadeUp {
@@ -228,402 +412,909 @@
             to { opacity: 1; transform: translateY(0); }
         }
 
-        .preview-top {
+        /* Mock UI elements inside showcase */
+        .mock-shell {
+            display: grid;
+            grid-template-columns: 118px 1fr;
+            gap: 14px;
+        }
+
+        .mock-sidebar {
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid rgba(255, 255, 255, 0.07);
+            border-radius: 12px;
+            padding: 10px 8px;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .mock-side-item {
+            font-size: 10.5px;
+            font-weight: 600;
+            color: #94a3b8;
+            padding: 7px 9px;
+            border-radius: 7px;
+            white-space: nowrap;
+        }
+
+        .mock-side-item.active {
+            background: linear-gradient(135deg, #4338ca, #6366f1);
+            color: #ffffff;
+        }
+
+        .mock-main {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .mock-kpis {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+        }
+
+        .mock-kpi {
+            background: rgba(255, 255, 255, 0.06);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 11px;
+            padding: 12px;
+        }
+
+        .mock-kpi small {
+            display: block;
+            font-size: 10px;
+            color: #94a3b8;
+            margin-bottom: 4px;
+        }
+
+        .mock-kpi strong {
+            font-size: 19px;
+            font-weight: 800;
+            color: #ffffff;
+        }
+
+        .mock-kpi strong.emerald { color: #34d399; }
+        .mock-kpi strong.sky { color: #7dd3fc; }
+        .mock-kpi strong.violet { color: #c4b5fd; }
+
+        .mock-card {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 12px;
+            padding: 14px;
+        }
+
+        .mock-card-head {
             display: flex;
             justify-content: space-between;
             align-items: center;
-            margin-bottom: 18px;
-        }
-
-        .preview-pill {
-            background: rgba(59, 130, 246, 0.2);
-            color: #93c5fd;
-            padding: 5px 12px;
-            border-radius: 999px;
-            font-size: 11px;
+            margin-bottom: 10px;
+            font-size: 12px;
             font-weight: 700;
+            color: #e2e8f0;
         }
 
-        .preview-timer {
+        .mock-pill {
+            font-size: 10px;
+            padding: 3px 8px;
+            border-radius: 999px;
+            font-weight: 700;
+            background: rgba(16, 185, 129, 0.18);
+            color: #6ee7b7;
+        }
+
+        .mock-bars {
+            display: flex;
+            align-items: flex-end;
+            gap: 8px;
+            height: 76px;
+        }
+
+        .mock-bar {
+            flex: 1;
+            border-radius: 6px 6px 2px 2px;
+            background: linear-gradient(180deg, #818cf8, #4338ca);
+        }
+
+        .mock-heat-row {
+            display: grid;
+            grid-template-columns: repeat(16, 1fr);
+            gap: 4px;
+        }
+
+        .mock-heat {
+            aspect-ratio: 1 / 1;
+            border-radius: 3px;
+            background: rgba(255, 255, 255, 0.08);
+        }
+
+        .mock-heat.l1 { background: #14532d; }
+        .mock-heat.l2 { background: #15803d; }
+        .mock-heat.l3 { background: #22c55e; }
+        .mock-heat.l4 { background: #4ade80; }
+
+        .mock-list-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 9px 11px;
+            border-radius: 9px;
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            font-size: 11.5px;
+            margin-bottom: 7px;
+        }
+
+        .mock-list-row:last-child { margin-bottom: 0; }
+
+        .mock-tag-active {
             background: rgba(16, 185, 129, 0.2);
             color: #6ee7b7;
-            padding: 5px 12px;
-            border-radius: 8px;
-            font-family: monospace;
-            font-size: 13px;
+            padding: 2px 8px;
+            border-radius: 999px;
+            font-size: 10px;
             font-weight: 700;
         }
 
-        .preview-q {
-            font-size: 16px;
-            font-weight: 600;
-            line-height: 1.5;
-            margin-bottom: 16px;
+        .mock-tag-blue {
+            background: rgba(59, 130, 246, 0.22);
+            color: #93c5fd;
+            padding: 2px 8px;
+            border-radius: 999px;
+            font-size: 10px;
+            font-weight: 700;
         }
 
-        .preview-option {
-            padding: 11px 14px;
-            border-radius: 10px;
-            background: rgba(255, 255, 255, 0.06);
-            border: 1px solid rgba(255, 255, 255, 0.1);
-            margin-bottom: 9px;
-            font-size: 13px;
-            color: #e2e8f0;
-            transition: background 0.2s ease, border-color 0.2s ease;
-        }
-
-        .preview-option.selected {
-            background: rgba(59, 130, 246, 0.25);
-            border-color: #60a5fa;
-            color: #ffffff;
-            font-weight: 600;
-        }
-
-        .preview-footer {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-top: 16px;
-            padding-top: 14px;
-            border-top: 1px solid rgba(255, 255, 255, 0.1);
-            font-size: 12px;
-            color: #94a3b8;
-        }
-
-        /* Features Section */
+        /* ================= SECTIONS ================= */
         .section {
-            padding: 76px 7%;
-            max-width: 1280px;
+            max-width: 1220px;
             margin: 0 auto;
+            padding: 84px 6%;
         }
 
-        .section-header {
+        .section-head {
             text-align: center;
-            margin-bottom: 44px;
+            max-width: 680px;
+            margin: 0 auto 50px;
         }
 
-        .section-header h2 {
-            font-size: 34px;
+        .section-kicker {
+            display: inline-block;
+            font-size: 12px;
+            font-weight: 800;
+            letter-spacing: 1.2px;
+            text-transform: uppercase;
+            color: #4f46e5;
+            background: #eef2ff;
+            padding: 5px 14px;
+            border-radius: 999px;
+            margin-bottom: 14px;
+        }
+
+        .section-head h2 {
+            font-size: clamp(28px, 3.2vw, 38px);
+            font-weight: 800;
+            letter-spacing: -0.6px;
             color: #0f172a;
-            margin-bottom: 10px;
+            margin-bottom: 12px;
         }
 
-        .section-header p {
-            color: #64748b;
+        .section-head p {
             font-size: 16px;
-        }
-
-        .feature-container {
-            display: grid;
-            grid-template-columns: repeat(4, 1fr);
-            gap: 22px;
-        }
-
-        .feature-card {
-            background: #ffffff;
-            padding: 28px 22px;
-            border-radius: 16px;
-            border: 1px solid #e2e8f0;
-            box-shadow: 0 6px 22px rgba(15, 23, 42, 0.04);
-            transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
-        }
-
-        .feature-card:hover {
-            transform: translateY(-6px);
-            box-shadow: 0 18px 36px rgba(37, 99, 235, 0.1);
-            border-color: #93c5fd;
-        }
-
-        .feature-icon {
-            width: 46px;
-            height: 46px;
-            border-radius: 12px;
-            background: #eff6ff;
-            color: #2563eb;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 20px;
-            margin-bottom: 16px;
-        }
-
-        .feature-card h3 {
-            color: #0f172a;
-            font-size: 18px;
-            margin-bottom: 10px;
-        }
-
-        .feature-card p {
             color: #64748b;
-            font-size: 14px;
             line-height: 1.65;
         }
 
-        /* Workflow Section */
-        .workflow-band {
+        /* ================= TWO PORTALS BAND ================= */
+        .portals-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 24px;
+        }
+
+        .portal-card {
+            border-radius: 20px;
+            padding: 34px 32px;
+            border: 1px solid #e2e8f0;
+            background: #ffffff;
+            box-shadow: 0 10px 30px rgba(15, 23, 42, 0.05);
+            transition: transform 0.22s ease, box-shadow 0.22s ease, border-color 0.22s ease;
+        }
+
+        .portal-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 20px 44px rgba(15, 23, 42, 0.09);
+            border-color: #c7d2fe;
+        }
+
+        .portal-card.dark-portal {
+            background: linear-gradient(155deg, #0f172a 0%, #1e1b4b 100%);
+            border-color: rgba(165, 180, 252, 0.2);
+            color: #ffffff;
+        }
+
+        .portal-badge {
+            display: inline-block;
+            font-size: 11px;
+            font-weight: 800;
+            letter-spacing: 0.9px;
+            text-transform: uppercase;
+            padding: 5px 11px;
+            border-radius: 999px;
+            background: #eef2ff;
+            color: #4338ca;
+            margin-bottom: 16px;
+        }
+
+        .dark-portal .portal-badge {
+            background: rgba(129, 140, 248, 0.2);
+            color: #c7d2fe;
+        }
+
+        .portal-card h3 {
+            font-size: 24px;
+            font-weight: 800;
+            margin-bottom: 10px;
+        }
+
+        .portal-card > p {
+            font-size: 14.5px;
+            color: #64748b;
+            margin-bottom: 22px;
+            line-height: 1.6;
+        }
+
+        .dark-portal > p {
+            color: #cbd5e1;
+        }
+
+        .portal-list {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 11px;
+            margin-bottom: 26px;
+        }
+
+        .portal-list li {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 14px;
+            font-weight: 600;
+            color: #334155;
+        }
+
+        .dark-portal .portal-list li {
+            color: #e2e8f0;
+        }
+
+        .portal-list li .dot-check {
+            width: 20px;
+            height: 20px;
+            border-radius: 6px;
+            background: #eef2ff;
+            color: #4f46e5;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 11px;
+            font-weight: 800;
+            flex-shrink: 0;
+        }
+
+        .dark-portal .portal-list li .dot-check {
+            background: rgba(52, 211, 153, 0.18);
+            color: #34d399;
+        }
+
+        .portal-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 14px;
+            font-weight: 700;
+            text-decoration: none;
+            color: #4f46e5;
+        }
+
+        .dark-portal .portal-link {
+            color: #93c5fd;
+        }
+
+        .portal-link:hover {
+            text-decoration: underline;
+        }
+
+        /* ================= BENTO CAPABILITIES ================= */
+        .cap-band {
             background: #ffffff;
             border-top: 1px solid #e2e8f0;
             border-bottom: 1px solid #e2e8f0;
         }
 
-        .steps-grid {
+        .bento-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+        }
+
+        .bento-card {
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 18px;
+            padding: 28px 24px;
+            transition: transform 0.22s ease, border-color 0.22s ease, background 0.22s ease, box-shadow 0.22s ease;
+        }
+
+        .bento-card:hover {
+            transform: translateY(-4px);
+            background: #ffffff;
+            border-color: #a5b4fc;
+            box-shadow: 0 16px 34px rgba(79, 70, 229, 0.08);
+        }
+
+        .icon-tile {
+            width: 46px;
+            height: 46px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 18px;
+            color: #4f46e5;
+            background: #eef2ff;
+            border: 1px solid #e0e7ff;
+        }
+
+        .icon-tile.emerald { background: #ecfdf5; border-color: #d1fae5; color: #059669; }
+        .icon-tile.sky { background: #eff6ff; border-color: #dbeafe; color: #2563eb; }
+        .icon-tile.amber { background: #fffbeb; border-color: #fde68a; color: #d97706; }
+        .icon-tile.violet { background: #f5f3ff; border-color: #ddd6fe; color: #7c3aed; }
+        .icon-tile.rose { background: #fff1f2; border-color: #fecdd3; color: #e11d48; }
+
+        .bento-card h3 {
+            font-size: 18px;
+            font-weight: 800;
+            color: #0f172a;
+            margin-bottom: 9px;
+        }
+
+        .bento-card p {
+            font-size: 14px;
+            color: #64748b;
+            line-height: 1.62;
+        }
+
+        /* ================= WORKFLOW STEPS ================= */
+        .steps-row {
             display: grid;
             grid-template-columns: repeat(3, 1fr);
             gap: 24px;
+            position: relative;
         }
 
         .step-card {
-            background: #f8fafc;
+            background: #ffffff;
             border: 1px solid #e2e8f0;
-            border-radius: 14px;
-            padding: 24px;
+            border-radius: 18px;
+            padding: 28px 26px;
+            position: relative;
         }
 
-        .step-num {
+        .step-index {
+            font-size: 12px;
+            font-weight: 800;
+            letter-spacing: 1px;
+            color: #4f46e5;
+            background: #eef2ff;
             display: inline-block;
-            background: #2563eb;
-            color: white;
-            width: 30px;
-            height: 30px;
-            line-height: 30px;
-            text-align: center;
+            padding: 5px 11px;
             border-radius: 8px;
-            font-weight: 700;
-            font-size: 14px;
-            margin-bottom: 14px;
+            margin-bottom: 16px;
         }
 
         .step-card h3 {
-            font-size: 17px;
-            margin-bottom: 8px;
+            font-size: 19px;
+            font-weight: 800;
             color: #0f172a;
+            margin-bottom: 9px;
         }
 
         .step-card p {
             font-size: 14px;
             color: #64748b;
-            line-height: 1.6;
+            line-height: 1.62;
         }
 
-        /* CTA Banner */
-        .cta-banner {
-            background: linear-gradient(135deg, #1e3a8a, #4338ca);
-            color: white;
-            border-radius: 20px;
-            padding: 48px 40px;
+        /* ================= FINAL CTA ================= */
+        .cta-shell {
+            max-width: 1220px;
+            margin: 0 auto 80px;
+            padding: 0 6%;
+        }
+
+        .cta-box {
+            background: radial-gradient(circle at 88% 20%, rgba(124, 58, 237, 0.55) 0%, transparent 48%),
+                        linear-gradient(135deg, #0f172a 0%, #1e3a8a 60%, #3730a3 100%);
+            border-radius: 24px;
+            padding: 54px 48px;
+            color: #ffffff;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 28px;
+            flex-wrap: wrap;
+            box-shadow: 0 24px 60px rgba(15, 23, 42, 0.25);
+        }
+
+        .cta-box h2 {
+            font-size: clamp(26px, 3vw, 34px);
+            font-weight: 800;
+            margin-bottom: 10px;
+            letter-spacing: -0.5px;
+        }
+
+        .cta-box p {
+            color: #cbd5e1;
+            font-size: 15.5px;
+            max-width: 540px;
+        }
+
+        .cta-box-actions {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .cta-light-btn {
+            background: #ffffff;
+            color: #1e3a8a;
+            padding: 13px 26px;
+            border-radius: 12px;
+            font-size: 14.5px;
+            font-weight: 800;
+            text-decoration: none;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .cta-light-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 12px 24px rgba(2, 6, 23, 0.26);
+        }
+
+        footer {
+            background: #090d1a;
+            color: #94a3b8;
+            padding: 34px 6%;
+            border-top: 1px solid rgba(255, 255, 255, 0.08);
+        }
+
+        .footer-inner {
+            max-width: 1220px;
+            margin: 0 auto;
             display: flex;
             justify-content: space-between;
             align-items: center;
             flex-wrap: wrap;
-            gap: 24px;
-            box-shadow: 0 20px 45px rgba(30, 58, 138, 0.25);
+            gap: 16px;
+            font-size: 13.5px;
         }
 
-        .cta-banner h2 {
-            font-size: 30px;
-            margin-bottom: 8px;
+        .footer-links {
+            display: flex;
+            gap: 20px;
+            flex-wrap: wrap;
         }
 
-        .cta-banner p {
-            color: #dbeafe;
-            font-size: 15px;
-        }
-
-        .cta-btn {
-            background: white;
-            color: #1e3a8a;
-            padding: 14px 26px;
-            border-radius: 10px;
-            text-decoration: none;
-            font-weight: 700;
-            transition: transform 0.2s ease;
-        }
-
-        .cta-btn:hover {
-            transform: translateY(-2px);
-        }
-
-        footer {
-            padding: 28px 7%;
-            text-align: center;
-            background: #0f172a;
+        .footer-links a {
             color: #94a3b8;
-            font-size: 14px;
+            text-decoration: none;
+            font-weight: 600;
         }
 
-        @media (max-width: 960px) {
-            .hero-grid {
+        .footer-links a:hover {
+            color: #ffffff;
+        }
+
+        @media (max-width: 980px) {
+            .hero-inner {
                 grid-template-columns: 1fr;
+                gap: 40px;
             }
-            .feature-container {
+            .portals-grid,
+            .bento-grid,
+            .steps-row {
                 grid-template-columns: repeat(2, 1fr);
             }
-            .steps-grid {
-                grid-template-columns: 1fr;
+            .nav-links {
+                display: none;
             }
         }
 
-        @media (max-width: 600px) {
-            .navbar {
-                flex-direction: column;
-                gap: 14px;
+        @media (max-width: 640px) {
+            .hero {
+                padding: 108px 5% 60px;
             }
-            nav {
-                flex-wrap: wrap;
-                justify-content: center;
-                gap: 14px;
-            }
-            .hero h1 {
-                font-size: 36px;
-            }
-            .feature-container {
+            .portals-grid,
+            .bento-grid,
+            .steps-row {
                 grid-template-columns: 1fr;
+            }
+            .mock-shell {
+                grid-template-columns: 1fr;
+            }
+            .mock-sidebar {
+                flex-direction: row;
+                overflow-x: auto;
+            }
+            .mock-kpis {
+                grid-template-columns: 1fr;
+            }
+            .cta-box {
+                padding: 36px 26px;
+            }
+            .btn-nav-ghost {
+                display: none;
             }
         }
     </style>
 </head>
 <body>
 
-    <header class="navbar">
-        <div class="logo">
-            <span class="logo-mark">T</span>
-            <span>Talent Sphere Elevate</span>
-        </div>
+    <header class="navbar" id="topNavbar">
+        <a href="/" class="logo">
+            <img src="{{ url_for('static', filename='favicon.svg') }}" alt="Talent Sphere Elevate">
+            <span>Talent Sphere <span class="brand-accent">Elevate</span></span>
+        </a>
 
-        <nav>
-            <a href="/">Home</a>
-            <a href="#features">Features</a>
+        <nav class="nav-links" aria-label="Primary navigation">
+            <a href="#platform">Portals</a>
+            <a href="#capabilities">Capabilities</a>
             <a href="#how-it-works">How It Works</a>
-            <a href="/login-page">Login</a>
-            <a href="/register-page" class="nav-button">Get Started</a>
         </nav>
+
+        <div class="nav-actions">
+            <a href="/login-page" class="btn-nav-ghost">Sign In</a>
+            <a href="/register-page" class="btn-nav-primary">Get Started →</a>
+        </div>
     </header>
 
     <section class="hero">
-        <div class="hero-grid">
+        <div class="hero-inner">
             <div>
-                <div class="hero-badge">STUDENT LEARNING &amp; EXAMINATION PLATFORM</div>
-                <h1>Learn Smarter.<br><span>Excel Faster.</span></h1>
-                <p class="description">
-                    Access curated courses, practice with AI-generated quizzes, attend timed online examinations, and track your academic growth in one unified student portal.
+                <div class="hero-eyebrow">
+                    <span class="pulse-dot"></span>
+                    Unified Academic &amp; Exam Platform
+                </div>
+                <h1>One workspace for <span class="gradient-text">learning, live exams,</span> and real mastery.</h1>
+                <p class="hero-desc">
+                    Talent Sphere Elevate connects structured courses, AI-generated practice quizzes, scheduled online examinations, and focused role-based dashboards for students and administrators.
                 </p>
 
-                <div class="hero-buttons">
-                    <a href="/register-page" class="primary-button">Create Student Account</a>
-                    <a href="/login-page" class="secondary-button">Sign In</a>
+                <div class="hero-cta-row">
+                    <a href="/register-page" class="cta-primary">Create Student Account <span>→</span></a>
+                    <a href="/login-page" class="cta-secondary">Sign In to Portal</a>
                 </div>
 
-                <div class="hero-stats">
-                    <div class="hero-stat">
-                        <strong>Courses</strong>
-                        <span>Study materials &amp; guides</span>
-                    </div>
-                    <div class="hero-stat">
-                        <strong>Live Exams</strong>
-                        <span>Timed MCQ assessments</span>
-                    </div>
-                    <div class="hero-stat">
-                        <strong>Analytics</strong>
-                        <span>Instant score insights</span>
-                    </div>
+                <div class="hero-trust">
+                    <div class="trust-item"><span class="trust-check">✓</span> Dedicated Sidebar Views</div>
+                    <div class="trust-item"><span class="trust-check">✓</span> AI Study Assistant</div>
+                    <div class="trust-item"><span class="trust-check">✓</span> Role-Based Access</div>
                 </div>
             </div>
 
-            <div class="preview-card">
-                <div class="preview-top">
-                    <span class="preview-pill">LIVE EXAMINATION MODE</span>
-                    <span class="preview-timer">⏱ 24:18</span>
-                </div>
-                <div class="preview-q">
-                    Q1. Which normal form eliminates transitive functional dependencies in a relational schema?
-                </div>
-                <div class="preview-option">A. First Normal Form (1NF)</div>
-                <div class="preview-option">B. Second Normal Form (2NF)</div>
-                <div class="preview-option selected">C. Third Normal Form (3NF)</div>
-                <div class="preview-option">D. Unnormalized Form (UNF)</div>
-                <div class="preview-footer">
-                    <span>Auto-saves every answer</span>
-                    <span>Marks: 5.0</span>
+            <div class="showcase-wrap">
+                <div class="showcase-window">
+                    <div class="showcase-chrome">
+                        <div class="chrome-dots" aria-hidden="true">
+                            <span></span><span></span><span></span>
+                        </div>
+                        <div class="showcase-tabs" role="tablist" aria-label="Platform preview">
+                            <button type="button" class="showcase-tab active" role="tab" aria-selected="true" onclick="selectPreview('student', this)">Student Portal</button>
+                            <button type="button" class="showcase-tab" role="tab" aria-selected="false" onclick="selectPreview('exam', this)">Live Exams</button>
+                            <button type="button" class="showcase-tab" role="tab" aria-selected="false" onclick="selectPreview('admin', this)">Admin Control</button>
+                        </div>
+                    </div>
+
+                    <div class="showcase-body">
+                        <!-- Student Portal Preview -->
+                        <div class="showcase-pane active" id="preview-student">
+                            <div class="mock-shell">
+                                <div class="mock-sidebar">
+                                    <div class="mock-side-item active">◫ Dashboard</div>
+                                    <div class="mock-side-item">📚 Courses</div>
+                                    <div class="mock-side-item">📝 Exams</div>
+                                    <div class="mock-side-item">📈 Performance</div>
+                                    <div class="mock-side-item">📊 History</div>
+                                </div>
+                                <div class="mock-main">
+                                    <div class="mock-kpis">
+                                        <div class="mock-kpi"><small>Courses</small><strong class="sky">12</strong></div>
+                                        <div class="mock-kpi"><small>Avg Score</small><strong class="emerald">84%</strong></div>
+                                        <div class="mock-kpi"><small>Streak</small><strong class="violet">14d</strong></div>
+                                    </div>
+                                    <div class="mock-card">
+                                        <div class="mock-card-head">
+                                            <span>Weekly Score Trend</span>
+                                            <span class="mock-pill">+6% this month</span>
+                                        </div>
+                                        <div class="mock-bars">
+                                            <div class="mock-bar" style="height:48%"></div>
+                                            <div class="mock-bar" style="height:64%"></div>
+                                            <div class="mock-bar" style="height:58%"></div>
+                                            <div class="mock-bar" style="height:76%"></div>
+                                            <div class="mock-bar" style="height:82%"></div>
+                                            <div class="mock-bar" style="height:91%"></div>
+                                        </div>
+                                    </div>
+                                    <div class="mock-card">
+                                        <div class="mock-card-head">
+                                            <span>Daily Login Activity</span>
+                                            <span style="font-size:10px;color:#94a3b8;">Consistency</span>
+                                        </div>
+                                        <div class="mock-heat-row">
+                                            <span class="mock-heat l1"></span><span class="mock-heat l2"></span><span class="mock-heat l0"></span><span class="mock-heat l3"></span>
+                                            <span class="mock-heat l4"></span><span class="mock-heat l2"></span><span class="mock-heat l1"></span><span class="mock-heat l3"></span>
+                                            <span class="mock-heat l2"></span><span class="mock-heat l4"></span><span class="mock-heat l3"></span><span class="mock-heat l2"></span>
+                                            <span class="mock-heat l1"></span><span class="mock-heat l3"></span><span class="mock-heat l4"></span><span class="mock-heat l3"></span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Live Exams Preview -->
+                        <div class="showcase-pane" id="preview-exam">
+                            <div class="mock-main">
+                                <div class="mock-card">
+                                    <div class="mock-card-head">
+                                        <span>Scheduled Assessments</span>
+                                        <span class="mock-pill">Auto-save enabled</span>
+                                    </div>
+                                    <div class="mock-list-row">
+                                        <div>
+                                            <strong style="display:block;color:#ffffff;">Database Management Midterm</strong>
+                                            <span style="font-size:10.5px;color:#94a3b8;">45 min • 25 Questions • 50 Marks</span>
+                                        </div>
+                                        <span class="mock-tag-active">Active</span>
+                                    </div>
+                                    <div class="mock-list-row">
+                                        <div>
+                                            <strong style="display:block;color:#ffffff;">Operating Systems Unit Quiz</strong>
+                                            <span style="font-size:10.5px;color:#94a3b8;">30 min • 20 Questions • 20 Marks</span>
+                                        </div>
+                                        <span class="mock-tag-blue">Upcoming</span>
+                                    </div>
+                                    <div class="mock-list-row">
+                                        <div>
+                                            <strong style="display:block;color:#ffffff;">AI Practice: Normalization</strong>
+                                            <span style="font-size:10.5px;color:#94a3b8;">On-demand • Instant evaluation</span>
+                                        </div>
+                                        <span class="mock-tag-active">Practice</span>
+                                    </div>
+                                </div>
+                                <div class="mock-kpis">
+                                    <div class="mock-kpi"><small>Timer</small><strong class="emerald">24:18</strong></div>
+                                    <div class="mock-kpi"><small>Answered</small><strong class="sky">18/25</strong></div>
+                                    <div class="mock-kpi"><small>Mode</small><strong class="violet">Timed</strong></div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Admin Control Preview -->
+                        <div class="showcase-pane" id="preview-admin">
+                            <div class="mock-shell">
+                                <div class="mock-sidebar">
+                                    <div class="mock-side-item active">◫ Dashboard</div>
+                                    <div class="mock-side-item">◷ Analytics</div>
+                                    <div class="mock-side-item">♙ Users</div>
+                                    <div class="mock-side-item">✎ Exams</div>
+                                    <div class="mock-side-item">🛡 Admins</div>
+                                    <div class="mock-side-item">📚 Courses</div>
+                                </div>
+                                <div class="mock-main">
+                                    <div class="mock-kpis">
+                                        <div class="mock-kpi"><small>Role Access</small><strong class="violet">RBAC</strong></div>
+                                        <div class="mock-kpi"><small>Audit Trail</small><strong class="emerald">Live</strong></div>
+                                        <div class="mock-kpi"><small>Results</small><strong class="sky">Gated</strong></div>
+                                    </div>
+                                    <div class="mock-card">
+                                        <div class="mock-card-head">
+                                            <span>Admin Controls</span>
+                                            <span class="mock-pill">Super Admin</span>
+                                        </div>
+                                        <div class="mock-list-row">
+                                            <span style="color:#e2e8f0;">Schedule &amp; publish online exams</span>
+                                            <span class="mock-tag-active">Ready</span>
+                                        </div>
+                                        <div class="mock-list-row">
+                                            <span style="color:#e2e8f0;">Upload course PDFs &amp; materials</span>
+                                            <span class="mock-tag-blue">Synced</span>
+                                        </div>
+                                        <div class="mock-list-row">
+                                            <span style="color:#e2e8f0;">Manage admins &amp; audit logs</span>
+                                            <span class="mock-tag-active">Protected</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
                 </div>
             </div>
         </div>
     </section>
 
-    <section class="section" id="features">
-        <div class="section-header">
-            <h2>Everything Students Need to Succeed</h2>
-            <p>Designed for structured learning, fair assessments, and clear progress visibility.</p>
+    <section class="section" id="platform">
+        <div class="section-head">
+            <span class="section-kicker">Two Dedicated Workspaces</span>
+            <h2>Built cleanly for both students and administrators</h2>
+            <p>Every tool lives in its own focused sidebar view—no endless scrolling, no clutter, just instant access to what matters.</p>
         </div>
 
-        <div class="feature-container">
-            <div class="feature-card">
-                <div class="feature-icon">📚</div>
-                <h3>Curated Courses</h3>
-                <p>Browse structured courses uploaded by instructors and download study materials anytime.</p>
+        <div class="portals-grid">
+            <div class="portal-card">
+                <span class="portal-badge">Student Workspace</span>
+                <h3>Focus on learning &amp; exams</h3>
+                <p>A distraction-free student portal where every course, assessment, practice quiz, and insight is one click away.</p>
+                <ul class="portal-list">
+                    <li><span class="dot-check">✓</span> Browse &amp; download curated courses by level</li>
+                    <li><span class="dot-check">✓</span> Attend timed exams with auto-save &amp; auto-submit</li>
+                    <li><span class="dot-check">✓</span> Generate AI practice quizzes from indexed notes</li>
+                    <li><span class="dot-check">✓</span> Track topic averages &amp; daily login streaks</li>
+                </ul>
+                <a href="/register-page" class="portal-link">Create student account →</a>
             </div>
 
-            <div class="feature-card">
-                <div class="feature-icon">⏱</div>
-                <h3>Online Examinations</h3>
-                <p>Attend scheduled MCQ exams one question at a time with live countdown timers and auto-submit.</p>
-            </div>
-
-            <div class="feature-card">
-                <div class="feature-icon">⚡</div>
-                <h3>AI Practice Quizzes</h3>
-                <p>Generate topic-based practice questions on demand from indexed learning notes.</p>
-            </div>
-
-            <div class="feature-card">
-                <div class="feature-icon">📊</div>
-                <h3>Progress Tracking</h3>
-                <p>Review scores, question-wise feedback, and performance trends from your dashboard.</p>
+            <div class="portal-card dark-portal">
+                <span class="portal-badge">Administrator Console</span>
+                <h3>Command your entire platform</h3>
+                <p>Fine-grained role-based controls for Super Admins, Exam Admins, and User Admins with dedicated management screens.</p>
+                <ul class="portal-list">
+                    <li><span class="dot-check">✓</span> Create scheduled exams &amp; custom question banks</li>
+                    <li><span class="dot-check">✓</span> Publish or hide student results with one toggle</li>
+                    <li><span class="dot-check">✓</span> Inspect submission analytics &amp; student trends</li>
+                    <li><span class="dot-check">✓</span> Manage users, admin roles, &amp; full audit logs</li>
+                </ul>
+                <a href="/login-page" class="portal-link">Sign in as administrator →</a>
             </div>
         </div>
     </section>
 
-    <section class="workflow-band" id="how-it-works">
+    <section class="cap-band" id="capabilities">
         <div class="section">
-            <div class="section-header">
-                <h2>How Talent Sphere Elevate Works</h2>
-                <p>Get started in minutes with your student account.</p>
+            <div class="section-head">
+                <span class="section-kicker">Core Capabilities</span>
+                <h2>Everything required to teach, assess, and improve</h2>
+                <p>Practical workflows designed for daily academic use across institutions and cohorts.</p>
             </div>
 
-            <div class="steps-grid">
-                <div class="step-card">
-                    <span class="step-num">1</span>
-                    <h3>Register &amp; Sign In</h3>
-                    <p>Create your student account and log in through our secure unified portal.</p>
+            <div class="bento-grid">
+                <div class="bento-card">
+                    <div class="icon-tile sky">
+                        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+                    </div>
+                    <h3>Structured Courses</h3>
+                    <p>Upload PDFs, slides, docs, or resource links organized by subject and difficulty level for instant student access.</p>
                 </div>
 
-                <div class="step-card">
-                    <span class="step-num">2</span>
-                    <h3>Study Courses &amp; Practice</h3>
-                    <p>Download course notes, open resources, and sharpen your skills with AI practice tests.</p>
+                <div class="bento-card">
+                    <div class="icon-tile emerald">
+                        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                    </div>
+                    <h3>Timed Online Exams</h3>
+                    <p>Run scheduled MCQ examinations with live countdown timers, answer persistence, and controlled result publication.</p>
                 </div>
 
-                <div class="step-card">
-                    <span class="step-num">3</span>
-                    <h3>Take Exams &amp; Review Results</h3>
-                    <p>Complete scheduled examinations within the active window and view published score breakdowns.</p>
+                <div class="bento-card">
+                    <div class="icon-tile violet">
+                        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+                    </div>
+                    <h3>AI Practice Generator</h3>
+                    <p>Let students practice any topic on demand with instant MCQ generation and detailed answer explanations.</p>
+                </div>
+
+                <div class="bento-card">
+                    <div class="icon-tile">
+                        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+                    </div>
+                    <h3>Document AI Chatbot</h3>
+                    <p>Built-in study assistant grounded in your uploaded learning documents so students get quick, contextual answers.</p>
+                </div>
+
+                <div class="bento-card">
+                    <div class="icon-tile amber">
+                        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+                    </div>
+                    <h3>Performance Analytics</h3>
+                    <p>Score trend lines, performance distributions, topic averages, and GitHub-style daily login heatmaps.</p>
+                </div>
+
+                <div class="bento-card">
+                    <div class="icon-tile rose">
+                        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+                    </div>
+                    <h3>Role-Based Governance</h3>
+                    <p>Separate Super Admin, Exam Admin, and User Admin permissions with password resets and full audit logging.</p>
                 </div>
             </div>
         </div>
     </section>
 
-    <section class="section">
-        <div class="cta-banner">
-            <div>
-                <h2>Ready to Elevate Your Learning?</h2>
-                <p>Join Talent Sphere Elevate and access your courses and examinations today.</p>
+    <section class="section" id="how-it-works">
+        <div class="section-head">
+            <span class="section-kicker">Simple Workflow</span>
+            <h2>From onboarding to insights in three steps</h2>
+            <p>No complicated setup—get your portal running immediately.</p>
+        </div>
+
+        <div class="steps-row">
+            <div class="step-card">
+                <span class="step-index">STEP 01</span>
+                <h3>Sign in or register</h3>
+                <p>Students create an account in seconds. Administrators sign in directly with role-scoped access.</p>
             </div>
-            <a href="/register-page" class="cta-btn">Get Started Free →</a>
+            <div class="step-card">
+                <span class="step-index">STEP 02</span>
+                <h3>Learn &amp; prepare</h3>
+                <p>Navigate neatly through Courses, AI Practice Exams, and the document-aware AI Chatbot from the left menu.</p>
+            </div>
+            <div class="step-card">
+                <span class="step-index">STEP 03</span>
+                <h3>Assess &amp; grow</h3>
+                <p>Complete scheduled examinations within the live window and review published scores, feedback, and trends.</p>
+            </div>
+        </div>
+    </section>
+
+    <section class="cta-shell">
+        <div class="cta-box">
+            <div>
+                <h2>Ready to step into Talent Sphere Elevate?</h2>
+                <p>Access your courses, live examinations, AI study tools, and analytics inside a clean, focused portal.</p>
+            </div>
+            <div class="cta-box-actions">
+                <a href="/register-page" class="cta-light-btn">Get Started Free →</a>
+                <a href="/login-page" class="cta-secondary">Sign In</a>
+            </div>
         </div>
     </section>
 
     <footer>
-        <p>© 2026 Talent Sphere Elevate. All rights reserved.</p>
+        <div class="footer-inner">
+            <span>© 2026 Talent Sphere Elevate. All rights reserved.</span>
+            <div class="footer-links">
+                <a href="#platform">Portals</a>
+                <a href="#capabilities">Capabilities</a>
+                <a href="/login-page">Login</a>
+                <a href="/register-page">Register</a>
+            </div>
+        </div>
     </footer>
 
+    <script>
+        function selectPreview(key, btn) {
+            document.querySelectorAll(".showcase-tab").forEach(tab => {
+                tab.classList.remove("active");
+                tab.setAttribute("aria-selected", "false");
+            });
+            document.querySelectorAll(".showcase-pane").forEach(pane => {
+                pane.classList.remove("active");
+            });
+            btn.classList.add("active");
+            btn.setAttribute("aria-selected", "true");
+            const target = document.getElementById("preview-" + key);
+            if (target) target.classList.add("active");
+        }
+
+        const nav = document.getElementById("topNavbar");
+        window.addEventListener("scroll", () => {
+            if (window.scrollY > 24) nav.classList.add("scrolled");
+            else nav.classList.remove("scrolled");
+        });
+    </script>
 </body>
 </html>
